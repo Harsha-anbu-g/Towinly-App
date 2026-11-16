@@ -8,7 +8,6 @@ import { useEffect } from 'react';
 import AgeCard from '../src/components/home/AgeCard';
 import CheckinCard from '../src/components/home/CheckinCard';
 import GreetingHeader from '../src/components/home/GreetingHeader';
-import PeekabooRow from '../src/components/home/PeekabooRow';
 import FirstTimeCard from '../src/components/ui/FirstTimeCard';
 import Screen from '../src/components/ui/Screen';
 import TextLink from '../src/components/ui/TextLink';
@@ -65,6 +64,13 @@ export default function Checkin() {
       }
     >
       <GreetingHeader />
+      {/* The one thing this page is for comes first (redesign 2026-11-15). */}
+      <CheckinCard />
+      {/* Web Streaks parity: the age card sits right under the streak — the
+          run of days inside the days of a whole life. */}
+      <AgeCard />
+      {/* The first-visit explainer sits under the action it explains, so it
+          never pushes the button down the page. */}
       <FirstTimeCard
         flag={KEYS.checkinExplained}
         title={tr("What's a check-in?")}
@@ -72,11 +78,7 @@ export default function Checkin() {
         linkTitle={tr('Read the Guide')}
         onLink={() => router.push('/guide')}
       />
-      <CheckinCard />
-      {/* Web Streaks parity: the age card sits right under the streak — the
-          run of days inside the days of a whole life. */}
-      <AgeCard />
-      <PeekabooRow />
+      {/* Peekaboo left this page: it has one home, Profile > Help and guide. */}
     </Screen>
   );
 }
