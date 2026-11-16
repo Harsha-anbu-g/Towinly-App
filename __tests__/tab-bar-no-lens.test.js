@@ -21,6 +21,7 @@ test('the frosted capsule stays: real glass on iOS 26, the sheet, the hairline r
 });
 
 test('the active tab is marked by colour and a heavier stroke', () => {
-  expect(layout).toContain('tabBarActiveTintColor: t.blueDeep');
+  // Green since the 2026-11-15 redesign: where you are, not something to press.
+  expect(layout).toContain('tabBarActiveTintColor: t.trustGold');
   expect(layout).toContain('strokeWidth={focused ? 2.2 : 1.8}');
 });

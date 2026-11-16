@@ -6,7 +6,7 @@
 // old dashboard route so Home owns it; parent provides the scroll container.
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ChevronRight } from '../icons';
+import { ChevronRight, UserRoundSearch } from '../icons';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { listMyConnections } from '../../api/connections';
@@ -20,6 +20,7 @@ import { TRUST_STEPS_CATEGORY, isStepNewsPending, stepNewsTokens } from '../../l
 import { SHORT_STAGES } from '../../lib/trustStages';
 import useHelperSeatActions from '../../lib/useHelperSeatActions';
 import { useTheme } from '../../theme/ThemeContext';
+import AddRow from '../ui/AddRow';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
 import LoadError from '../ui/LoadError';
@@ -29,6 +30,7 @@ import SearchField, { SearchMiss } from '../ui/SearchField';
 import SegmentedControl from '../ui/SegmentedControl';
 import SwipeSegments from '../ui/SwipeSegments';
 import PausedCard from './PausedCard';
+import StageLine from './StageLine';
 import { tr } from '../../i18n';
 
 // The row is the person alone, like a WhatsApp chat row (owner call
@@ -74,16 +76,20 @@ function HelperCard({ card, conn, news, divider }) {
         >
           {/* Serif 400 name, like ElderCard and the web hub cards (UX-711):
               sans 600 here broke the one-app rhythm between the two hubs. */}
-          <Text
-            numberOfLines={1}
-            style={{ flex: 1, fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}
-          >
-            {card.customerName}
-          </Text>
+          <View style={{ flex: 1, paddingVertical: 10 }}>
+            <Text numberOfLines={1} style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>
+              {card.customerName}
+            </Text>
+            <StageLine stageNo={stageNo} stageName={stageName} />
+          </View>
           {/* The helper accepted a step and the elder has not started the
               next one yet (owner call 2026-08-28: "a badge near the name of
               the helper", "until I accept, the badge should be there"). */}
           <RowBadge count={news ? 1 : 0} />
+          <Text style={{ fontSize: type.meta, fontWeight: '700', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
+            {card.total}
+            <Text style={{ fontWeight: '400', color: t.inkFaint2 }}>/{card.totalMax}</Text>
+          </Text>
           <ChevronRight size={18} color={t.inkFaint2} strokeWidth={1.8} />
         </Pressable>
       </View>
@@ -217,6 +223,11 @@ export default function MyHelpersPanel() {
             />
           ))
         : null}
+      {/* The way to add a person closes the list (it left the top bar). The
+          empty state above carries its own Find friends door. */}
+      {!isLoading && !isError && shown.length + paused.length > 0 ? (
+        <AddRow icon={UserRoundSearch} label={tr('Add friends')} onPress={() => router.push('/friends')} />
+      ) : null}
       </SwipeSegments>
     </View>
   );

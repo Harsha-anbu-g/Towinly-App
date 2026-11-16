@@ -1,4 +1,4 @@
-import { centerActionFor, homeTabFor, secondTabFor } from '../src/lib/roles';
+import { centerActionFor, helpTabFor, homeTabFor } from '../src/lib/roles';
 
 // Redesign nav: elder FAB posts help, helper FAB browses needs.
 // HARD-110 renamed the elder's from "Post Help", which sat two characters from
@@ -16,25 +16,22 @@ test('unknown/missing role falls back to the elder action (safe default)', () =>
   expect(centerActionFor(undefined).label).toBe('Ask Help');
 });
 
-// 2026-07-12: the first tab IS the relationship hub — no "Home" label.
-test('first tab is My Helpers for elders, My Elders for helpers', () => {
-  expect(homeTabFor('ELDER').label).toBe('My Helpers');
-  expect(homeTabFor('BOTH').label).toBe('My Helpers');
-  expect(homeTabFor('HELPER').label).toBe('My Elders');
-  expect(homeTabFor(undefined).label).toBe('My Helpers');
+// Redesign 2026-11-15 (owner pick "Four tabs"): one word per tab, the same
+// for every seat. The screen's own heading still names the hub.
+test('first tab is People for every seat', () => {
+  expect(homeTabFor().label).toBe('People');
 });
 
-test('second tab is Posted Help for elders; helpers have none', () => {
-  expect(secondTabFor('ELDER')).toEqual({ name: 'posted-help', label: 'Posted Help' });
-  expect(secondTabFor('BOTH')).toEqual({ name: 'posted-help', label: 'Posted Help' });
-  expect(secondTabFor('HELPER')).toBeNull();
-  expect(secondTabFor(undefined)).toEqual({ name: 'posted-help', label: 'Posted Help' });
+test('Help tab: the elder sees posted requests, the helper sees requests to offer on', () => {
+  expect(helpTabFor('ELDER')).toEqual({ name: 'posted-help', label: 'Help' });
+  expect(helpTabFor('BOTH')).toEqual({ name: 'posted-help', label: 'Help' });
+  expect(helpTabFor('HELPER')).toEqual({ name: 'action', label: 'Help' });
+  expect(helpTabFor(undefined)).toEqual({ name: 'posted-help', label: 'Help' });
 });
 
 // family-in-trust (2026-07-19): FAMILY watches over a parent — no posting,
 // no offering, no second tab. Their first tab is the parents hub.
-test('FAMILY gets no center action, no second tab, and a My Parents hub', () => {
+test('FAMILY gets no action and no Help tab', () => {
   expect(centerActionFor('FAMILY')).toBeNull();
-  expect(secondTabFor('FAMILY')).toBeNull();
-  expect(homeTabFor('FAMILY').label).toBe('My Parents');
+  expect(helpTabFor('FAMILY')).toBeNull();
 });

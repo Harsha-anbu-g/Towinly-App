@@ -3125,4 +3125,10 @@ export default {
     "On demandera à {name} de choisir quelqu'un d'autre. La liste des invités reste.",
   "{name} will plan it. They have been told.":
     "{name} l'organisera. La personne a été prévenue.",
+  "Help":
+    "Aide",
+  "Me":
+    "Moi",
+  "People":
+    "Personnes",
 };

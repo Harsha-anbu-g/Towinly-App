@@ -34,7 +34,7 @@ export default function TrustLadder({ stageIndex, style }) {
           // when the property is absent.
           <View key={i} style={[{ flexDirection: 'row', alignItems: 'center' }, i > 0 && { flex: 1 }]}>
             {i > 0 ? (
-              <View style={{ flex: 1, height: 2, backgroundColor: i <= stageIndex ? t.blue : t.avatarGrey }} />
+              <View style={{ flex: 1, height: 2, backgroundColor: i <= stageIndex ? t.trustGold : t.avatarGrey }} />
             ) : null}
             {isGoal ? (
               <View
@@ -42,9 +42,9 @@ export default function TrustLadder({ stageIndex, style }) {
                   width: 22,
                   height: 22,
                   borderRadius: 11,
-                  backgroundColor: t.blueWash,
+                  backgroundColor: t.surface,
                   borderWidth: 1,
-                  borderColor: t.blueSoft,
+                  borderColor: t.border,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -57,18 +57,20 @@ export default function TrustLadder({ stageIndex, style }) {
                   width: 20,
                   height: 20,
                   borderRadius: 10,
-                  backgroundColor: done ? t.blue : t.surface,
+                  backgroundColor: done ? t.trustGold : t.surface,
                   // A step you haven't reached still gets a real ring (user
                   // call 2026-07-26: "even though it is not done make the
                   // circle visible") — the old faint grey disc disappeared
                   // into the card.
                   borderWidth: 2,
-                  borderColor: done ? t.blue : current ? t.blue : t.idleGrey,
+                  borderColor: done || current ? t.trustGold : t.idleGrey,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                {done ? <Check size={10} color={t.actionInk} strokeWidth={2.5} /> : null}
+                {/* t.surface, not actionInk: the green fill turns pale at night,
+                    where a white tick would vanish. */}
+                {done ? <Check size={10} color={t.surface} strokeWidth={2.5} /> : null}
               </View>
             )}
           </View>

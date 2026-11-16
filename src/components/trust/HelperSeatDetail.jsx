@@ -149,7 +149,7 @@ export default function HelperSeatDetail({ connectionId }) {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
         <Text style={{ fontSize: type.meta, color: t.inkSlate }}>{tr('Connected')}</Text>
         {!atTop ? (
-          <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.blueDeep }}>{tr('Next: {next}', { next })}</Text>
+          <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.trustGold }}>{tr('Next: {next}', { next })}</Text>
         ) : null}
         <Text style={{ fontSize: type.meta, color: t.trustGold }}>{tr('Trusted')}</Text>
       </View>

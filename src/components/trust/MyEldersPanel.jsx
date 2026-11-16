@@ -6,7 +6,7 @@
 // Data: ACTIVE connections merged with /trust/my-score for stage/points.
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ChevronRight } from '../icons';
+import { ChevronRight, UserRoundSearch } from '../icons';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { listMyConnections } from '../../api/connections';
@@ -19,6 +19,7 @@ import { isStepAwaitingMe } from '../../lib/trustStepBadges';
 import { LEVEL_INDEX, SHORT_STAGES } from '../../lib/trustStages';
 import useElderSeatActions from '../../lib/useElderSeatActions';
 import { useTheme } from '../../theme/ThemeContext';
+import AddRow from '../ui/AddRow';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
 import LoadError from '../ui/LoadError';
@@ -28,6 +29,7 @@ import SegmentedControl from '../ui/SegmentedControl';
 import SkeletonCard from '../ui/Skeleton';
 import SwipeSegments from '../ui/SwipeSegments';
 import PausedCard from './PausedCard';
+import StageLine from './StageLine';
 import { tr } from '../../i18n';
 
 // The row is the person alone, like a WhatsApp chat row, mirroring
@@ -73,13 +75,19 @@ function ElderCard({ conn, scoreCard, divider }) {
             opacity: pressed ? 0.6 : 1,
           })}
         >
-          <Text
-            numberOfLines={1}
-            style={{ flex: 1, fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}
-          >
-            {conn.otherUserName}
-          </Text>
+          <View style={{ flex: 1, paddingVertical: 10 }}>
+            <Text numberOfLines={1} style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>
+              {conn.otherUserName}
+            </Text>
+            <StageLine stageNo={stageNo} stageName={stageName} />
+          </View>
           <RowBadge count={waitingOnMe ? 1 : 0} />
+          {scoreCard ? (
+            <Text style={{ fontSize: type.meta, fontWeight: '700', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
+              {scoreCard.total}
+              <Text style={{ fontWeight: '400', color: t.inkFaint2 }}>/{scoreCard.totalMax}</Text>
+            </Text>
+          ) : null}
           <ChevronRight size={18} color={t.inkFaint2} strokeWidth={1.8} />
         </Pressable>
       </View>
@@ -207,6 +215,10 @@ export default function MyEldersPanel() {
             />
           ))
         : null}
+      {/* The way to add a person closes the list (it left the top bar). */}
+      {!isLoading && !isError && shown.length + paused.length > 0 ? (
+        <AddRow icon={UserRoundSearch} label={tr('Add friends')} onPress={() => router.push('/friends')} />
+      ) : null}
       </SwipeSegments>
     </View>
   );

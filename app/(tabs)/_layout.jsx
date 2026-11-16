@@ -1,22 +1,20 @@
-// Redesign tab shell (handoff §Navigation): 5 slots, role-aware.
-// Elder (and BOTH): Home · Posted Help · [Post Help FAB] · Messages · Profile
-// Helper:           Home · My Elders  · [Offer Help FAB] · Messages · Profile
-// Active tab = blueDeep icon and label at a heavier stroke; inactive =
-// inkSlate at 1.8px; icons 22, labels always visible (elder-first). The
-// gliding glass lens was removed 2026-08-19 (owner on the TestFlight build:
-// "no lens at all, normal is good at bottom"), came back 2026-08-22 and went
-// again 2026-09-25 (owner: "the 3d lens in the bottom bar, remove it, that not
-// good"). Colour and a heavier icon stroke alone mark the active tab now, the
-// way the platform default does. The frosted capsule stays. The center FAB is a
-// 54pt raised circle with a 3px page-colored ring; it turns blueDeep while its
-// own screen is open. Tab bar is a translucent surface with a hairline top
-// border — no shadows.
+// Tab shell, role-aware (redesign 2026-11-15, owner pick "Four tabs"):
+// Elder (and BOTH): People · Help · Messages · Me
+// Helper:           People · Help · Messages · Me
+// Family:           People · Messages · Me
+// The raised round button in the middle is gone: the elder's Ask Help is the
+// one filled button at the top of the Help tab, and the helper's Help tab is
+// the list of requests to offer on.
+// Active tab = green icon and label at a heavier stroke (green is where you
+// are; blue stays for actions); inactive = inkSlate at 1.8px; icons 22, labels
+// always visible. No lens (owner calls 2026-08-19 and 2026-09-25). The frosted
+// capsule stays. Tab bar is a translucent surface with a hairline border, no
+// shadows.
 import { useQuery } from '@tanstack/react-query';
 import { Redirect, Tabs } from 'expo-router';
 import { BlurView } from 'expo-blur';
 import { FILL, GlassView, hasLiquidGlass } from '../../src/components/ui/glass';
 import {
-  TAB_BAR_FAB_SIZE,
   TAB_BAR_HEIGHT,
   TAB_BAR_RADIUS,
   isFloatingTabBar,
@@ -25,16 +23,13 @@ import {
 } from '../../src/lib/tabBarMetrics';
 import { useEffect, useState } from 'react';
 import {
-  FileText,
+  HandHeart,
   MessageCircle,
-  Plus,
-  Search,
   UserRound,
   UsersRound,
 } from '../../src/components/icons';
 import {
   Platform,
-  Pressable,
   Text,
   useWindowDimensions,
   View,
@@ -48,7 +43,7 @@ import BottomEdgeBlur from '../../src/components/ui/BottomEdgeBlur';
 import { useAuth } from '../../src/context/AuthContext';
 import { haptic } from '../../src/lib/haptics';
 import { setAppBadgeCountAsync } from '../../src/lib/pushNotifications';
-import { centerActionFor, homeTabFor, secondTabFor } from '../../src/lib/roles';
+import { helpTabFor, homeTabFor } from '../../src/lib/roles';
 import { useUnseenTokens } from '../../src/lib/seenIds';
 import { TRUST_STEPS_CATEGORY, isStepNewsPending, peopleWithNews, stepNewsTokens, stepsAwaitingMe } from '../../src/lib/trustStepBadges';
 import { offersWaitingCount } from '../../src/lib/offersWaiting';
@@ -183,68 +178,8 @@ const sceneWithBottomEdge = ({ children }) => (
   </>
 );
 
-function CenterActionButton({ label, Icon, onPress, accessibilityState, t, type, fontScaleCaps, pressRipple }) {
-  // The ONE filled primary of the shell. The whole slot is the target (>=44pt).
-  // Rulebook pass 2026-07-27: the circle used marginTop:-18 to poke above the
-  // bar — outside its Pressable's bounds, where Android drops touches, so the
-  // FAB's top third was dead. The bar is 76pt now and the circle sits fully
-  // inside its target; the white ring keeps the raised look.
-  const active = !!accessibilityState?.selected;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={accessibilityState}
-      onPress={onPress}
-      android_ripple={pressRipple}
-      style={({ pressed }) => ({
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'flex-start',
-        opacity: pressed ? 0.85 : 1,
-      })}
-    >
-      <View
-        style={{
-          width: TAB_BAR_FAB_SIZE,
-          height: TAB_BAR_FAB_SIZE,
-          borderRadius: TAB_BAR_FAB_SIZE / 2,
-          marginTop: -8, // slight lift, still fully inside the Pressable's box
-          backgroundColor: active ? t.blueDeep : t.actionFill,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderWidth: 3,
-          borderColor: t.canvas,
-        }}
-      >
-        <Icon size={24} color={t.actionInk} strokeWidth={2.2} />
-      </View>
-      <Text
-        numberOfLines={1}
-        maxFontSizeMultiplier={fontScaleCaps.chrome}
-        style={{
-          fontSize: type.tabLabel,
-          // Explicit, because this label is ours rather than the library's:
-          // without it the line box was exactly the font size and the "p"
-          // descenders in "Post Help" were sliced off (seen 2026-08-19). The
-          // raised circle leaves the stack a couple of points taller than the
-          // bar's content box, so flex was shrinking this line and clipping
-          // it — the label keeps its full height instead.
-          lineHeight: Math.round(type.tabLabel * 1.25),
-          flexShrink: 0,
-          fontWeight: '600',
-          color: t.blueDeep,
-          marginTop: 2,
-        }}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 export default function TabsLayout() {
-  const { t, mode, type, fontScaleCaps, pressRipple } = useTheme();
+  const { t, mode, type, fontScaleCaps } = useTheme();
   const { user, booted } = useAuth();
   const insets = useSafeAreaInsets();
 
@@ -299,22 +234,11 @@ export default function TabsLayout() {
     enabled: !!user,
   });
 
-  const action = centerActionFor(user?.role);
-  const second = secondTabFor(user?.role);
-  const homeTab = homeTabFor(user?.role);
-  // FAMILY has no center action at all (roles.js) — the slot disappears and
-  // the bar is Home · Messages · Profile.
-  const ActionIcon = action?.key === 'find' ? Search : Plus;
-  // The visible slots, in render order. The action keeps its center slot on
-  // every platform (owner call 2026-08-22: "keep the original format and
-  // order" — the Apple side-circle grammar was built and reverted the same day).
-  const slots = [
-    'home',
-    ...(second?.name === 'posted-help' ? ['posted-help'] : []),
-    ...(action ? ['action'] : []),
-    'messages',
-    'profile',
-  ];
+  const help = helpTabFor(user?.role);
+  const homeTab = homeTabFor();
+  // The visible slots, in render order: People · Help · Messages · Me, with
+  // no Help for family.
+  const slots = ['home', ...(help ? [help.name] : []), 'messages', 'profile'];
 
   // The capsule is the screen minus a fixed gap each side (tabBarCapsuleWidth)
   // and centred, so a slot is barW / slots. It is centred inside the bar's own
@@ -357,10 +281,15 @@ export default function TabsLayout() {
       // is the library's own press state (opacity dip on iOS/web, ripple on
       // Android) plus the FAB's pressed opacity below.
       screenListeners={{ tabPress: () => haptic.impact() }}
+      // The elder's Ask Help form is a hidden route in this navigator; its
+      // back arrow must return to the tab it was opened from.
+      backBehavior="history"
       screenLayout={sceneWithBottomEdge}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: t.blueDeep,
+        // Green, not blue (redesign 2026-11-15): the tab you are on is where
+        // you are, not something to press. Blue stays for actions.
+        tabBarActiveTintColor: t.trustGold,
         tabBarInactiveTintColor: t.inkSlate,
         // Custom label, not tabBarLabelStyle: the library's Label offers no
         // maxFontSizeMultiplier, and at large OS text an uncapped 11px label
@@ -467,37 +396,31 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: tabA11yLabel(homeTab.label, connBadge, 'new'),
         }}
       />
+      {/* Help: the elder's posted requests. Hidden for helper and family. */}
       <Tabs.Screen
         name="posted-help"
         options={{
-          title: tr('Posted Help'),
-          tabBarIcon: tabIcon(FileText, applicantsBadge),
-          href: second?.name === 'posted-help' ? undefined : null,
-          tabBarAccessibilityLabel: tabA11yLabel(tr('Posted Help'), applicantsBadge, 'waiting'),
+          title: tr('Help'),
+          tabBarIcon: tabIcon(HandHeart, applicantsBadge),
+          href: help?.name === 'posted-help' ? undefined : null,
+          tabBarAccessibilityLabel: tabA11yLabel(tr('Help'), applicantsBadge, 'waiting'),
         }}
       />
       {/* Old helper second tab — the hub moved to slot one; route redirects */}
       <Tabs.Screen name="my-elders" options={{ href: null }} />
       {/* Dashboard (3d) — check-in destination; not a tab, but keeps the tab bar */}
       <Tabs.Screen name="dashboard" options={{ href: null }} />
+      {/* Help for the helper seat (requests to offer on). For the elder this
+          route is the Ask Help form, opened from the Help tab's button, so it
+          has no slot in the bar. */}
       <Tabs.Screen
         name="action"
         options={
-          action
+          help?.name === 'action'
             ? {
-                title: action.label,
-                tabBarButton: (props) => (
-                  <CenterActionButton
-                    label={action.label}
-                    Icon={ActionIcon}
-                    onPress={props.onPress}
-                    accessibilityState={props.accessibilityState}
-                    t={t}
-                    type={type}
-                    fontScaleCaps={fontScaleCaps}
-                    pressRipple={pressRipple}
-                  />
-                ),
+                title: tr('Help'),
+                tabBarIcon: tabIcon(HandHeart),
+                tabBarAccessibilityLabel: tabA11yLabel(tr('Help')),
               }
             : { href: null }
         }
@@ -513,9 +436,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: tr('Profile'),
+          title: tr('Me'),
           tabBarIcon: tabIcon(UserRound),
-          tabBarAccessibilityLabel: tabA11yLabel(tr('Profile')),
+          tabBarAccessibilityLabel: tabA11yLabel(tr('Me')),
         }}
       />
     </Tabs>

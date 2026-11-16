@@ -22,7 +22,7 @@ const {
   STAGE_COUNT,
 } = require('../src/lib/trustStages');
 const { STAGES } = require('../src/data/landingSlides');
-const { centerActionFor, secondTabFor } = require('../src/lib/roles');
+const { centerActionFor, helpTabFor } = require('../src/lib/roles');
 
 const ROOT = path.join(__dirname, '..');
 const SCAN_DIRS = ['app', 'src'];
@@ -119,7 +119,7 @@ describe('the ladder is named in exactly one file', () => {
 describe('the elder tab bar says two different words', () => {
   test('the centre action and the second tab are not one letter apart', () => {
     const action = centerActionFor('ELDER').label;
-    const tab = secondTabFor('ELDER').label;
+    const tab = helpTabFor('ELDER').label;
     expect(action).not.toBe(tab);
     // "Post Help" and "Posted Help" sat side by side, one letter apart, for
     // the audience least able to absorb that distinction.
@@ -128,7 +128,7 @@ describe('the elder tab bar says two different words', () => {
 
   test('BOTH sees the same pair as an elder', () => {
     expect(centerActionFor('BOTH').label).toBe(centerActionFor('ELDER').label);
-    expect(secondTabFor('BOTH')).toEqual(secondTabFor('ELDER'));
+    expect(helpTabFor('BOTH')).toEqual(helpTabFor('ELDER'));
   });
 });
 

@@ -36,6 +36,8 @@ import AddParentForm from './AddParentForm';
 import FamilyAlertsFeed from './FamilyAlertsFeed';
 // Rows moved to FamilyRows (FAM-403) — the elder's My Family screen shares them.
 import { LinkRow, SectionHeading } from './FamilyRows';
+import { UserRoundPlus } from '../icons';
+import AddRow from '../ui/AddRow';
 import { tr } from '../../i18n';
 
 export default function FamilyHomePanel({ addingParent, onAddingParentChange }) {
@@ -198,6 +200,9 @@ export default function FamilyHomePanel({ addingParent, onAddingParentChange }) 
                   onPress={() => router.push(`/family/parent/${l.elderId}`)}
                 />
               ))}
+              {/* Add a parent closes the list (it left the top bar, redesign
+                  2026-11-15); hidden while the form above is already open. */}
+              {!adding ? <AddRow icon={UserRoundPlus} label={tr('Add parent')} onPress={() => setAdding(true)} /> : null}
             </View>
           )
         ) : incoming.length + outgoing.length === 0 ? (

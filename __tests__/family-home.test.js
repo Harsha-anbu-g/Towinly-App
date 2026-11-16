@@ -114,15 +114,16 @@ const stubGet = (links, alerts) =>
 
 afterEach(() => jest.clearAllMocks());
 
-test('FAMILY home: My Parents panel renders; no streak fetch; Add parent sits where the elder\'s Friends button does, never Add friends', async () => {
+test('FAMILY home: My Parents panel renders; no streak fetch; the empty state carries Add your parent, never Add friends', async () => {
   stubGet(emptyLinks, []);
   const { findByText, getByLabelText, getByRole, queryByLabelText } = await wrap(<HomeScreen />);
   await findByText('My Parents');
-  // The elder hub's skeleton (owner call 2026-08-28): the add-a-person action
-  // lives in the nav row's left slot, and it opens the form in the page.
+  // Redesign 2026-11-15: the add-a-person action left the nav row. With no
+  // parent yet the empty state's own button opens the form in the page; once
+  // there is a list, "Add parent" is its last row.
   expect(queryByLabelText('Add friends')).toBeNull();
   expect(api.get).not.toHaveBeenCalledWith('/streaks/me');
-  await fireEvent.press(getByLabelText('Add parent'));
+  await fireEvent.press(getByRole('button', { name: 'Add your parent' }));
   getByRole('button', { name: 'Send request' });
 });
 

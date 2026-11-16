@@ -135,7 +135,6 @@ export default function HomeScreen() {
       <Screen scroll={false} keyboard contentStyle={{ padding: 0 }}>
         <NavRow
           trustScore={trust ? Math.round(trust.totalScore) : undefined}
-          onAddParent={() => setAddingParent(true)}
           onAlerts={() => router.push('/updates')}
           alertCount={updatesCount}
         />
@@ -154,7 +153,6 @@ export default function HomeScreen() {
     <Screen scroll={false} contentStyle={{ padding: 0 }}>
       <NavRow
         trustScore={trust ? Math.round(trust.totalScore) : undefined}
-        onAddFriends={() => router.push('/friends')}
         onAlerts={() => router.push('/updates')}
         alertCount={updatesCount}
       />

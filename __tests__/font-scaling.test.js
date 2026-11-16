@@ -144,7 +144,7 @@ test('chrome primitives scale tighter so their frames never break', async () => 
         onChange={() => {}}
       />
       <TrustBadge score={12} />
-      <NavRow trustScore={24} onAddFriends={() => {}} onAlerts={() => {}} />
+      <NavRow trustScore={24} onAlerts={() => {}} alertCount={3} />
       <Avatar name="Margaret Hall" />
     </>
   );
@@ -152,7 +152,9 @@ test('chrome primitives scale tighter so their frames never break', async () => 
   expect(getByText('2').props.maxFontSizeMultiplier).toBe(fontScaleCaps.chrome);
   expect(getAllByText('12')[0].props.maxFontSizeMultiplier).toBe(fontScaleCaps.chrome);
   expect(getByText('Towinly').props.maxFontSizeMultiplier).toBe(fontScaleCaps.chrome);
-  expect(getByText('Updates').props.maxFontSizeMultiplier).toBe(fontScaleCaps.chrome);
+  // The bell lost its caption (redesign 2026-11-15); its count badge is the
+  // row's remaining chrome text besides the wordmark and the score.
+  expect(getByText('3', { includeHiddenElements: true }).props.maxFontSizeMultiplier).toBe(fontScaleCaps.chrome);
   expect(getByText('MH', { includeHiddenElements: true }).props.maxFontSizeMultiplier).toBe(
     fontScaleCaps.chrome
   );

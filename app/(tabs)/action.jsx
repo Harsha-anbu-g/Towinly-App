@@ -257,8 +257,10 @@ export default function ActionScreen() {
       <OfferHelpList />
     </Screen>
   ) : (
-    // 3e owns its header (serif title + subtitle) and pins its primary
-    <Screen scroll={false} keyboard contentStyle={{ padding: 0, paddingTop: 12 }}>
+    // 3e owns its header (serif title + subtitle) and pins its primary.
+    // `back`: the form is opened from the Help tab's Ask Help button since
+    // the 2026-11-15 redesign, so it needs a visible way out (HCI rule 3).
+    <Screen back scroll={false} keyboard contentStyle={{ padding: 0, paddingTop: 12 }}>
       <PostNeedForm title={action.label} />
     </Screen>
   );
