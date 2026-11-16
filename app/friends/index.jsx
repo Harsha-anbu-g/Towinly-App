@@ -86,7 +86,7 @@ const PersonRow = memo(function PersonRow({ person, trailing, onPress, divider =
       style={({ pressed }) => ({
         paddingVertical: 12,
         borderBottomWidth: divider ? 1 : 0,
-        borderBottomColor: t.hairline,
+        borderBottomColor: t.border, // the warm hairline, visible on white: each record needs a clear edge
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,

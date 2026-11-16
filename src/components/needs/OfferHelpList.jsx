@@ -76,7 +76,7 @@ const NeedCard = memo(function NeedCard({ need, onApply, onWithdraw, applyingId 
         // 2026-11-15).
         paddingVertical: 16,
         borderBottomWidth: 1,
-        borderBottomColor: t.hairline,
+        borderBottomColor: t.border, // the warm hairline, visible on white: each record needs a clear edge
         opacity: completed ? 0.65 : 1,
       }}
     >

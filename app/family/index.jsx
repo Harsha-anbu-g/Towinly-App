@@ -467,14 +467,40 @@ export default function MyFamilyScreen() {
                 // Switches first, flat on the page; the long explanation is one
                 // tap away instead of standing in front of them (redesign
                 // 2026-11-15: this tab was a wall of text above four switches).
-                <View style={{ marginTop: spacing[2] }}>
+                <View style={{ marginTop: spacing[3] }}>
+                  {/* What a switch does and how to undo it stay on screen, above
+                      the switches: this is a data-sharing control, and nobody
+                      should have to open anything to learn what "on" means.
+                      Only the longer list of details is folded away. */}
+                  <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22 }}>
+                    {tr('Everyone in your family gets the friendships you turn on here. On a shared friendship they can:')}
+                  </Text>
+                  <TextLink
+                    label={sharingInfoOpen ? tr('Hide') : tr('What sharing gives them')}
+                    onPress={() => setSharingInfoOpen((v) => !v)}
+                    style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }}
+                  />
+                  {sharingInfoOpen
+                    ? SHARING_GIVES.map((g) => (
+                        <View key={g.key} style={{ flexDirection: 'row', gap: spacing[2], marginTop: spacing[1] }}>
+                          <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22 }}>•</Text>
+                          <Text style={{ flex: 1, fontSize: type.body, color: t.inkSlate, lineHeight: 22 }}>
+                            {g.elder()}
+                          </Text>
+                        </View>
+                      ))
+                    : null}
+                  <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: spacing[2] }}>
+                    {tr('Turn a friendship off any time. Your family loses all of this straight away.')}
+                  </Text>
                   {connections.map((c, i) => (
                     <View
                       key={c.id}
                       style={{
                         paddingVertical: spacing[3],
-                        borderTopWidth: i === 0 ? 0 : 1,
-                        borderTopColor: t.hairline,
+                        marginTop: i === 0 ? spacing[2] : 0,
+                        borderTopWidth: 1,
+                        borderTopColor: t.border,
                       }}
                     >
                       <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
@@ -483,29 +509,6 @@ export default function MyFamilyScreen() {
                       <FamilyShareToggle connectionId={c.id} shared={c.sharedWithFamily} />
                     </View>
                   ))}
-                  <TextLink
-                    label={sharingInfoOpen ? tr('Hide') : tr('What sharing gives them')}
-                    onPress={() => setSharingInfoOpen((v) => !v)}
-                    style={{ alignSelf: 'flex-start', paddingHorizontal: 0, marginTop: spacing[2] }}
-                  />
-                  {sharingInfoOpen ? (
-                    <View>
-                      <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginBottom: spacing[2] }}>
-                        {tr('Everyone in your family gets the friendships you turn on here. On a shared friendship they can:')}
-                      </Text>
-                      {SHARING_GIVES.map((g) => (
-                        <View key={g.key} style={{ flexDirection: 'row', gap: spacing[2], marginTop: spacing[1] }}>
-                          <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22 }}>•</Text>
-                          <Text style={{ flex: 1, fontSize: type.body, color: t.inkSlate, lineHeight: 22 }}>
-                            {g.elder()}
-                          </Text>
-                        </View>
-                      ))}
-                      <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: spacing[3] }}>
-                        {tr('Turn a friendship off any time. Your family loses all of this straight away.')}
-                      </Text>
-                    </View>
-                  ) : null}
                 </View>
               )
             ) : null}
