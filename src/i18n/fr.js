@@ -3127,8 +3127,14 @@ export default {
     "{name} l'organisera. La personne a été prévenue.",
   "Help":
     "Aide",
-  "Me":
-    "Moi",
   "People":
     "Personnes",
+  "My trust":
+    "Ma confiance",
+  "My people":
+    "Mes proches",
+  "Help and guide":
+    "Aide et guide",
+  "Settings":
+    "Réglages",
 };

@@ -1,7 +1,7 @@
 // Tab shell, role-aware (redesign 2026-11-15, owner pick "Four tabs"):
-// Elder (and BOTH): People · Help · Messages · Me
-// Helper:           People · Help · Messages · Me
-// Family:           People · Messages · Me
+// Elder (and BOTH): People · Help · Messages · Profile
+// Helper:           People · Help · Messages · Profile
+// Family:           People · Messages · Profile
 // The raised round button in the middle is gone: the elder's Ask Help is the
 // one filled button at the top of the Help tab, and the helper's Help tab is
 // the list of requests to offer on.
@@ -236,7 +236,7 @@ export default function TabsLayout() {
 
   const help = helpTabFor(user?.role);
   const homeTab = homeTabFor();
-  // The visible slots, in render order: People · Help · Messages · Me, with
+  // The visible slots, in render order: People · Help · Messages · Profile, with
   // no Help for family.
   const slots = ['home', ...(help ? [help.name] : []), 'messages', 'profile'];
 
@@ -436,9 +436,11 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: tr('Me'),
+          // "Profile", not "Me": the help pages, the legal pages and the store
+          // review notes all send people to "Profile" by name.
+          title: tr('Profile'),
           tabBarIcon: tabIcon(UserRound),
-          tabBarAccessibilityLabel: tabA11yLabel(tr('Me')),
+          tabBarAccessibilityLabel: tabA11yLabel(tr('Profile')),
         }}
       />
     </Tabs>

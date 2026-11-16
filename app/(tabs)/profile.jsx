@@ -4,7 +4,7 @@
 // clearly separated (HCI: destructive-nav-separation).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Children, cloneElement, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Switch from '../../src/components/ui/Switch';
 import {
@@ -115,6 +115,27 @@ function Row({ icon: Icon, label, onPress, right, destructive, divider, a11yRole
       </Text>
       {right ?? <ChevronRight size={18} color={t.inkFaint2} strokeWidth={1.8} />}
     </Pressable>
+  );
+}
+
+// A named group of rows. The heading is a real header, so a screen reader can
+// jump group to group; the hairline goes under every row but the last one
+// that actually rendered.
+function Group({ title, children }) {
+  const { t, spacing, type } = useTheme();
+  const rows = Children.toArray(children);
+  return (
+    <View style={{ marginTop: spacing[5] }}>
+      <Text
+        accessibilityRole="header"
+        style={{ fontSize: type.meta, fontWeight: '600', color: t.inkSlate, marginBottom: spacing[2], marginLeft: spacing[1] }}
+      >
+        {title}
+      </Text>
+      <Card contentStyle={{ paddingVertical: 2 }}>
+        {rows.map((row, i) => cloneElement(row, { divider: i < rows.length - 1 }))}
+      </Card>
+    </View>
   );
 }
 
@@ -318,35 +339,11 @@ export default function ProfileScreen() {
         </View>
       </Card>
 
-      {/* My places — the four pages that lived only in the old Menu drawer
-          (removed 2026-08-19, owner call: Add friends took its slot). Without
-          these rows they would be unreachable. Same role guards the drawer
-          used: family circle and boxes are the elder seat's, offers are the
-          helper's, check-in belongs to everyone with a streak. */}
-      <Card style={{ marginTop: spacing[3] }} contentStyle={{ paddingVertical: 2 }}>
-        {isHelper ? (
-          <Row
-            icon={Briefcase}
-            label={tr('My offers & jobs')}
-            onPress={() => router.push('/my-jobs')}
-            divider
-          />
-        ) : null}
-        {!isFamily ? (
-          <Row icon={CalendarCheck} label={tr('Daily check-in')} onPress={() => router.push('/checkin')} divider />
-        ) : null}
-        {isElder ? (
-          <>
-            <Row icon={Users} label={tr('My Family')} onPress={() => router.push('/family')} divider />
-            <Row icon={Archive} label={tr('My boxes')} onPress={() => router.push('/pass-on')} divider />
-          </>
-        ) : null}
-        {/* Reunion (2026-10-26): every seat. Elders wish; helpers and family plan. */}
-        <Row icon={UsersRound} label={tr('Reunion')} onPress={() => router.push('/reunion')} />
-      </Card>
-
-      {/* The 3h list: Trust Score · Peekaboo · Guide · Night mode · SOS */}
-      <Card style={{ marginTop: spacing[3] }} contentStyle={{ paddingVertical: 2 }}>
+      {/* Four short named groups instead of one long list (redesign
+          2026-11-15, phase 2: "hard to find things"). Every row that was here
+          is still here; only the order and the headings changed. Group draws
+          the hairlines, so a row hidden for a seat never leaves a stray line. */}
+      <Group title={tr('My trust')}>
         <Row
           // The shield-check is trust's own glyph (owner call 2026-08-22, the
           // nav bar's trust button) in the gold reserved for trust; the score
@@ -359,19 +356,38 @@ export default function ProfileScreen() {
             </Text>
           }
           onPress={() => router.push('/trust')}
-          divider
         />
-        <Row icon={() => <TortoiseMark size={18} />} label={tr('Peekaboo')} onPress={() => router.push('/game')} divider />
-        <Row icon={BookOpen} label={tr('Guide')} onPress={() => router.push('/guide')} divider />
+        {!isFamily ? (
+          <Row icon={CalendarCheck} label={tr('Daily check-in')} onPress={() => router.push('/checkin')} />
+        ) : null}
+        {isHelper ? <Row icon={Briefcase} label={tr('My offers & jobs')} onPress={() => router.push('/my-jobs')} /> : null}
+      </Group>
+
+      <Group title={tr('My people')}>
+        {isElder ? <Row icon={Users} label={tr('My Family')} onPress={() => router.push('/family')} /> : null}
+        {isElder ? <Row icon={Archive} label={tr('My boxes')} onPress={() => router.push('/pass-on')} /> : null}
+        {/* Reunion (2026-10-26): every seat. Elders wish; helpers and family plan. */}
+        <Row icon={UsersRound} label={tr('Reunion')} onPress={() => router.push('/reunion')} />
+        {/* Not destructive — red on a benign navigation row mis-signals danger
+            and burns the channel Delete-account needs (rulebook). */}
+        <Row icon={PhoneCall} label={tr('Emergency contacts')} onPress={() => router.push('/emergency-contacts')} />
+      </Group>
+
+      <Group title={tr('Help and guide')}>
+        <Row icon={BookOpen} label={tr('Guide')} onPress={() => router.push('/guide')} />
         {/* The same page App Store Connect's Support URL points at. A reviewer
             reaches it by address; everyone else needs it here, because a person
             who cannot work something out does not go looking for a URL. */}
-        <Row icon={Mail} label={tr('Get help')} onPress={() => router.push('/support')} divider />
+        <Row icon={Mail} label={tr('Get help')} onPress={() => router.push('/support')} />
+        <Row icon={MessageSquareHeart} label={tr('Share feedback')} onPress={() => router.push('/feedback')} />
+        <Row icon={() => <TortoiseMark size={18} />} label={tr('Peekaboo')} onPress={() => router.push('/game')} />
+      </Group>
+
+      <Group title={tr('Settings')}>
         <Row
           icon={Globe}
           label={tr('Language')}
           onPress={() => router.push('/language')}
-          divider
           right={
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Text style={{ fontSize: type.meta, color: t.inkSlate }}>
@@ -384,7 +400,6 @@ export default function ProfileScreen() {
         <Row
           icon={Moon}
           label={tr('Night mode')}
-          divider
           right={
             // The switch IS the control (owner call 2026-08-17: Apple feel —
             // the hand-off row-tap gave none of the native press response).
@@ -405,7 +420,6 @@ export default function ProfileScreen() {
           <Row
             icon={Vibrate}
             label={tr('Vibration feedback')}
-            divider
             right={
               <Switch
                 accessibilityLabel={tr('Vibration feedback')}
@@ -417,35 +431,18 @@ export default function ProfileScreen() {
             }
           />
         )}
-        {/* Not destructive — red on a benign navigation row mis-signals danger
-            and burns the channel Delete-account needs (rulebook). */}
-        <Row
-          icon={PhoneCall}
-          label={tr('Emergency contacts')}
-          onPress={() => router.push('/emergency-contacts')}
-        />
-      </Card>
-
-      {/* Everything quieter lives below the fold */}
-      <Card style={{ marginTop: spacing[3] }} contentStyle={{ paddingVertical: 2 }}>
-        <Row icon={KeyRound} label={tr('Change password')} onPress={() => router.push('/change-password')} divider />
-        <Row icon={MessageSquareHeart} label={tr('Share feedback')} onPress={() => router.push('/feedback')} divider />
-        <Row icon={UserX} label={tr('Blocked people')} onPress={() => router.push('/blocked')} divider />
+        <Row icon={KeyRound} label={tr('Change password')} onPress={() => router.push('/change-password')} />
+        <Row icon={UserX} label={tr('Blocked people')} onPress={() => router.push('/blocked')} />
         {/* Lock, not the shield-check: that glyph means trust on this screen. */}
-        <Row icon={Lock} label={tr('Privacy policy')} onPress={() => router.push('/privacy')} divider />
-        <Row
-          icon={FileText}
-          label={tr('Terms of service')}
-          onPress={() => router.push('/terms')}
-          divider={Platform.OS === 'web'}
-        />
+        <Row icon={Lock} label={tr('Privacy policy')} onPress={() => router.push('/privacy')} />
+        <Row icon={FileText} label={tr('Terms of service')} onPress={() => router.push('/terms')} />
         {/* Web only: phones are sent here from the website, so there has to be
             a way back to it (HCI 3). Invisible in the store apps, where there
             is nothing to switch to. */}
         {Platform.OS === 'web' ? (
           <Row icon={Monitor} label={tr('Use the full website')} onPress={switchToFullWebsite} />
         ) : null}
-      </Card>
+      </Group>
 
       {(myReviews ?? []).length > 0 ? (
         <Card style={{ marginTop: spacing[3] }}>

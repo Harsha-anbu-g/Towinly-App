@@ -53,7 +53,7 @@ test('the tab bar has no raised middle button and four named tabs', () => {
   const layout = read('app/(tabs)/_layout.jsx');
   expect(layout).not.toContain('CenterActionButton');
   expect(layout).not.toContain('tabBarButton');
-  expect(layout).toContain("title: tr('Me')");
+  expect(layout).toContain("title: tr('Profile')");
   expect(layout).toContain("title: tr('Help')");
 });
 
