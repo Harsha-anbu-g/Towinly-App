@@ -71,8 +71,11 @@ function TonalChip({ label, onPress, neutral = false }) {
 }
 
 // Memoized so a list-level render doesn't re-render every card (UX-705).
-const PersonRow = memo(function PersonRow({ person, trailing, onPress }) {
-  const { t, radius, type } = useTheme();
+// A row on the page with a hairline under it, not an outlined box (redesign
+// 2026-11-15, the 2026-07-12 "rows, not boxes" direction applied here).
+// `divider={false}` when the row sits inside a card that draws its own edge.
+const PersonRow = memo(function PersonRow({ person, trailing, onPress, divider = true }) {
+  const { t, type } = useTheme();
   // "You both know Sarah (your daughter)": only people the viewer already knows.
   const mutual = mutualFriendsText(person.mutualFriends, person.mutualCount);
   return (
@@ -81,15 +84,13 @@ const PersonRow = memo(function PersonRow({ person, trailing, onPress }) {
       accessibilityLabel={tr("{name}'s profile", { name: person.name })}
       onPress={onPress}
       style={({ pressed }) => ({
-        backgroundColor: t.canvas,
-        borderWidth: 1,
-        borderColor: t.border,
-        borderRadius: radius.card,
-        padding: 12,
+        paddingVertical: 12,
+        borderBottomWidth: divider ? 1 : 0,
+        borderBottomColor: t.hairline,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        opacity: pressed ? 0.8 : 1,
+        opacity: pressed ? 0.6 : 1,
       })}
     >
       <Avatar name={person.name} uri={person.photoUrl} size={44} />
@@ -563,7 +564,7 @@ export default function FriendsScreen() {
             keyExtractor={(p) => p.userId}
             initialNumToRender={8}
             refreshControl={refreshControl}
-            contentContainerStyle={{ paddingBottom: 64, gap: 10 }}
+            contentContainerStyle={{ paddingBottom: 64 }}
             ListHeaderComponent={
               <View style={{ paddingBottom: 12 }}>
                 {/* Asks before the phone does: iOS spends its one prompt on
@@ -641,7 +642,7 @@ export default function FriendsScreen() {
             ListFooterComponent={
               // Second section: same-role friends who just chat. No trust
               // steps, no help requests, no phone numbers (PEER).
-              <View style={{ marginTop: 18, gap: 10 }}>
+              <View style={{ marginTop: 18 }}>
                 <Text accessibilityRole="header" style={{ fontFamily: fontFamily.display, fontSize: 20, color: t.ink, letterSpacing: -0.3 }}>
                   {isHelper ? tr('Helpers near you') : tr('Elders near you')}
                 </Text>
@@ -671,7 +672,7 @@ export default function FriendsScreen() {
             renderItem={renderPendingRow}
             initialNumToRender={8}
             refreshControl={refreshControl}
-            contentContainerStyle={{ paddingBottom: 64, gap: 10 }}
+            contentContainerStyle={{ paddingBottom: 64 }}
             ListEmptyComponent={
               seg === 'invites'
                 ? emptyCard(tr('No new invites. When someone asks to connect, they appear here.'), {

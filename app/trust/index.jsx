@@ -42,7 +42,7 @@ function Dots({ earned, max, size = 9, color }) {
   const { t } = useTheme();
   // Default stays action-family blue (the meter rows); the FamilyCard passes
   // the trust token — trust semantics never wear action colors (FAM-405).
-  const fill = color ?? t.blueDeep;
+  const fill = color ?? t.trustGold; // green is trust (redesign 2026-11-15)
   return (
     <View style={{ flexDirection: 'row', gap: 4 }}>
       {Array.from({ length: max }).map((_, i) => (
@@ -247,9 +247,9 @@ function HelperPointsCard({ card }) {
         </Text>
       </View>
 
-      {/* Two-tone bar: earned deep blue over the light sky track */}
-      <View style={{ height: 8, backgroundColor: t.blueSoft, borderRadius: radius.pill, overflow: 'hidden', marginTop: 12 }}>
-        <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: t.blueDeep, borderRadius: radius.pill }} />
+      {/* Two-tone bar: earned trust green over a neutral track */}
+      <View style={{ height: 8, backgroundColor: t.avatarGrey, borderRadius: radius.pill, overflow: 'hidden', marginTop: 12 }}>
+        <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: t.trustGold, borderRadius: radius.pill }} />
       </View>
 
       <Meter label={tr('Trust stages')} right={`${card.rooting}/${card.rootingMax}`}>
@@ -261,8 +261,8 @@ function HelperPointsCard({ card }) {
             <Star
               key={i}
               size={11}
-              color={i < card.review ? t.blueDeep : t.dotIdle}
-              fill={i < card.review ? t.blueDeep : t.dotIdle}
+              color={i < card.review ? t.trustGold : t.dotIdle}
+              fill={i < card.review ? t.trustGold : t.dotIdle}
             />
           ))}
         </View>

@@ -72,11 +72,11 @@ const NeedCard = memo(function NeedCard({ need, onApply, onWithdraw, applyingId 
   return (
     <View
       style={{
-        backgroundColor: t.canvas,
-        borderWidth: 1,
-        borderColor: t.border,
-        borderRadius: radius.card,
-        padding: 16,
+        // A row with a hairline under it, not an outlined box (redesign
+        // 2026-11-15).
+        paddingVertical: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: t.hairline,
         opacity: completed ? 0.65 : 1,
       }}
     >

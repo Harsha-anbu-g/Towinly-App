@@ -3139,4 +3139,8 @@ export default {
     "Choisissez un mot de passe.",
   "Step {step} of 2":
     "Étape {step} sur 2",
+  "Hide":
+    "Masquer",
+  "What sharing gives them":
+    "Ce que le partage leur donne",
 };
