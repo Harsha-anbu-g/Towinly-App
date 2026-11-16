@@ -14,7 +14,7 @@ too much on each screen, hard to find things, too many steps, does not feel like
 | Look | Direction A "Calm rows" plus some tortoise green. Same brand, serif headings, white pages. |
 | Colour rule | Green means trust and where you are. Blue is the one main button on a screen. |
 | Order | iPhone app first. The phone web build shares the screens. Desktop website after. |
-| Structure | Four tabs: People, Help, Messages, Me. Family has three (no Help). |
+| Structure | Four tabs: People, Help, Messages, Profile. Family has three (no Help). The owner picked "Me"; it reads Profile because the help, legal and store review texts name Profile. |
 | Rows | Show stage, a green progress line and the score. Supersedes name-only rows (2026-08-26). |
 | Middle button | Removed. Ask Help is the one filled button at the top of the elder's Help tab. Supersedes the raised centre button. |
 | Top bar | Wordmark left, trust number and bell right. Add friends / Add parent is the last row of the list. Supersedes the centred wordmark and captioned buttons (2026-08-19 to 08-26). |
@@ -27,7 +27,7 @@ Sample page shown to the owner: https://claude.ai/artifact/4HdyuxsFz2EA6HhCw5nTf
 ## Phases
 
 1. **Shell (done on this branch).** Four-tab bar, simpler top bar, richer hub rows, Add row, green trust ladder, Ask Help button on the Help tab.
-2. **Me tab.** Regroup the long Profile list into five short groups: My trust, My people, My boxes, Help and guide, Settings. Heading becomes "Me".
+2. **Profile tab (done).** The long list is four named groups: My trust, My people, Help and guide, Settings. My boxes sits in My people, since a one-row group is noise. Also done: the role choice page as three cards with icons.
 3. **Lists as rows.** Add Friends and Offer Help drop their outlined boxes for rows with hairlines (design direction 2026-07-12).
 4. **Crowded pages.** My Family (two stacked segment bars and a wall of text), Updates (full blue wash), family home news feed, What I pass on.
 5. **Remaining pages.** Trust Score, check-in, chat, person page, sign-in pages: apply the colour rule and spacing.
