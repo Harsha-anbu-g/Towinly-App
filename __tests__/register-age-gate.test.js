@@ -31,6 +31,7 @@ jest.mock('../src/api/client', () => ({
 
 import api from '../src/api/client';
 import CreateAccount from '../app/(auth)/create-account';
+import { pressContinue } from '../test-utils/signup';
 
 const wrap = (ui) =>
   render(
@@ -50,6 +51,9 @@ const fillAndSubmit = async (r, dob) => {
   await fireEvent.changeText(r.getByLabelText('Username'), 'sarah_lee');
   await fireEvent.changeText(r.getByLabelText('Email'), 'sarah@example.com');
   if (dob !== undefined) await fireEvent.changeText(r.getByLabelText('Date of birth'), dob);
+  await pressContinue(r);
+  // A date that is refused keeps the person on step 1: no password step to fill.
+  if (!r.queryByLabelText('Password')) return;
   await fireEvent.changeText(r.getByLabelText('Password'), 'longenough1');
   await fireEvent.changeText(r.getByLabelText('Re-enter password'), 'longenough1');
   await fireEvent.press(r.getByRole('checkbox'));

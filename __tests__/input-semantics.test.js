@@ -43,6 +43,7 @@ import { createRef } from 'react';
 import api from '../src/api/client';
 import Login from '../app/(auth)/login';
 import CreateAccount from '../app/(auth)/create-account';
+import { openPasswordStep, pressContinue } from '../test-utils/signup';
 import Input from '../src/components/ui/Input';
 import PasswordInput from '../src/components/ui/PasswordInput';
 
@@ -141,8 +142,6 @@ describe('register form input semantics', () => {
     const username = r.getByLabelText('Username');
     const email = r.getByLabelText('Email');
     const dob = r.getByLabelText('Date of birth');
-    const password = r.getByLabelText('Password');
-    const confirm = r.getByLabelText('Re-enter password');
 
     // Assert — autofill semantics.
     expect(username.props.textContentType).toBe('username');
@@ -151,16 +150,24 @@ describe('register form input semantics', () => {
     expect(email.props.textContentType).toBe('emailAddress');
     expect(email.props.autoComplete).toBe('email');
     expect(dob.props.textContentType).toBe('birthdate');
+    // Step 1's return key walks its three fields; on the last it continues.
+    for (const field of [username, email, dob]) {
+      expect(field.props.returnKeyType).toBe('next');
+      expect(typeof field.props.onSubmitEditing).toBe('function');
+    }
+
+    // Step 2 (two steps since 2026-11-15): the password, typed twice.
+    await openPasswordStep(r);
+    const password = r.getByLabelText('Password');
+    const confirm = r.getByLabelText('Re-enter password');
     expect(password.props.textContentType).toBe('newPassword');
     expect(password.props.autoComplete).toBe('new-password');
     expect(confirm.props.textContentType).toBe('newPassword');
     expect(confirm.props.autoComplete).toBe('new-password');
 
-    // The return key walks the form top to bottom and finishes on Done.
-    for (const field of [username, email, dob, password]) {
-      expect(field.props.returnKeyType).toBe('next');
-      expect(typeof field.props.onSubmitEditing).toBe('function');
-    }
+    // The return key walks the step top to bottom and finishes on Done.
+    expect(password.props.returnKeyType).toBe('next');
+    expect(typeof password.props.onSubmitEditing).toBe('function');
     expect(confirm.props.returnKeyType).toBe('done');
     expect(typeof confirm.props.onSubmitEditing).toBe('function');
   });
@@ -171,6 +178,7 @@ describe('register form input semantics', () => {
     await fireEvent.changeText(r.getByLabelText('Username'), 'sarah_lee');
     await fireEvent.changeText(r.getByLabelText('Email'), 'sarah@example.com');
     await fireEvent.changeText(r.getByLabelText('Date of birth'), 'May 14, 1953');
+    await pressContinue(r);
     await fireEvent.changeText(r.getByLabelText('Password'), 'longenough1');
     await fireEvent.changeText(r.getByLabelText('Re-enter password'), 'longenough1');
     await fireEvent.press(r.getByRole('checkbox'));
@@ -185,13 +193,14 @@ describe('register form input semantics', () => {
   });
 
   test('Done on the last field does NOT submit while the terms gate is unmet', async () => {
-    // Arrange — everything filled, checkbox never ticked. The visible Create
-    // Account button is disabled in this state; the keyboard path must not
+    // Arrange — everything filled, checkbox never ticked. The Create Account
+    // button refuses in this state and says why; the keyboard path must not
     // become a hole in that gate (HCI rule 5, error prevention).
     const r = await wrap(<CreateAccount />);
     await fireEvent.changeText(r.getByLabelText('Username'), 'sarah_lee');
     await fireEvent.changeText(r.getByLabelText('Email'), 'sarah@example.com');
     await fireEvent.changeText(r.getByLabelText('Date of birth'), 'May 14, 1953');
+    await pressContinue(r);
     await fireEvent.changeText(r.getByLabelText('Password'), 'longenough1');
     await fireEvent.changeText(r.getByLabelText('Re-enter password'), 'longenough1');
 

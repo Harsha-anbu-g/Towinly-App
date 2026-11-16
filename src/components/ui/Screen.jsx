@@ -18,6 +18,9 @@ export default function Screen({
   headerLeft,
   headerRight,
   back = false,
+  // Overrides where the back arrow goes, for a page with steps inside it
+  // (create-account: step 2 goes back to step 1, not out of the form).
+  onBack,
   scroll = true,
   keyboard = false,
   // Tab screens sit under the floating Ask-AI pill — `fab` adds the clearance
@@ -55,7 +58,7 @@ export default function Screen({
     }
   }, [onRefresh]);
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const goBack = () => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace('/'));
 
   const header =
     title || headerLeft || headerRight || back ? (

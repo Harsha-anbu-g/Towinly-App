@@ -1,4 +1,10 @@
-// Register, step 2 of 2 — the account form. Port of Towinly/frontend/src/
+// The account form, in two short steps since 2026-11-15 (owner pick "Keep it,
+// split into two steps"): details first (username, email, date of birth),
+// then the password, typed twice, and the consent tick. One route and one
+// form state, so going back a step loses nothing. Each step fits a phone
+// screen without scrolling, and the main button is always blue: a missing
+// answer is named where it is missing instead of greying the button out.
+// Before that: register, step 2 of 2 — the account form. Port of Towinly/frontend/src/
 // pages/Register.jsx for mobile, minus the role cards: since 2026-08-28 the
 // role is answered on register.jsx and arrives here as a route param (owner
 // call: "who are you joining as in separate page then create new account in
@@ -7,7 +13,7 @@
 // to check-email, never logs in (mirrors web).
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { BackHandler, Pressable, Text, View } from 'react-native';
 import { AlertCircle, CalendarCheck, Check, Lock, Mail, UserRound } from '../../src/components/icons';
 import { registerAccount } from '../../src/api/auth';
 import Button from '../../src/components/ui/Button';
@@ -76,6 +82,8 @@ export default function CreateAccount() {
   const [loading, setLoading] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
+  // 1 = details, 2 = password and consent.
+  const [step, setStep] = useState(1);
 
   // Stable per-field handlers + memo'd eye slots (the action.jsx pattern):
   // Input is memo'd (floating-label Paper fields), so a keystroke in one field
@@ -103,8 +111,9 @@ export default function CreateAccount() {
     setFieldErrors((f) => ({ ...f, confirmPassword: '' }));
   }, []);
 
-  // Return-key path (UX-708): Next walks username → email → date of birth →
-  // password → re-enter, Done on the last field submits. Stable callbacks
+  // Return-key path (UX-708): Next walks username → email → date of birth,
+  // where it presses Continue; on step 2, password → re-enter, and Done on the
+  // last field submits. Stable callbacks
   // (memo'd Inputs); the submit goes through a latest-ref because it reads
   // fresh form state, and it mirrors the Create Account button's disabled
   // gate so the keyboard can never skip the terms consent.
@@ -114,10 +123,11 @@ export default function CreateAccount() {
   const confirmRef = useRef(null);
   const focusEmail = useCallback(() => emailRef.current?.focus(), []);
   const focusDob = useCallback(() => dobRef.current?.focus(), []);
-  const focusPassword = useCallback(() => passwordRef.current?.focus(), []);
   const focusConfirm = useCallback(() => confirmRef.current?.focus(), []);
   const submitRef = useRef(null);
   const submitFromKeyboard = useCallback(() => submitRef.current?.(), []);
+  const continueRef = useRef(null);
+  const continueFromKeyboard = useCallback(() => continueRef.current?.(), []);
   // The submit error renders near the top of a long page; Create Account is
   // at the bottom. Rejecting a duplicate email used to change something
   // nobody could see and nothing anybody could hear, so the button read as
@@ -133,14 +143,13 @@ export default function CreateAccount() {
     spokenError.current = error || null;
   }, [error]);
 
-  const handleSubmit = async () => {
-    setError('');
+  // Step 1's three answers. Returns the field errors and, when the date is
+  // good, its YYYY-MM-DD form.
+  const checkDetails = () => {
     const errs = {};
     if (!USERNAME_RE.test(form.username))
       errs.username = tr('Username must be 3-20 characters: lowercase letters, numbers, underscores only');
     if (!EMAIL_RE.test(form.email)) errs.email = tr('Enter a valid email address');
-    if (form.password.length < 8) errs.password = tr('Password must be at least 8 characters');
-    if (form.confirmPassword !== form.password) errs.confirmPassword = tr('Passwords do not match');
 
     // Age gate. parseFlexibleDate returns null for empty, { error } for an
     // impossible date, or { value } as YYYY-MM-DD.
@@ -157,8 +166,35 @@ export default function CreateAccount() {
       else if (age < MIN_AGE) errs.dateOfBirth = tr('You have to be {MIN_AGE} or over to join Towinly.', { MIN_AGE });
       else dateOfBirth = parsedDob.value;
     }
+    return { errs, dateOfBirth };
+  };
+
+  const goToPassword = () => {
+    setError('');
+    const { errs } = checkDetails();
+    setFieldErrors(errs);
+    if (Object.keys(errs).length) return;
+    setStep(2);
+  };
+
+  const handleSubmit = async () => {
+    setError('');
+    const { errs, dateOfBirth } = checkDetails();
+    // Cannot happen through the screen (step 2 opens only once step 1 is
+    // clean), but if it does, show the person the field that is wrong.
+    if (Object.keys(errs).length) {
+      setFieldErrors(errs);
+      setStep(1);
+      return;
+    }
+    if (form.password.length < 8) errs.password = tr('Password must be at least 8 characters');
+    if (form.confirmPassword !== form.password) errs.confirmPassword = tr('Passwords do not match');
+    // Consent is checked here, not by greying the button (HCI rule 5 still
+    // holds: nothing is created without the tick).
+    if (!agreed) errs.consent = tr('Agree to the terms first');
 
     setFieldErrors(errs);
+    if (errs.consent) announce(errs.consent);
     if (Object.keys(errs).length) return;
     setLoading(true);
     try {
@@ -175,11 +211,25 @@ export default function CreateAccount() {
   };
 
   useEffect(() => {
-    submitRef.current = () => {
-      if (!agreed) return;
-      handleSubmit();
-    };
+    submitRef.current = handleSubmit;
+    continueRef.current = goToPassword;
   });
+
+  // A new step starts at its top, with the first box ready to type in.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    if (step === 2) passwordRef.current?.focus();
+  }, [step]);
+
+  // Android's own back button follows the arrow: step 2 goes to step 1.
+  useEffect(() => {
+    if (step !== 2) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setStep(1);
+      return true;
+    });
+    return () => sub.remove();
+  }, [step]);
 
   if (!role) return <Redirect href="/(auth)/register" />;
 
@@ -200,14 +250,24 @@ export default function CreateAccount() {
     // spacing[6] gutter + spacing[5] field gaps: login.jsx's rhythm, which
     // the owner already tuned. This is the longest page in the flow and
     // was running the tightest (audit 2026-08-19).
-    <Screen back keyboard scrollRef={scrollRef} contentStyle={{ paddingHorizontal: spacing[6] }}>
+    <Screen
+      back
+      onBack={step === 2 ? () => setStep(1) : undefined}
+      keyboard
+      scrollRef={scrollRef}
+      contentStyle={{ paddingHorizontal: spacing[6] }}
+    >
       {/* 3q: the form sits flat on the white page — no card chrome */}
       <View style={{ marginTop: spacing[4] }}>
+        {/* Where you are in the form (HCI rule 1). */}
+        <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.inkSlate, marginBottom: spacing[1] }}>
+          {tr('Step {step} of 2', { step })}
+        </Text>
         <Text
           accessibilityRole="header"
           style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
         >
-          {tr('Create your account.')}
+          {step === 1 ? tr('Create your account.') : tr('Choose a password.')}
         </Text>
         {/* The answer from the previous page, named back so nobody fills a
             form as the wrong person (HCI 6, recognition), with the way to
@@ -219,13 +279,14 @@ export default function CreateAccount() {
             alignItems: 'center',
             flexWrap: 'wrap',
             marginTop: spacing[1],
-            marginBottom: spacing[8],
+            marginBottom: spacing[6],
           }}
         >
           <Text style={{ fontSize: type.body, color: t.ink3, lineHeight: 24 }}>
             {tr("You're joining as {noun}.", { noun: role.noun })}
           </Text>
-          <TextLink label={tr('Change')} onPress={changeRole} />
+          {/* Changing who you are belongs to the first step only. */}
+          {step === 1 ? <TextLink label={tr('Change')} onPress={changeRole} /> : null}
         </View>
 
         {error ? (
@@ -262,6 +323,8 @@ export default function CreateAccount() {
           </View>
         ) : null}
 
+        {step === 1 ? (
+          <>
         {/* Google first (website parity) — web build only, nothing in stores. */}
         <GoogleLoginButton label={tr('Continue with Google')} dividerLabel={tr('or sign up with username')} />
 
@@ -318,9 +381,14 @@ export default function CreateAccount() {
           autoComplete="birthdate-full"
           returnKeyType="next"
           submitBehavior="submit"
-          onSubmitEditing={focusPassword}
+          onSubmitEditing={continueFromKeyboard}
           style={FIELD_GAP}
         />
+
+        <Button title={tr('Continue')} variant="primary" onPress={goToPassword} style={{ marginTop: spacing[2] }} />
+          </>
+        ) : (
+          <>
 
         {/* The kit control, not a local copy of it: this was the only
             password screen in the app reimplementing the eye toggle
@@ -389,13 +457,16 @@ export default function CreateAccount() {
           accessibilityRole="checkbox"
           accessibilityState={{ checked: agreed }}
           accessibilityLabel={tr('I agree to the Terms of Service and Privacy Policy')}
-          onPress={() => setAgreed((v) => !v)}
+          onPress={() => {
+            setAgreed((v) => !v);
+            setFieldErrors((f) => ({ ...f, consent: '' }));
+          }}
           hitSlop={{ top: 6, bottom: 6 }}
           style={({ pressed }) => ({
             flexDirection: 'row',
             alignItems: 'flex-start',
             gap: spacing[3],
-            marginTop: spacing[8],
+            marginTop: spacing[6],
             opacity: pressed ? 0.7 : 1,
           })}
         >
@@ -441,11 +512,11 @@ export default function CreateAccount() {
           />
         </View>
 
-        {/* The reason the button waits is written on screen, not hidden in an
-            accessibility hint (rulebook: a greyed button must explain itself). */}
-        {!agreed ? (
-          <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 24, marginTop: spacing[4] }}>
-            {tr('Agree to the terms above to continue.')}
+        {/* The button never greys out. Pressed without the tick, it says what
+            is missing, here, in the same red as every other field error. */}
+        {fieldErrors.consent ? (
+          <Text style={{ fontSize: type.body, color: t.redError, lineHeight: 24, marginTop: spacing[2] }}>
+            {fieldErrors.consent}
           </Text>
         ) : null}
         <Button
@@ -453,11 +524,16 @@ export default function CreateAccount() {
           variant="primary"
           onPress={handleSubmit}
           loading={loading}
-          disabled={!agreed}
-          style={{ marginTop: spacing[3] }}
+          style={{ marginTop: spacing[4] }}
           accessibilityHint={agreed ? tr('Creates your Towinly account') : tr('Agree to the terms first')}
         />
+          </>
+        )}
 
+        {/* The way out to Log in and the sample accounts belong to the first
+            step; the password step carries nothing but its own job. */}
+        {step === 1 ? (
+          <>
         <View
           style={{
             flexDirection: 'row',
@@ -473,6 +549,8 @@ export default function CreateAccount() {
         {/* Demo accounts live quietly under the form, not above it — hidden in
             store builds so the shared credentials never ship (audit). */}
         {showDemoAccounts() ? <DemoAccountsCard onError={setError} collapsed /> : null}
+          </>
+        ) : null}
       </View>
 
       <LegalModal

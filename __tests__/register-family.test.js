@@ -31,6 +31,7 @@ jest.mock('../src/api/client', () => ({
 import api from '../src/api/client';
 import Register from '../app/(auth)/register';
 import CreateAccount from '../app/(auth)/create-account';
+import { pressContinue } from '../test-utils/signup';
 import DemoAccountsCard from '../src/components/DemoAccountsCard';
 
 const wrap = (ui) =>
@@ -80,6 +81,7 @@ test('create-account: arriving as FAMILY submits role FAMILY and routes to check
   await fireEvent.changeText(r.getByLabelText('Username'), 'sarah_lee');
   await fireEvent.changeText(r.getByLabelText('Email'), 'sarah@example.com');
   await fireEvent.changeText(r.getByLabelText('Date of birth'), '12 March 1980');
+  await pressContinue(r);
   await fireEvent.changeText(r.getByLabelText('Password'), 'longenough1');
   await fireEvent.changeText(r.getByLabelText('Re-enter password'), 'longenough1');
   await fireEvent.press(r.getByRole('checkbox'));

@@ -40,6 +40,7 @@ jest.mock('../src/lib/announce', () => ({ announce: jest.fn(), setAnnouncer: jes
 import api from '../src/api/client';
 import { announce } from '../src/lib/announce';
 import CreateAccount from '../app/(auth)/create-account';
+import { pressContinue } from '../test-utils/signup';
 
 const wrap = (ui) =>
   render(
@@ -69,6 +70,7 @@ async function fillValidForm(view) {
   await fireEvent.changeText(view.getByLabelText('Username'), 'eleanor_r');
   await fireEvent.changeText(view.getByLabelText('Email'), 'eleanor@example.com');
   await fireEvent.changeText(view.getByLabelText('Date of birth'), 'May 14, 1953');
+  await pressContinue(view);
   await fireEvent.changeText(view.getByLabelText('Password'), 'longenough1');
   await fireEvent.changeText(view.getByLabelText('Re-enter password'), 'longenough1');
   await fireEvent.press(view.getByRole('checkbox'));

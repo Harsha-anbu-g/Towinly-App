@@ -140,8 +140,6 @@ export default {
     "Après votre départ",
   "Age {otherUserAge}":
     "{otherUserAge} ans",
-  "Agree to the terms above to continue.":
-    "Acceptez les conditions ci-dessus pour continuer.",
   "Agree to the terms first":
     "Acceptez d'abord les conditions",
   "Alert after (days)":
@@ -3137,4 +3135,8 @@ export default {
     "Aide et guide",
   "Settings":
     "Réglages",
+  "Choose a password.":
+    "Choisissez un mot de passe.",
+  "Step {step} of 2":
+    "Étape {step} sur 2",
 };

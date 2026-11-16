@@ -33,6 +33,7 @@ jest.mock('../src/components/DemoAccountsCard', () => () => null);
 import api from '../src/api/client';
 import Login from '../app/(auth)/login';
 import CreateAccount from '../app/(auth)/create-account';
+import { openPasswordStep, pressContinue } from '../test-utils/signup';
 import ChatThread from '../app/chat/[connectionId]';
 
 const wrap = (ui) =>
@@ -67,15 +68,22 @@ test('login: empty fields show the exact web messages and fire NO api call', asy
   expect(api.post).not.toHaveBeenCalled();
 });
 
-test('create-account: submit stays disabled until the terms are agreed', async () => {
-  // The role was answered on the page before (2026-08-28 split), so the
-  // terms box is the one gate left on this page.
+test('create-account: nothing is created without the terms tick, and the button says why', async () => {
+  // Two steps since 2026-11-15. The button is never greyed out: pressed
+  // without the tick it names what is missing and makes no request.
   mockParams = { role: 'ELDER' };
-  const { getByRole, getByText } = await wrap(<CreateAccount />);
-  expect(getByRole('button', { name: 'Create Account' })).toBeDisabled();
-  getByText("You're joining as an elder.");
-  await fireEvent.press(getByRole('checkbox'));
-  expect(getByRole('button', { name: 'Create Account' })).not.toBeDisabled();
+  const r = await wrap(<CreateAccount />);
+  r.getByText("You're joining as an elder.");
+  await openPasswordStep(r);
+  await fireEvent.changeText(r.getByLabelText('Password'), 'longenough1');
+  await fireEvent.changeText(r.getByLabelText('Re-enter password'), 'longenough1');
+  expect(r.getByRole('button', { name: 'Create Account' })).not.toBeDisabled();
+  await fireEvent.press(r.getByRole('button', { name: 'Create Account' }));
+  r.getByText('Agree to the terms first');
+  expect(api.post).not.toHaveBeenCalled();
+  // Ticking the box clears the message.
+  await fireEvent.press(r.getByRole('checkbox'));
+  expect(r.queryByText('Agree to the terms first')).toBeNull();
 });
 
 test('create-account: no role in the link means no form, only the way back to the question', async () => {
@@ -89,12 +97,17 @@ test('create-account: no role in the link means no form, only the way back to th
 
 test('create-account: invalid fields show the exact web messages, no api call', async () => {
   mockParams = { role: 'ELDER' };
-  const { getByRole, getByText } = await wrap(<CreateAccount />);
-  await fireEvent.press(getByRole('checkbox')); // agree
-  await fireEvent.press(getByRole('button', { name: 'Create Account' }));
-  getByText('Username must be 3-20 characters: lowercase letters, numbers, underscores only');
-  getByText('Enter a valid email address');
-  getByText('Password must be at least 8 characters');
+  const r = await wrap(<CreateAccount />);
+  // Step 1 refuses to move on, and names each field.
+  await pressContinue(r);
+  r.getByText('Username must be 3-20 characters: lowercase letters, numbers, underscores only');
+  r.getByText('Enter a valid email address');
+  expect(r.queryByLabelText('Password')).toBeNull();
+  // Step 2 names the password rule.
+  await openPasswordStep(r);
+  await fireEvent.press(r.getByRole('checkbox')); // agree
+  await fireEvent.press(r.getByRole('button', { name: 'Create Account' }));
+  r.getByText('Password must be at least 8 characters');
   expect(api.post).not.toHaveBeenCalled();
 });
 

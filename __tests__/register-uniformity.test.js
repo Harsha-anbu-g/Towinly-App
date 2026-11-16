@@ -31,6 +31,7 @@ jest.mock('../src/api/client', () => ({
 
 import Register from '../app/(auth)/register';
 import CreateAccount from '../app/(auth)/create-account';
+import { openPasswordStep, pressContinue } from '../test-utils/signup';
 
 const wrap = (ui) =>
   render(
@@ -49,6 +50,7 @@ describe('create account page uniformity', () => {
   test('both password fields carry the kit eye toggle', async () => {
     // Arrange / Act
     const r = await wrap(<CreateAccount />);
+    await openPasswordStep(r);
     // Assert — one per field, from PasswordInput rather than a local copy
     expect(r.getAllByRole('button', { name: 'Show password' })).toHaveLength(2);
   });
@@ -56,6 +58,7 @@ describe('create account page uniformity', () => {
   test('the eye toggles are independent, so revealing one keeps the other hidden', async () => {
     // Arrange
     const r = await wrap(<CreateAccount />);
+    await openPasswordStep(r);
     const eyes = r.getAllByRole('button', { name: 'Show password' });
 
     // Act — reveal only the first field
@@ -69,6 +72,7 @@ describe('create account page uniformity', () => {
   test('typing still reaches both password fields through the kit control', async () => {
     // The state moved into PasswordInput; the value must still be the page's.
     const r = await wrap(<CreateAccount />);
+    await openPasswordStep(r);
     await fireEvent.changeText(r.getByLabelText('Password'), 'longenough1');
     await fireEvent.changeText(r.getByLabelText('Re-enter password'), 'longenough1');
     expect(r.getByText('Passwords match')).toBeOnTheScreen();
@@ -82,12 +86,17 @@ describe('create account page uniformity', () => {
     expect(r.queryByText(/Letters, numbers, underscores/)).toBeNull();
     expect(r.queryByText(/send a link to confirm/)).toBeNull();
     expect(r.queryByText(/For example 14 May 1953/)).toBeNull();
-    expect(r.queryByText('At least 8 characters.')).toBeNull();
 
+    // Step 1 states its rules when Continue is pressed on empty boxes.
+    await pressContinue(r);
+    expect(r.getByText('Enter your date of birth')).toBeOnTheScreen();
+
+    // Step 2 has no helper line either, and states its rule the same way.
+    await openPasswordStep(r);
+    expect(r.queryByText('At least 8 characters.')).toBeNull();
     await fireEvent.press(r.getByRole('checkbox'));
     await fireEvent.press(r.getByRole('button', { name: 'Create Account' }));
     expect(r.getByText('Password must be at least 8 characters')).toBeOnTheScreen();
-    expect(r.getByText('Enter your date of birth')).toBeOnTheScreen();
   });
 
   test('the legal link is styled exactly like "Log in" on the same page', async () => {
@@ -102,7 +111,10 @@ describe('create account page uniformity', () => {
       const flat = [r.getByText(label).props.style].flat(Infinity).filter(Boolean);
       return Object.assign({}, ...flat);
     };
+    // "Log in" sits on step 1 and the legal link on step 2 (two steps since
+    // 2026-11-15); they are still one page and must speak one link language.
     const login = styleOf('Log in');
+    await openPasswordStep(r);
     expect(r.queryByText('Read the Privacy Policy')).toBeNull();
     for (const label of ['Read the Terms and Privacy Policy']) {
       const link = styleOf(label);

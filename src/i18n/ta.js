@@ -141,8 +141,6 @@ export default {
     "நீங்கள் மறைந்த பிறகு",
   "Age {otherUserAge}":
     "வயது {otherUserAge}",
-  "Agree to the terms above to continue.":
-    "தொடர மேலே உள்ள விதிமுறைகளை ஏற்கவும்.",
   "Agree to the terms first":
     "முதலில் விதிமுறைகளை ஏற்கவும்",
   "Alert after (days)":
@@ -3138,4 +3136,8 @@ export default {
     "உதவியும் வழிகாட்டியும்",
   "Settings":
     "அமைப்புகள்",
+  "Choose a password.":
+    "கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும்.",
+  "Step {step} of 2":
+    "படி {step} / 2",
 };

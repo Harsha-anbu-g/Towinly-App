@@ -42,6 +42,7 @@ import api from '../src/api/client';
 import Login from '../app/(auth)/login';
 import Register from '../app/(auth)/register';
 import CreateAccount from '../app/(auth)/create-account';
+import { openPasswordStep } from '../test-utils/signup';
 import VerifyEmail from '../app/(auth)/verify-email';
 
 const wrap = (ui) =>
@@ -135,6 +136,7 @@ describe('DEEP-15: the "Passwords match" confirmation is readable', () => {
 
   test('it clears the 16px body floor and 4.5:1 on the page it sits on', async () => {
     const r = await wrap(<CreateAccount />);
+    await openPasswordStep(r);
     await fireEvent.changeText(r.getByLabelText('Password'), 'longenough1');
     await fireEvent.changeText(r.getByLabelText('Re-enter password'), 'longenough1');
 
@@ -145,6 +147,7 @@ describe('DEEP-15: the "Passwords match" confirmation is readable', () => {
 
   test('it paints a theme token, so night mode clears the floor too', async () => {
     const r = await wrap(<CreateAccount />);
+    await openPasswordStep(r);
     await fireEvent.changeText(r.getByLabelText('Password'), 'longenough1');
     await fireEvent.changeText(r.getByLabelText('Re-enter password'), 'longenough1');
 
