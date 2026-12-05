@@ -38,7 +38,7 @@ This repo holds the mobile app, built with React Native and Expo. It talks to th
 
 - Elders post the help they need. Helpers nearby see it and offer.
 - Every friendship climbs seven trust stages, from Just Connected to Fully Trusted. Both people agree to each step, and neither shares anything personal, like a phone number, until trust has grown.
-- A helper's Trust Score grows up to 15 points per person they help: 7 for the trust stages, 5 from that person's review, 3 for a complete profile.
+- A helper's Trust Score grows up to 15 points per person they help: 7 for the trust stages, 5 from that person's review, 3 for a complete profile. A friendship starts to count once the elder ends a help between the two.
 - One tap checks an elder in for the day. Family sees it.
 - An elder invites family and chooses which friendships they see. A family member can move a trust step in the elder's name, and the step says so.
 - Chat lives inside the app and opens as one of the trust stages.
@@ -48,14 +48,39 @@ This repo holds the mobile app, built with React Native and Expo. It talks to th
 - Every Add Friends suggestion says who you both know: family first, then shared friends, then the friend you are linked through.
 - Every write sends an idempotency key, so a message retried after a lost reply is never saved twice.
 - An elder can write letters to pass on and keep private ones in a sealed box.
+- An elder can wish for a reunion with old classmates and choose who plans it: a fully trusted helper or a family member. Seven steps run from the wish to the send-off, and the reunion closes only when every guest who came is home.
+- Ask AI answers from the user guide and looks up your own friendships, help requests and family. It can propose a check-in or a help request, and it sends nothing until you confirm. You agree once before your first question, and the consent names OpenAI.
+- When an elder sends an SOS, each family member who can see the alert gets a ping, and a tap on it opens Updates.
+- The app reads in English, French and Tamil.
 
 ## Stack
 
 - React Native with Expo Router. Expo SDK is locked at 54: read `AGENTS.md` before touching dependencies.
 - The Spring Boot + Postgres backend from the Towinly website, reused unchanged. The app is one more API client.
 - Named API functions in `src/api` over an axios client with a JWT bearer. Screens call those functions and never fetch on their own.
-- Jest (`jest-expo`), 198 test suites: `npm test`.
+- Jest (`jest-expo`), 213 test suites: `npm test`.
 - EAS for store builds. iOS ships to TestFlight.
+
+## For AI agents
+
+Every action in the app is a named function in `src/api`. The folders below let an agent call them. Each has its own README and its own `npm test`.
+
+- [`mcp/`](mcp/README.md): an MCP server that offers the app's functions as 108 tools, built from the doc comments in `src/api`. The 21 destructive tools do nothing without `confirm: true`.
+- [`a2a/`](a2a/README.md): Towinly's helper as an Agent2Agent (A2A 1.0) agent with one skill, `ask-towinly`. It can propose an action, and only the person, in the app, can confirm it.
+- [`agent/`](agent/README.md): give it a goal in plain words and it plans with a model and calls the same catalog. Reads run at once, writes ask first, and it never offers destructive tools.
+- [`evaluator/`](evaluator/README.md): an agent that asks the helper a set of questions over A2A and scores each reply against a reference answer, with embeddings as the judge.
+- [`embed-server/`](embed-server/README.md): a sentence-embedding model served from your own machine behind the OpenAI `/v1/embeddings` shape.
+
+## Numbers
+
+| Measure | Count |
+|---|---|
+| Commits on `main` | 480 |
+| Screens | 56 |
+| Jest test suites | 213, holding 1,515 test cases |
+| MCP tools | 108 |
+
+*Source: the `main` branch on 4 December 2026. Test figures count the test cases in the code.*
 
 ## Run it
 
@@ -80,13 +105,15 @@ Demo logins (they bypass the login rate limiter): elder `elder` / `12345678`, he
 
 ## Layout
 
-- `app/`: expo-router screens. The `(auth)` stack, the `(tabs)` shell with per-role tabs (home, action, messages, dashboard, my elders, posted help, profile), and pushed screens (chat, trust, friends, family, pass on, streaks, legal).
+- `app/`: expo-router screens. The `(auth)` stack, the `(tabs)` shell with per-role tabs (home, action, messages, dashboard, my elders, posted help, profile), and pushed screens (chat, trust, friends, family, pass on, reunion, streaks, legal).
 - `src/theme`: design tokens (light and night; night is opt-in only) and ThemeContext.
 - `src/api`: the named API functions and the axios client.
 - `src/context`: Auth (JWT in SecureStore) and Toast.
 - `src/components`: the UI kit (`ui/`), home feed cards (`home/`), the assistant.
 - `src/lib`: pure logic (jwt, needs, roles, streaks, password), unit tested.
+- `src/i18n`: the French and Tamil strings.
 - `__tests__`: jest-expo suites.
+- `mcp/`, `a2a/`, `agent/`, `evaluator/`, `embed-server/`: the agent tools described above.
 
 ## Hard rules
 
