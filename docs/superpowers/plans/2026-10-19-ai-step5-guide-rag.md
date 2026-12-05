@@ -6,7 +6,7 @@
 
 **Architecture:** A Python exporter turns `guide_content.py` into `guide-chunks.json` (one chunk per chapter section, about 1,200 characters, with a content hash). At boot, `GuideIndexer` embeds any chunk whose hash is not in the `assistant_guide_chunks` table through `EmbeddingClient` (an OpenAI-compatible `/embeddings` call) and removes rows whose hash is gone. On each question, `GuideRetriever` embeds the question, asks pgvector for the four nearest chunks by cosine distance, and `AssistantService` adds them to the system prompt under a "FROM THE USER GUIDE" heading. With no embeddings key, every piece is a no-op and Ask AI behaves exactly as before.
 
-**Tech Stack:** Spring Boot 3.5 (JdbcTemplate, RestClient, Flyway), pgvector 0.8.6 (available on the Railway Postgres 18.6, checked 2026-10-19, not yet installed), Python 3 standard library for the exporter, JUnit 5 + Mockito. Repo: `~/Documents/Projects/ToWin/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`; backend paths relative to `backend/`. The exporter and its test live in the ToWin App project at `docs/user-guide/tools/`.
+**Tech Stack:** Spring Boot 3.5 (JdbcTemplate, RestClient, Flyway), pgvector 0.8.6 (available on the Railway Postgres 18.6, checked 2026-10-19, not yet installed), Python 3 standard library for the exporter, JUnit 5 + Mockito. Repo: `~/Documents/Projects/Towinly/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`; backend paths relative to `backend/`. The exporter and its test live in the ToWin App project at `docs/user-guide/tools/`.
 
 Spec: `App/docs/superpowers/specs/2026-10-19-ai-roadmap-design.md`, section "Step 5". Steps 1 to 3 are on the branch.
 
@@ -15,7 +15,7 @@ Gate (already passed): `select name, default_version, installed_version from pg_
 Test command (targeted):
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw -Dtest='Assistant*,Groq*,PromptSanitizer*,Eval*,Embedding*,Guide*' -Dsurefire.failIfNoSpecifiedTests=false test 2>&1 | grep -E 'Tests run:|BUILD|ERROR\]' | tail -18
 ```
 
@@ -175,7 +175,7 @@ costs one embedding call per changed chunk.
 
 Run from the ToWin App project root:
     python3 -I docs/user-guide/tools/export_chunks.py \
-        --out ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend/src/main/resources/assistant/guide-chunks.json
+        --out ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend/src/main/resources/assistant/guide-chunks.json
 """
 import argparse
 import ast
@@ -332,7 +332,7 @@ Expected: `Ran 7 tests ... OK`.
 
 ```bash
 cd "/Users/aghar/Documents/Projects/Towinly app" && python3 -I docs/user-guide/tools/export_chunks.py \
-  --out ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend/src/main/resources/assistant/guide-chunks.json
+  --out ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend/src/main/resources/assistant/guide-chunks.json
 ```
 
 Expected: a line like `NNN chunks, ~200000 chars, longest < 3000`. Open the file and read three chunks end to end: no `[[`, no `**`, headings read as "Part / Chapter", roles are lists of elder, helper, family. The chunk count should land between 120 and 250 (26 chapters, most split into several pieces).
@@ -342,7 +342,7 @@ Expected: a line like `NNN chunks, ~200000 chars, longest < 3000`. Open the file
 The exporter lives in the ToWin App root `docs/`, which is not a git repo of its own; the App repo is. Record it there by reference only (no commit needed for the root docs). Commit the generated corpus in the backend branch:
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/resources/assistant/guide-chunks.json
 git commit -m "feat: the user guide as chunks the assistant can retrieve"
 ```
@@ -382,7 +382,7 @@ CREATE TABLE assistant_guide_chunks (
 - [ ] **Step 2: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/resources/db/migration/V62__create_assistant_guide_chunks.sql
 git commit -m "feat: pgvector and the assistant_guide_chunks table"
 ```
@@ -623,7 +623,7 @@ Run the test command. Expected: `EmbeddingClientParseTest` 4 tests pass; total `
 - [ ] **Step 6: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/embedding/EmbeddingClient.java \
         backend/src/test/java/com/towinly/embedding/EmbeddingClientParseTest.java \
         backend/src/main/resources/application.yml
@@ -883,7 +883,7 @@ Run the test command. Expected: `GuideChunksTest` 4 pass; the DB test is skipped
 - [ ] **Step 6: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/assistant/guide/ backend/src/test/java/com/towinly/assistant/guide/
 git commit -m "feat: guide chunks: record, loader, and the pgvector store"
 ```
@@ -1081,7 +1081,7 @@ Expected: `GuideIndexerTest` 4 pass; total `Tests run: 114, Skipped: 2`.
 - [ ] **Step 5: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/assistant/guide/GuideIndexer.java \
         backend/src/test/java/com/towinly/assistant/guide/GuideIndexerTest.java
 git commit -m "feat: GuideIndexer keeps the guide chunks table equal to the file"
@@ -1378,7 +1378,7 @@ Expected: `GuideRetrieverTest` 4 and `AssistantServiceGuideTest` 4 pass; total `
 - [ ] **Step 7: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/assistant/guide/GuideRetriever.java \
         backend/src/main/java/com/towinly/assistant/service/AssistantService.java \
         backend/src/test/java/com/towinly/assistant/guide/GuideRetrieverTest.java \
@@ -1436,7 +1436,7 @@ cd "/Users/aghar/Documents/Projects/Towinly app/App"
 git add src/components/AskAiAssistant.jsx src/i18n/fr.js src/i18n/ta.js docs/store/privacy-labels.md
 git commit -m "feat: Ask AI consent names OpenAI for the guide search beside Groq"
 
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add frontend/src/lib/legalCopy.js
 git commit -m "docs: privacy policy names the two AI services the helper uses"
 ```
@@ -1446,7 +1446,7 @@ git commit -m "docs: privacy policy names the two AI services the helper uses"
 - [ ] **Step 1: Full backend suite**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw test 2>&1 | grep -E 'Tests run:.*Fail|BUILD' | tail -3
 ```
 

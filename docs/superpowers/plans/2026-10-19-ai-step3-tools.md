@@ -6,14 +6,14 @@
 
 **Architecture:** `GroqClient` gains a general `complete` that takes message maps, tool definitions and a tool choice, and parses `tool_calls` from the reply into `GroqReply`. A new `AssistantTools` component holds three read-only tools, each returning sanitized plain text built from the existing services. `AssistantService` offers the tools only when signed in, runs at most one tool round, and books both calls' tokens as one answer. Logged-out visitors keep the exact path they have today.
 
-**Tech Stack:** Spring Boot 3.5, Java 21 target, JUnit 5, Mockito, AssertJ. Repo: `~/Documents/Projects/ToWin/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`, paths relative to `backend/`.
+**Tech Stack:** Spring Boot 3.5, Java 21 target, JUnit 5, Mockito, AssertJ. Repo: `~/Documents/Projects/Towinly/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`, paths relative to `backend/`.
 
 Spec: `App/docs/superpowers/specs/2026-10-19-ai-roadmap-design.md`, section "Step 3". Steps 1 and 2 are on this branch.
 
 Test command (targeted):
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw -Dtest='Assistant*,Groq*,PromptSanitizer*,Eval*' -Dsurefire.failIfNoSpecifiedTests=false test 2>&1 | grep -E 'Tests run:|BUILD|ERROR\]' | tail -16
 ```
 
@@ -331,7 +331,7 @@ Run the test command. Expected: `GroqClientParseTest` 9 tests pass; total `Tests
 - [ ] **Step 6: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/assistant/service/GroqReply.java \
         backend/src/main/java/com/towinly/assistant/service/GroqClient.java \
         backend/src/test/java/com/towinly/assistant/service/GroqClientParseTest.java
@@ -756,7 +756,7 @@ Run the test command. Expected: `AssistantToolsTest` 12 tests pass; total `Tests
 - [ ] **Step 6: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/common/enums/TrustLevel.java \
         backend/src/main/java/com/towinly/assistant/service/AssistantTools.java \
         backend/src/test/java/com/towinly/assistant/service/AssistantToolsTest.java
@@ -1023,7 +1023,7 @@ Run the test command. Expected: `AssistantServiceToolsTest` 5 pass; everything e
 - [ ] **Step 7: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/assistant/service/AssistantService.java \
         backend/src/main/resources/assistant/system-prompt.txt \
         backend/src/test/java/com/towinly/assistant/service/AssistantServiceToolsTest.java \
@@ -1056,7 +1056,7 @@ Run the test command: `AssistantEvalsFileTest` still passes (38 cases).
 - [ ] **Step 2: Full backend suite**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw test 2>&1 | grep -E 'Tests run:.*Fail|BUILD' | tail -3
 ```
 
@@ -1065,7 +1065,7 @@ Expected: `Failures: 0, Errors: 0`, BUILD SUCCESS.
 - [ ] **Step 3: Commit and mark the step**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/test/resources/assistant/evals.json
 git commit -m "test: two eval cases that need a tool lookup"
 ```

@@ -6,7 +6,7 @@
 
 **Architecture:** Profiles and help requests get an embedding each, kept in two small pgvector tables and refreshed only when the text changes (hash compare). Discovery keeps every filter it has today (radius, blocks, language, interest) and keeps distance as the base order; a cosine similarity term then lifts a good match by up to five kilometres of closeness. Everything is a no-op without an embeddings key, and every lookup degrades to the current order on any failure.
 
-**Tech Stack:** Spring Boot 3.5, JdbcTemplate, pgvector (installed by V62), `EmbeddingClient` from step 5, JUnit 5 + Mockito. Repo: `~/Documents/Projects/ToWin/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`; paths relative to `backend/`.
+**Tech Stack:** Spring Boot 3.5, JdbcTemplate, pgvector (installed by V62), `EmbeddingClient` from step 5, JUnit 5 + Mockito. Repo: `~/Documents/Projects/Towinly/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`; paths relative to `backend/`.
 
 Spec: `App/docs/superpowers/specs/2026-10-19-ai-roadmap-design.md`, section "Step 6". Steps 1 to 5 are on the branch.
 
@@ -15,7 +15,7 @@ Facts from the code (2026-10-19): `DiscoveryService.rankElders` and `rankHelpers
 Test command (targeted):
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw -Dtest='Embedding*,Discovery*,NeedService*,NeedOnBehalf*,ProfileService*' -Dsurefire.failIfNoSpecifiedTests=false test 2>&1 | grep -E 'Tests run:|BUILD|ERROR\]' | tail -14
 ```
 

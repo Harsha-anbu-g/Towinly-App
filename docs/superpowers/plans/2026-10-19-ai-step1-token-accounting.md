@@ -6,14 +6,14 @@
 
 **Architecture:** `GroqClient` returns a `GroqReply` record (text plus the `usage` counts) instead of a bare string. A new `AssistantSpend` component books each answer: it charges `AssistantRateLimiter`'s new token ceiling, writes one log line, and sends one PostHog event. `AssistantService` calls it after a successful reply. Nothing changes in the HTTP API or the app.
 
-**Tech Stack:** Spring Boot 3.5 (Java 21 target, JDK 25 on this Mac), JUnit 5, Mockito, AssertJ, Maven wrapper. Repo: the website checkout's worktree at `~/Documents/Projects/ToWin/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`. All paths below are relative to its `backend/` folder.
+**Tech Stack:** Spring Boot 3.5 (Java 21 target, JDK 25 on this Mac), JUnit 5, Mockito, AssertJ, Maven wrapper. Repo: the website checkout's worktree at `~/Documents/Projects/Towinly/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`. All paths below are relative to its `backend/` folder.
 
 Spec: `App/docs/superpowers/specs/2026-10-19-ai-roadmap-design.md`, section "Step 1".
 
 Run tests with the wrapper and `caffeinate` so the Mac does not sleep mid-run:
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw -Dtest='Assistant*,Groq*,PromptSanitizer*' -Dsurefire.failIfNoSpecifiedTests=false test 2>&1 | grep -E 'Tests run:|BUILD|ERROR\]' | tail -12
 ```
 
@@ -247,7 +247,7 @@ Replace the whole `extractContent` method at the bottom of the class with:
 - [ ] **Step 5: Run the parse test alone**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw -Dtest='GroqClientParseTest' -Dsurefire.failIfNoSpecifiedTests=false test 2>&1 | grep -E 'Tests run:|BUILD|ERROR\]' | tail -12
 ```
 
@@ -276,7 +276,7 @@ Expected: `Tests run: 51, Failures: 0`, BUILD SUCCESS (46 + 5 new).
 - [ ] **Step 6: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/assistant/service/GroqReply.java \
         backend/src/main/java/com/towinly/assistant/service/GroqClient.java \
         backend/src/main/java/com/towinly/assistant/service/AssistantService.java \
@@ -486,7 +486,7 @@ Expected: `Tests run: 56, Failures: 0`, BUILD SUCCESS.
 - [ ] **Step 5: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/assistant/security/AssistantRateLimiter.java \
         backend/src/test/java/com/towinly/assistant/security/AssistantRateLimiterTest.java
 git commit -m "feat: Ask AI rests for the day once a token ceiling is spent"
@@ -647,7 +647,7 @@ Expected: `Tests run: 59, Failures: 0`, BUILD SUCCESS.
 - [ ] **Step 5: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/assistant/service/AssistantSpend.java \
         backend/src/test/java/com/towinly/assistant/service/AssistantSpendTest.java
 git commit -m "feat: AssistantSpend books each Ask AI answer's tokens, log line and event"
@@ -822,7 +822,7 @@ Expected: `Tests run: 62, Failures: 0`, BUILD SUCCESS.
 - [ ] **Step 6: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/java/com/towinly/assistant/service/AssistantService.java \
         backend/src/test/java/com/towinly/assistant/service/AssistantServiceSpendTest.java \
         backend/src/test/java/com/towinly/assistant/service/AssistantLanguageTest.java \
@@ -853,7 +853,7 @@ assistant:
 - [ ] **Step 2: Run the whole backend test suite**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw test 2>&1 | grep -E 'Tests run:.*Fail|BUILD|ERROR\]' | tail -15
 ```
 
@@ -862,7 +862,7 @@ Expected: the last `Tests run:` line shows `Failures: 0, Errors: 0` and BUILD SU
 - [ ] **Step 3: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/main/resources/application.yml
 git commit -m "chore: ASSISTANT_MAX_TOKENS_PER_DAY, the Ask AI spend ceiling in tokens"
 ```

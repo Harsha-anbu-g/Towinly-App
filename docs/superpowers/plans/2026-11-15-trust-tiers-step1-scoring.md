@@ -9,7 +9,7 @@
 **Tech stack:** Spring Boot 3.5, Java 21, JPA, Flyway, JUnit 5 + Mockito + AssertJ. Run from `backend/` with `./mvnw`.
 
 **Spec:** `App/docs/superpowers/specs/2026-11-15-trust-tiers-design.md`, section 4.5.
-**Where:** worktree `~/Documents/Projects/ToWin/.worktrees/trust-tiers`, branch `feat/trust-tiers`, cut from `origin/main` `b121966`. Never the shared checkout. No push without the owner's yes.
+**Where:** worktree `~/Documents/Projects/Towinly/.worktrees/trust-tiers`, branch `feat/trust-tiers`, cut from `origin/main` `b121966`. Never the shared checkout. No push without the owner's yes.
 
 **Out of this plan:** sizing, the gate, the locked row, the family door (steps 2 to 4, own plans). The phone and website screens for this step are chunk 2 below, planned in detail after the owner sees the server numbers.
 

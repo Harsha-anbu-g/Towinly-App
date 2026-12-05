@@ -6,14 +6,14 @@
 
 **Architecture:** Everything is test code. `EvalCase` (a record) and `EvalScorer` (pure rules) live under `src/test/java/com/towinly/assistant/evals/`. `evals.json` holds the cases. `AssistantEvalsFileTest` always runs and keeps the file honest. `AssistantEvalsTest` runs only with `TOWINLY_AI_EVALS=true` and a `GROQ_API_KEY`; it builds a real `GroqClient` and a real `AssistantService` over a fixed persona, scores every case and prints a scorecard.
 
-**Tech Stack:** JUnit 5, AssertJ, Mockito, Jackson (already on the test classpath through spring-boot-starter-web). Repo: `~/Documents/Projects/ToWin/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`, paths relative to `backend/`.
+**Tech Stack:** JUnit 5, AssertJ, Mockito, Jackson (already on the test classpath through spring-boot-starter-web). Repo: `~/Documents/Projects/Towinly/.worktrees/ai-roadmap`, branch `ai/ask-ai-roadmap`, paths relative to `backend/`.
 
 Spec: `App/docs/superpowers/specs/2026-10-19-ai-roadmap-design.md`, section "Step 2". Step 1 is merged on this branch, so `AssistantService` takes seven constructor arguments and `GroqClient.complete` returns `Optional<GroqReply>`.
 
 Test command (targeted):
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw -Dtest='Assistant*,Groq*,PromptSanitizer*,Eval*' -Dsurefire.failIfNoSpecifiedTests=false test 2>&1 | grep -E 'Tests run:|BUILD|ERROR\]' | tail -14
 ```
 
@@ -303,7 +303,7 @@ Expected: `EvalScorerTest` 10 tests pass; total `Tests run: 72`, BUILD SUCCESS.
 - [ ] **Step 6: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/test/java/com/towinly/assistant/evals/
 git commit -m "test: EvalCase and EvalScorer, the pass rules for Ask AI answers"
 ```
@@ -562,7 +562,7 @@ Expected: `AssistantEvalsFileTest` 7 tests pass; total `Tests run: 79`, BUILD SU
 - [ ] **Step 6: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/test/resources/assistant/evals.json \
         backend/src/test/java/com/towinly/assistant/evals/EvalCases.java \
         backend/src/test/java/com/towinly/assistant/evals/AssistantEvalsFileTest.java
@@ -766,7 +766,7 @@ Expected: `AssistantEvalsTest` does not appear in the run (disabled without `TOW
 Prove the harness reports failures without spending tokens: every call gets a 401, every reply is the canned fallback, every case fails.
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 TOWINLY_AI_EVALS=true GROQ_API_KEY=invalid TOWINLY_AI_EVALS_DELAY_MS=0 \
   caffeinate -i ./mvnw -Dtest=AssistantEvalsTest -Dsurefire.failIfNoSpecifiedTests=false test 2>&1 \
   | grep -E 'Ask AI evals|FAIL|Tests run:|BUILD' | head -12
@@ -777,7 +777,7 @@ Expected: a scorecard with 36 FAIL lines, `Ask AI evals: 0/36 passed`, `Tests ru
 - [ ] **Step 4: Commit**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap
 git add backend/src/test/java/com/towinly/assistant/evals/AssistantEvalsTest.java
 git commit -m "test: gated live eval run for Ask AI with a printed scorecard"
 ```
@@ -787,7 +787,7 @@ git commit -m "test: gated live eval run for Ask AI with a printed scorecard"
 - [ ] **Step 1: Full backend suite**
 
 ```bash
-cd ~/Documents/Projects/ToWin/.worktrees/ai-roadmap/backend
+cd ~/Documents/Projects/Towinly/.worktrees/ai-roadmap/backend
 caffeinate -i ./mvnw test 2>&1 | grep -E 'Tests run:.*Fail|BUILD' | tail -3
 ```
 

@@ -120,7 +120,7 @@ Going live: friendships that already have a finished help bank their current ste
 
 ## 5. Where it lives
 
-Server (website repo, `~/Documents/Projects/ToWin`, not `website-ref`):
+Server (website repo, `~/Documents/Projects/Towinly`, not `website-ref`):
 
 - `Need`: add `size`, `minLevel` (the elder's stricter choice), `sizedBy` (AI or rules, for checking guesses later).
 - `Connection`: add `bankedTrustLevel`, empty until the first finished help.

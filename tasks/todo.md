@@ -204,7 +204,7 @@ home-hierarchy.test.js, app/(tabs)/_layout.jsx); not mine, not touched.
 # Queue — 2026-10-19 AI roadmap (owner: "do it all in order")
 
 Spec: docs/superpowers/specs/2026-10-19-ai-roadmap-design.md. Backend work on
-branch ai/ask-ai-roadmap in a worktree of ~/Documents/Projects/ToWin. No push.
+branch ai/ask-ai-roadmap in a worktree of ~/Documents/Projects/Towinly. No push.
 
 1. [x] Step 1: token accounting from Groq usage + daily token cap. Done 2026-10-19:
        5 commits on ai/ask-ai-roadmap (c4217d2 usage, 1b59344 token ceiling, d5dfa9d
