@@ -33,7 +33,7 @@ SegmentedControl.jsx, family-guards.test.js, posted-help.test.js).
 - [x] **Step 2: Commit** `git add <10 files>` then
   `git commit -m "feat: profile trust row wears the shield, one number per Posted Help chip, no lines under tab headings"`.
 
-### Task 2: Website repo hygiene (`~/Documents/Projects/ToWin`)
+### Task 2: Website repo hygiene (`~/Documents/Projects/Towinly`)
 
 - [x] **Step 1:** Append to `.gitignore` the three offline API-doc files the README already calls
   "local only, gitignored": `docs/architecture/towinly-api-docs.html`, `towinly-openapi.json`,
