@@ -35,6 +35,8 @@ import SwipeSegments from '../ui/SwipeSegments';
 import LoadError from '../ui/LoadError';
 import SkeletonCard from '../ui/Skeleton';
 import { tr } from '../../i18n';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { askAiClearance } from '../../lib/tabBarMetrics';
 
 // Helpers who offered on a request and are still waiting for an answer. An
 // OPEN request's applications are all pending: the moment one is accepted the
@@ -282,6 +284,7 @@ const NeedCard = memo(function NeedCard({
 const keyId = (need) => need.id;
 
 export default function PostedHelpList({ initialSegment = 'open' }) {
+  const insets = useSafeAreaInsets();
   const { t, type } = useTheme();
   const { showToast } = useToast();
   const confirm = useConfirm();
@@ -504,7 +507,7 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
       // ~150pt cards: eight covers the tallest phone before the first scroll.
       initialNumToRender={8}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      contentContainerStyle={{ paddingBottom: 120 }} // clears the Ask-AI FAB band on the posted-help tab
+      contentContainerStyle={{ paddingBottom: askAiClearance(insets) }} // clears the Ask AI pill on the posted-help tab
       ListHeaderComponent={
         <>
           {shouldAskForLocation ? (

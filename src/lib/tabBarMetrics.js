@@ -69,3 +69,21 @@ export function tabBarSpace(insets) {
   if (isFloatingTabBar) return tabBarBottom(insets) + TAB_BAR_HEIGHT;
   return TAB_BAR_HEIGHT + insets.bottom;
 }
+
+/** The floating Ask AI pill: its height, and its gap above the tab bar. */
+export const ASK_AI_PILL_HEIGHT = 44;
+export const ASK_AI_PILL_GAP = 16;
+const ASK_AI_BREATHING_ROOM = 16;
+
+/**
+ * Bottom padding for a tab screen's scroller, so its last row (Log out, the
+ * last feed card) ends above the Ask AI pill instead of under it. Measured
+ * from the scroller's bottom: on iOS the capsule bar floats over the scene,
+ * so its band counts; on Android the scene already ends at the bar's top.
+ * A fixed 120 here hid the last row on an iPhone with a home indicator,
+ * where the pill's top sits about 155pt up (UI/UX audit 2026-11-17).
+ */
+export function askAiClearance(insets) {
+  const underBar = isFloatingTabBar ? tabBarSpace(insets) : 0;
+  return underBar + ASK_AI_PILL_GAP + ASK_AI_PILL_HEIGHT + ASK_AI_BREATHING_ROOM;
+}

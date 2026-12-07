@@ -11,6 +11,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import KeyboardAvoider from './KeyboardAvoider';
 import RefreshControl from './RefreshControl';
 import { tr } from '../../i18n';
+import { askAiClearance } from '../../lib/tabBarMetrics';
 
 export default function Screen({
   children,
@@ -126,7 +127,7 @@ export default function Screen({
       ref={scrollRef}
       testID="screen-scroll"
       contentContainerStyle={[
-        { padding: spacing[5], paddingBottom: fab ? 120 : spacing[12] },
+        { padding: spacing[5], paddingBottom: fab ? askAiClearance(insets) : spacing[12] },
         contentStyle,
       ]}
       keyboardShouldPersistTaps="handled"

@@ -18,6 +18,8 @@ import MyEldersPanel from '../../src/components/trust/MyEldersPanel';
 import MyHelpersPanel from '../../src/components/trust/MyHelpersPanel';
 import NavRow from '../../src/components/ui/NavRow';
 import Screen from '../../src/components/ui/Screen';
+import { askAiClearance } from '../../src/lib/tabBarMetrics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import { getPromptedDay, markPromptedToday, shouldPromptCheckin } from '../../src/lib/checkinGate';
 import { markSeen } from '../../src/lib/seenIds';
@@ -26,6 +28,7 @@ import { useUpdatesFeed } from '../../src/lib/updatesFeed';
 import { useTheme } from '../../src/theme/ThemeContext';
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
   const { spacing } = useTheme();
   const { user } = useAuth();
   const router = useRouter();
@@ -142,7 +145,7 @@ export default function HomeScreen() {
         <ScrollView
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: 120, gap: spacing[4] }} // 120 clears the Ask-AI FAB band so the last card is never under it
+          contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: askAiClearance(insets), gap: spacing[4] }} // clears the Ask AI pill so the last card is never under it
         >
           <FamilyHomePanel addingParent={addingParent} onAddingParentChange={setAddingParent} />
         </ScrollView>
@@ -159,7 +162,7 @@ export default function HomeScreen() {
       />
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: 120, gap: spacing[4] }} // 120 clears the Ask-AI FAB band so the last card is never under it
+        contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: askAiClearance(insets), gap: spacing[4] }} // clears the Ask AI pill so the last card is never under it
       >
         {/* Shown once: why the score in the pill above may be lower than it was. */}
         <TrustRuleNote customers={trust?.customers} onSeeScore={() => router.push('/trust')} />

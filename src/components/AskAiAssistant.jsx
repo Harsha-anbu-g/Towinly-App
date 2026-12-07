@@ -31,7 +31,7 @@ import { announce } from '../lib/announce';
 import focusForScreenReader from '../lib/focusForScreenReader';
 import KeyboardAvoider from './ui/KeyboardAvoider';
 import { FILL, GlassView, hasLiquidGlass } from './ui/glass';
-import { tabBarSpace } from '../lib/tabBarMetrics';
+import { ASK_AI_PILL_GAP, ASK_AI_PILL_HEIGHT, tabBarSpace } from '../lib/tabBarMetrics';
 import { grantAiConsent, hasAiConsent } from '../lib/aiConsent';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { useTheme } from '../theme/ThemeContext';
@@ -448,8 +448,8 @@ export default function AskAiAssistant() {
           right: 16,
           // Clear of the tab bar's band (shared tabBarMetrics — the bar
           // floats as a capsule on iOS) and the raised center button.
-          bottom: tabBarSpace(insets) + 16,
-          height: 44,
+          bottom: tabBarSpace(insets) + ASK_AI_PILL_GAP,
+          height: ASK_AI_PILL_HEIGHT,
           paddingHorizontal: 14,
           borderRadius: 22,
           // Quiet float (owner report 2026-08-17: "so many blue"): the

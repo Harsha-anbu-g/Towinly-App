@@ -16,7 +16,7 @@ import { useAuth } from '../../context/AuthContext';
 import { filterBlocked, getBlocked } from '../../lib/blockList';
 import { timeAgo } from '../../lib/copy';
 import { catLabel } from '../../lib/needs';
-import { tabBarSpace } from '../../lib/tabBarMetrics';
+import { askAiClearance } from '../../lib/tabBarMetrics';
 import ActionChip from '../ui/ActionChip';
 import Button from '../ui/Button';
 import LocationPrimer from '../location/LocationPrimer';
@@ -376,10 +376,11 @@ export default function OfferHelpList() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       // The bar floats over full-height scenes: 64 left the last card's Apply
       // button trapped inside the bar's band, untappable at full scroll
-      // (verify sweep 2026-08-22). The clearance is the bar's real footprint.
+      // (verify sweep 2026-08-22). The clearance covers the bar AND the Ask AI
+      // pill above it, so the last Apply is never under either.
       contentContainerStyle={{
         paddingHorizontal: spacing[4],
-        paddingBottom: tabBarSpace(insets) + spacing[4],
+        paddingBottom: askAiClearance(insets),
         gap: 12,
       }}
       ListHeaderComponent={

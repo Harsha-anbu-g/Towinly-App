@@ -146,7 +146,9 @@ export default function SegmentedControl({ segments, value, onChange, style }) {
                   // meta, not caption — these are navigation labels (rulebook pass)
                   fontSize: type.meta,
                   fontWeight: '600',
-                  color: active ? t.blueDeep : t.inkSlate,
+                  // Green = where you are, like the tab bar (calm-rows redesign);
+                  // blue is kept for actions only.
+                  color: active ? t.trustGold : t.inkSlate,
                   // Without flexShrink a long label ("Looking for Help") measures
                   // at its full intrinsic width and pushes the count past the
                   // chip's rounded edge, so the number reads as if it sat outside
@@ -161,7 +163,7 @@ export default function SegmentedControl({ segments, value, onChange, style }) {
                   maxFontSizeMultiplier={fontScaleCaps.chrome}
                   style={{
                     fontSize: type.segCount,
-                    color: active ? t.blueDeep : t.inkFaint2,
+                    color: active ? t.trustGold : t.inkFaint2,
                     fontVariant: ['tabular-nums'],
                   }}
                 >

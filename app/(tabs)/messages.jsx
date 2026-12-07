@@ -20,6 +20,8 @@ import Avatar from '../../src/components/ui/Avatar';
 import Button from '../../src/components/ui/Button';
 import LoadError from '../../src/components/ui/LoadError';
 import Screen from '../../src/components/ui/Screen';
+import { askAiClearance } from '../../src/lib/tabBarMetrics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SearchField, { SearchMiss } from '../../src/components/ui/SearchField';
 import SegmentedControl from '../../src/components/ui/SegmentedControl';
 import SwipeSegments from '../../src/components/ui/SwipeSegments';
@@ -251,6 +253,7 @@ function RowSeparator() {
 const keyId = (item) => item.id;
 
 export default function MessagesInbox() {
+  const insets = useSafeAreaInsets();
   const { t, spacing, text, type, fontFamily, radius } = useTheme();
   const { user } = useAuth();
   // Null for family accounts (roles.js), so the empty inbox offers them nothing to post.
@@ -402,8 +405,8 @@ export default function MessagesInbox() {
         initialNumToRender={12}
         ItemSeparatorComponent={RowSeparator}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        // 120: the Ask-AI pill floats over this tab — the last row must clear it.
-        contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[3], paddingBottom: 120 }}
+        // The Ask AI pill floats over this tab; the last row must clear it.
+        contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[3], paddingBottom: askAiClearance(insets) }}
         ListHeaderComponent={
           <View>
             <Text
