@@ -378,11 +378,23 @@ export default function FriendsScreen() {
     [conns]
   );
 
-  const people = filterBlocked(discovered ?? [], blocked, (p) => p.userId).filter(
-    (p) => !Number.isFinite(p.distanceKm) || p.distanceKm <= radiusKm
+  // New people first: this page is for finding someone new, so people who are
+  // already friends drop to the end of the list (still shown, still marked
+  // "Friends", so nobody seems to vanish). The sort is stable: distance order
+  // holds inside each half.
+  const newPeopleFirst = (list) =>
+    [...list].sort(
+      (a, b) => Number(statusOf(a.userId) === 'friends') - Number(statusOf(b.userId) === 'friends')
+    );
+  const people = newPeopleFirst(
+    filterBlocked(discovered ?? [], blocked, (p) => p.userId).filter(
+      (p) => !Number.isFinite(p.distanceKm) || p.distanceKm <= radiusKm
+    )
   );
-  const peers = filterBlocked(peersFound ?? [], blocked, (p) => p.userId).filter(
-    (p) => p.userId !== user?.userId && (!Number.isFinite(p.distanceKm) || p.distanceKm <= radiusKm)
+  const peers = newPeopleFirst(
+    filterBlocked(peersFound ?? [], blocked, (p) => p.userId).filter(
+      (p) => p.userId !== user?.userId && (!Number.isFinite(p.distanceKm) || p.distanceKm <= radiusKm)
+    )
   );
 
   const request = useMutation({
