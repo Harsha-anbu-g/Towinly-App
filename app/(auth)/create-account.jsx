@@ -207,7 +207,7 @@ export default function CreateAccount() {
           accessibilityRole="header"
           style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
         >
-          {tr('Create your account.')}
+          {tr('Create your account')}
         </Text>
         {/* The answer from the previous page, named back so nobody fills a
             form as the wrong person (HCI 6, recognition), with the way to

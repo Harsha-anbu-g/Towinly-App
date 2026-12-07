@@ -77,7 +77,7 @@ export default function VerifyPending() {
           <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 21 }}>
             {emphasize(
               tr('*Can\'t find it?* Please check your *Spam* or *Junk* folder. The Towinly verification email often lands there. If you find it, mark it "Not spam" so future emails reach your inbox.'),
-              { fontWeight: '700' }
+              { fontWeight: '600' }
             )}
           </Text>
         </View>

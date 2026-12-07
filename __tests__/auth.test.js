@@ -106,7 +106,7 @@ describe('DEEP-12: verify-email tells a dropped connection from a dead link', ()
 
     await fireEvent.press(r.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(r.getByText('Email verified!')).toBeTruthy());
+    await waitFor(() => expect(r.getByText('Email verified')).toBeTruthy());
   });
 
   test('a token the server itself rejects still reads as a dead link', async () => {

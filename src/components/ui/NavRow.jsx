@@ -164,7 +164,7 @@ export default function NavRow({ trustScore, onAddFriends, onAddParent, onAlerts
                   maxFontSizeMultiplier={fontScaleCaps.chrome}
                   style={{
                     fontSize: type.caption,
-                    fontWeight: '700',
+                    fontWeight: '600',
                     color: t.trustGold,
                     fontVariant: ['tabular-nums'],
                   }}

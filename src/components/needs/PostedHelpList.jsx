@@ -135,13 +135,13 @@ const NeedCard = memo(function NeedCard({
               minWidth: 22,
               height: 22,
               borderRadius: 11,
-              paddingHorizontal: 6,
+              paddingHorizontal: 8,
               backgroundColor: t.badgeFill,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Text style={{ fontSize: 12, fontWeight: '700', color: t.badgeText, fontVariant: ['tabular-nums'] }}>
+            <Text style={{ fontSize: 12, fontWeight: '600', color: t.badgeText, fontVariant: ['tabular-nums'] }}>
               {offers}
             </Text>
           </View>
@@ -167,9 +167,9 @@ const NeedCard = memo(function NeedCard({
               style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 10,
+                gap: 12,
                 minHeight: 44,
-                marginTop: 10,
+                marginTop: 12,
                 opacity: pressed ? 0.7 : 1,
               })}
             >
@@ -250,7 +250,7 @@ const NeedCard = memo(function NeedCard({
                 alignItems: 'center',
                 justifyContent: 'flex-end',
                 gap: 8,
-                marginTop: 10,
+                marginTop: 12,
               }}
             >
               {need.status === 'ASSIGNED' ? (
@@ -372,7 +372,7 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
   const complete = useMutation({
     mutationFn: (needId) => completeHelpRequest(needId),
     onSuccess: () => {
-      showToast(tr('Marked as completed. Well done!'), 'success');
+      showToast(tr('Marked as completed. Well done.'), 'success');
       refresh();
     },
     onError: (err) =>
@@ -508,7 +508,7 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
       ListHeaderComponent={
         <>
           {shouldAskForLocation ? (
-            <View style={{ marginTop: 14 }}>
+            <View style={{ marginTop: 16 }}>
               {/* secondary: the locked rule is one filled sky-blue button per
                   screen (HCI 8), and this list already scrolls under the
                   filled Ask-AI action. Dismissible, because handing over a
@@ -524,7 +524,7 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
               />
             </View>
           ) : null}
-        {needs.length > 0 ? <SearchField value={query} onChangeText={setQuery} style={{ marginTop: 14 }} /> : null}
+        {needs.length > 0 ? <SearchField value={query} onChangeText={setQuery} style={{ marginTop: 16 }} /> : null}
         <SegmentedControl
           segments={[
             // 'Waiting', not 'Looking for Help': three segments share one
@@ -554,7 +554,7 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
         isLoading ? (
           <SkeletonCard />
         ) : isError ? (
-          <LoadError what={tr('your requests')} onRetry={refetch} style={{ marginTop: 14 }} />
+          <LoadError what={tr('your requests')} onRetry={refetch} style={{ marginTop: 16 }} />
         ) : query.trim() && inSegment.length > 0 ? (
           // A search that finds nothing says so, and never borrows the
           // segment's own "nothing here yet" starter.

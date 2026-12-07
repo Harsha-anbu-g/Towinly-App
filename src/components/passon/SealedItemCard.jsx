@@ -78,7 +78,6 @@ export default function SealedItemCard({ item, releaseContactEmail, onRemove, on
             fontFamily: fontFamily.display,
             fontSize: text.base,
             color: t.ink,
-            letterSpacing: -0.3,
           }}
         >
           {item.label}

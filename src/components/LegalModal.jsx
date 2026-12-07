@@ -80,8 +80,6 @@ export default function LegalModal({ title, sections, visible, onClose }) {
         style={{
           fontSize: 12,
           color: t.ink4,
-          textTransform: 'uppercase',
-          letterSpacing: 0.5,
           fontWeight: '600',
           marginBottom: spacing[4],
         }}

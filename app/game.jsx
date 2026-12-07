@@ -57,7 +57,7 @@ function TimerRing({ timeLeft }) {
         >
           {timeLeft}
         </Text>
-        <Text style={{ fontSize: type.caption, color: t.inkSlate, letterSpacing: 0.8 }}>{tr('SEC')}</Text>
+        <Text style={{ fontSize: type.caption, color: t.inkSlate }}>{tr('sec')}</Text>
       </View>
     </View>
   );
@@ -291,7 +291,7 @@ export default function GameScreen() {
             }}
           >
             {phase === 'won'
-              ? tr('You found them all. Slow and steady wins!')
+              ? tr('You found them all. Slow and steady wins.')
               : tr("Time's up. No rush, try again whenever you like.")}
           </Text>
           {/* After a 60-second game, playing again is the likely next action —

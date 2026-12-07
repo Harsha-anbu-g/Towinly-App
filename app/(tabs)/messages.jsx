@@ -113,8 +113,8 @@ const GroupThreadRow = memo(function GroupThreadRow({ id, title }) {
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
-        paddingVertical: 14,
+        gap: 16,
+        paddingVertical: 16,
         marginHorizontal: -spacing[4],
         paddingHorizontal: spacing[4],
         backgroundColor: pressed ? t.surfaceFill : 'transparent',
@@ -155,8 +155,8 @@ const ConversationRow = memo(function ConversationRow({ conn }) {
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
-        paddingVertical: 14,
+        gap: 16,
+        paddingVertical: 16,
         // Full-bleed press highlight; text stays column-aligned
         marginHorizontal: -spacing[4],
         paddingHorizontal: spacing[4],
@@ -216,7 +216,7 @@ const ConversationRow = memo(function ConversationRow({ conn }) {
             minWidth: 22,
             height: 22,
             borderRadius: 11,
-            paddingHorizontal: 6,
+            paddingHorizontal: 8,
             backgroundColor: t.badgeFill,
             alignItems: 'center',
             justifyContent: 'center',
@@ -225,7 +225,7 @@ const ConversationRow = memo(function ConversationRow({ conn }) {
           <Text
             style={{
               fontSize: 12,
-              fontWeight: '700',
+              fontWeight: '600',
               // badgeText, not t.canvas — canvas goes dark at night and would
               // vanish into the non-inverting badgeFill.
               color: t.badgeText,
@@ -496,7 +496,7 @@ export default function MessagesInbox() {
                   backgroundColor: t.blueWash,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  marginBottom: 14,
+                  marginBottom: 16,
                 }}
               >
                 <MessageCircle size={24} color={t.blueDeep} strokeWidth={2} />

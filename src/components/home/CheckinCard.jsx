@@ -224,7 +224,7 @@ export default function CheckinCard() {
                 <Check size={16} color={t.greenDeep} strokeWidth={2.5} />
                 <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
                   {justCheckedIn
-                    ? tr('Day {current} . See you tomorrow', { current })
+                    ? tr('Day {current}. See you tomorrow', { current })
                     : tr('Checked in for today')}
                 </Text>
               </View>

@@ -32,7 +32,7 @@ export default function Register() {
           accessibilityRole="header"
           style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
         >
-          {tr('Join Towinly.')}
+          {tr('Join Towinly')}
         </Text>
         <Text style={{ fontSize: type.body, color: t.ink3, marginTop: spacing[1], marginBottom: spacing[8] }}>
           {tr('Create your free account in minutes.')}
@@ -43,7 +43,7 @@ export default function Register() {
             header, so a screen reader can jump straight to it. */}
         <Text
           accessibilityRole="header"
-          style={{ fontSize: type.body, fontWeight: '700', color: t.ink, marginBottom: spacing[2] }}
+          style={{ fontSize: type.body, fontWeight: '600', color: t.ink, marginBottom: spacing[2] }}
         >
           {tr(SIGNUP_ROLE_PROMPT)}
         </Text>

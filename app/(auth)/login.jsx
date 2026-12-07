@@ -141,7 +141,7 @@ export default function Login() {
           accessibilityRole="header"
           style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
         >
-          {tr('Welcome back.')}
+          {tr('Log in')}
         </Text>
         <Text style={{ fontSize: type.body, color: t.ink3, marginTop: spacing[2], marginBottom: spacing[6] }}>
           {tr('Log in to your Towinly account.')}

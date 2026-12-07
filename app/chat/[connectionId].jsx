@@ -315,7 +315,7 @@ export default function ChatThread() {
       showToast(
         conn && !conn.confirmedByOther
           ? tr('Step confirmed. Waiting for {otherUserName} to agree too.', { otherUserName: conn.otherUserName })
-          : tr('You both agreed. One step up the ladder!'),
+          : tr('You both agreed. One step up the ladder.'),
         'success'
       );
       queryClient.invalidateQueries({ queryKey: ['trust-my-score'] });

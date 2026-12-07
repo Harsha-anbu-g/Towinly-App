@@ -58,7 +58,7 @@ export default function VerifyEmail() {
         {state === 'success' ? (
           <>
             <Text accessibilityRole="header" style={heading}>
-              {tr('Email verified!')}
+              {tr('Email verified')}
             </Text>
             <Text style={body}>{tr('Your account is ready. Please log in to get started.')}</Text>
             <Button

@@ -49,8 +49,8 @@ export default {
     "*ஒவ்வொரு செய்தியையும் நாங்கள் படிக்கிறோம்.* நீங்கள் இங்கே எழுதுவதுதான் அடுத்து என்ன உருவாக்குவது என்பதை முடிவு செய்கிறது. எது உதவியது, எது தடையாக இருந்தது என்று சொல்லுங்கள்.",
   "+ Add a family member":
     "+ குடும்ப உறுப்பினரைச் சேர்க்கவும்",
-  "+1 point ✓":
-    "+1 புள்ளி ✓",
+  "+1 point":
+    "+1 புள்ளி",
   "+{earned} of {max}":
     "{max}-இல் +{earned}",
   ". 1 step waiting for you to accept":
@@ -483,8 +483,8 @@ export default {
     "கணக்கை உருவாக்கு",
   "Create my account":
     "என் கணக்கை உருவாக்கு",
-  "Create your account.":
-    "உங்கள் கணக்கை உருவாக்குங்கள்.",
+  "Create your account":
+    "உங்கள் கணக்கை உருவாக்குங்கள்",
   "Create your free account in minutes.":
     "சில நிமிடங்களில் உங்கள் இலவசக் கணக்கை உருவாக்குங்கள்.",
   "Creates your Towinly account":
@@ -501,8 +501,8 @@ export default {
     "பிறந்த தேதி",
   "Daughter, Son, Niece…":
     "மகள், மகன், மருமகள்…",
-  "Day {current} . See you tomorrow":
-    "நாள் {current} . நாளை சந்திப்போம்",
+  "Day {current}. See you tomorrow":
+    "நாள் {current}. நாளை சந்திப்போம்",
   "Decline":
     "மறு",
   "Decline this invite?":
@@ -557,8 +557,8 @@ export default {
     "மூத்தவர் & உதவியாளர்",
   "Email":
     "மின்னஞ்சல்",
-  "Email verified!":
-    "மின்னஞ்சல் சரிபார்க்கப்பட்டது!",
+  "Email verified":
+    "மின்னஞ்சல் சரிபார்க்கப்பட்டது",
   "Emergency":
     "அவசரம்",
   "Emergency contacts":
@@ -675,8 +675,8 @@ export default {
     "நண்பர்",
   "Friend request pending":
     "நட்புக் கோரிக்கை நிலுவையில்",
-  "Friend request sent!":
-    "நட்புக் கோரிக்கை அனுப்பப்பட்டது!",
+  "Friend request sent.":
+    "நட்புக் கோரிக்கை அனுப்பப்பட்டது.",
   "Friends":
     "நண்பர்கள்",
   "Friendship":
@@ -759,8 +759,8 @@ export default {
     "முடிவெடுக்க உதவுங்கள்",
   "Help is hard to find alone for elder people":
     "தனியாக இருக்கும் மூத்தவர்களுக்கு உதவி கிடைப்பது கடினம்",
-  "Help posted!":
-    "உதவிக் கோரிக்கை பதிவிடப்பட்டது!",
+  "Help posted.":
+    "உதவிக் கோரிக்கை பதிவிடப்பட்டது.",
   "Help with things":
     "வேலைகளில் உதவி",
   "Helped with “{title}”":
@@ -905,8 +905,8 @@ export default {
     "இது உங்கள் பக்கத்திலிருந்து போய்விடும், யாரும் இதைப் படிக்க முடியாது.",
   "It's your choice, and you can turn it off again any time.":
     "இது உங்கள் விருப்பம், எப்போது வேண்டுமானாலும் மீண்டும் அணைக்கலாம்.",
-  "Join Towinly.":
-    "Towinly-இல் இணையுங்கள்.",
+  "Join Towinly":
+    "Towinly-இல் இணையுங்கள்",
   "Just Connected":
     "இப்போது இணைந்தோம்",
   "Just a moment.":
@@ -1035,8 +1035,8 @@ export default {
     "முடிந்ததாகக் குறிக்கவா?",
   "Mark completed":
     "முடிந்ததாகக் குறி",
-  "Marked as completed. Well done!":
-    "முடிந்ததாகக் குறிக்கப்பட்டது. நன்று!",
+  "Marked as completed. Well done.":
+    "முடிந்ததாகக் குறிக்கப்பட்டது. நன்று.",
   "Master's in Applied Computer Science · Concordia University, Montreal":
     "பயன்பாட்டுக் கணினி அறிவியலில் முதுகலை · கான்கார்டியா பல்கலைக்கழகம், மாண்ட்ரியல்",
   "Match all {PAIRS} pairs to win":
@@ -1539,7 +1539,7 @@ export default {
     "வாகனப் பயணங்கள்",
   "Rooting (*Trust* Ladder): how trust grows":
     "வேரூன்றல் (*நம்பிக்கை* ஏணி): நம்பிக்கை எப்படி வளர்கிறது",
-  "SEC":
+  "sec":
     "வினா.",
   "SOS sent to all emergency contacts.":
     "எல்லா அவசரத் தொடர்புகளுக்கும் SOS அனுப்பப்பட்டது.",
@@ -2223,8 +2223,6 @@ export default {
     "பலவீனம்",
   "Welcome":
     "வரவேற்கிறோம்",
-  "Welcome back.":
-    "மீண்டும் வருக.",
   "Welcome back. Trust steps and messages are on again.":
     "மீண்டும் வருக. நம்பிக்கைப் படிகளும் செய்திகளும் மீண்டும் இயங்குகின்றன.",
   "Welcome to Towinly":
@@ -2385,14 +2383,14 @@ export default {
     "நீங்களும் {otherUserName}-உம் இனி இணைந்திருக்க மாட்டீர்கள். இதைத் திரும்பப் பெற முடியாது.",
   "You and {value} will no longer be connected. This cannot be undone.":
     "நீங்களும் {value}-உம் இனி இணைந்திருக்க மாட்டீர்கள். இதைத் திரும்பப் பெற முடியாது.",
-  "You are now friends!":
-    "நீங்கள் இப்போது நண்பர்கள்!",
+  "You are now friends.":
+    "நீங்கள் இப்போது நண்பர்கள்.",
   "You asked. Waiting for {parent} to decide. They answer on their My Family page.":
     "நீங்கள் கேட்டீர்கள். {parent} முடிவு செய்யக் காத்திருக்கிறது. அவர்கள் தங்கள் 'என் குடும்பம்' பக்கத்தில் பதிலளிப்பார்கள்.",
   "You both agree to share phone numbers and call each other.":
     "நீங்கள் இருவரும் தொலைபேசி எண்களைப் பகிர்ந்து ஒருவரையொருவர் அழைக்கச் சம்மதிக்கிறீர்கள்.",
-  "You both agreed. One step up the ladder!":
-    "நீங்கள் இருவரும் சம்மதித்தீர்கள். ஏணியில் ஒரு படி மேலே!",
+  "You both agreed. One step up the ladder.":
+    "நீங்கள் இருவரும் சம்மதித்தீர்கள். ஏணியில் ஒரு படி மேலே.",
   "You both said yes. You can see each other's profile.":
     "நீங்கள் இருவரும் சம்மதித்தீர்கள். ஒருவர் சுயவிவரத்தை மற்றவர் பார்க்கலாம்.",
   "You can ask us to delete your Towinly account at any time, and you do not have to give a reason. There are two ways to ask, and this page says exactly what goes and what stays.":
@@ -2417,8 +2415,8 @@ export default {
     "ஒவ்வொன்றையும் யார் பார்க்கலாம் என்று நீங்களே தேர்ந்தெடுக்கிறீர்கள்.",
   "You each share your Instagram, Facebook or other profiles.":
     "நீங்கள் ஒவ்வொருவரும் உங்கள் Instagram, Facebook அல்லது பிற சுயவிவரங்களைப் பகிர்கிறீர்கள்.",
-  "You found them all. Slow and steady wins!":
-    "எல்லாவற்றையும் கண்டுபிடித்தீர்கள். நிதானமே வெற்றி!",
+  "You found them all. Slow and steady wins.":
+    "எல்லாவற்றையும் கண்டுபிடித்தீர்கள். நிதானமே வெற்றி.",
   "You have no emergency contacts yet, so no one was alerted. Please call your local emergency number.":
     "உங்களுக்கு இன்னும் அவசரத் தொடர்புகள் இல்லை, அதனால் யாருக்கும் எச்சரிக்கை போகவில்லை. உங்கள் பகுதியின் அவசர எண்ணை அழையுங்கள்.",
   "You have no friendships yet. Once you do, you choose here which ones your family can see.":

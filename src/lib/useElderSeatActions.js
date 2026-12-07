@@ -40,7 +40,7 @@ export default function useElderSeatActions() {
       showToast(
         c && !c.confirmedByOther
           ? tr('Step confirmed. Waiting for {otherUserName} to agree too.', { otherUserName: c.otherUserName })
-          : tr('You both agreed. One step up the ladder!'),
+          : tr('You both agreed. One step up the ladder.'),
         'success'
       );
       refresh();
