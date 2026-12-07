@@ -3159,4 +3159,8 @@ export default {
     "Masquer",
   "What sharing gives them":
     "Ce que le partage leur donne",
+  "{friends} from friends + {own} from your profile and family = {score} points":
+    "{friends} venant des amis + {own} de votre profil et de votre famille = {score} points",
+  "{friends} from friends + {own} from your profile = {score} points":
+    "{friends} venant des amis + {own} de votre profil = {score} points",
 };

@@ -328,6 +328,11 @@ export default function TrustScreen() {
   // Only friendships that add points "helped you reach this".
   const countedCustomers = customers.filter((c) => !isWaiting(c));
   const next = nextTier(score);
+  // The seal = every friend card + your own profile (and family) once. Say the
+  // sum out loud so the cards below visibly add up; only when it really matches.
+  const fromFriends = customers.reduce((sum, c) => sum + (c.total ?? 0), 0);
+  const ownPoints = (breakdown?.profile?.earned ?? 0) + (breakdown?.family?.earned ?? 0);
+  const showSum = fromFriends > 0 && fromFriends + ownPoints === score;
 
   return (
     <Screen back onRefresh={refetch}>
@@ -452,6 +457,13 @@ export default function TrustScreen() {
                     ? (next.missing === 1 ? tr('1 point to {name}', { name: next.name }) : tr('{missing} points to {name}', { missing: next.missing, name: next.name }))
                     : tr("You've reached the top tier")}
                 </Text>
+                {showSum ? (
+                  <Text style={{ fontSize: type.caption, color: t.inkSlate, lineHeight: 18, marginTop: 4 }}>
+                    {breakdown?.family
+                      ? tr('{friends} from friends + {own} from your profile and family = {score} points', { friends: fromFriends, own: ownPoints, score })
+                      : tr('{friends} from friends + {own} from your profile = {score} points', { friends: fromFriends, own: ownPoints, score })}
+                  </Text>
+                ) : null}
               </View>
             </View>
             {countedCustomers.length > 0 ? (
