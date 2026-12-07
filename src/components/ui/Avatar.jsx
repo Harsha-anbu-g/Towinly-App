@@ -16,11 +16,18 @@ import { useTheme } from '../../theme/ThemeContext';
 const asText = (name) =>
   typeof name === 'string' || typeof name === 'number' ? String(name) : '';
 
+// "Sarah (daughter)": the bracketed note says who they are to you, not their
+// name, so it is dropped; leading quotes and dashes are skipped so a word's
+// initial is its first real character, never "(" or '"'.
+const BRACKETED = /\([^)]*\)/g;
+const LEADING_PUNCT = /^[\s"'“”‘’()[\]{}.,;:!?@#&*_\-–—/\\]+/;
+
 function initialsOf(name) {
   return asText(name)
+    .replace(BRACKETED, ' ')
     .trim()
     .split(/\s+/)
-    .map((w) => w[0])
+    .map((w) => w.replace(LEADING_PUNCT, '')[0])
     .filter(Boolean)
     .slice(0, 2)
     .join('')

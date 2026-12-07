@@ -1680,10 +1680,10 @@ export default {
     "Connexion en tant que",
   "Signing in…":
     "Connexion…",
-  "Skip":
-    "Passer",
-  "Skip the story and sign up":
-    "Passer l'histoire et s'inscrire",
+  "Join":
+    "Rejoindre",
+  "Join Towinly":
+    "Rejoindre Towinly",
   "Skip to Home":
     "Aller à l'accueil",
   "Small daily things, like shopping, a ride, or someone to talk to, take energy that elders don't always have.":

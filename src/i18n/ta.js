@@ -1681,10 +1681,10 @@ export default {
     "இவராக உள்நுழைகிறீர்கள்",
   "Signing in…":
     "உள்நுழைகிறது…",
-  "Skip":
-    "தவிர்",
-  "Skip the story and sign up":
-    "கதையைத் தவிர்த்துப் பதிவு செய்",
+  "Join":
+    "இணையுங்கள்",
+  "Join Towinly":
+    "Towinly-இல் இணையுங்கள்",
   "Skip to Home":
     "முகப்புக்குச் செல்",
   "Small daily things, like shopping, a ride, or someone to talk to, take energy that elders don't always have.":

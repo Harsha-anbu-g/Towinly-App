@@ -383,11 +383,12 @@ export default function Landing() {
         {/* gap 24, not 16: the two 8pt side slops eat 16 between them, and
             these are different destinations — 8dp of inert space has to survive. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}>
-          {/* Skip (rulebook: a 7-step walk always offers the way out for a
-              NEW person — Log in alone routed them to the wrong door). */}
+          {/* Join (rulebook: a 7-step walk always offers the way out for a
+              NEW person — Log in alone routed them to the wrong door). It was
+              labelled "Skip", which hid that this is the door to sign up. */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={tr('Skip the story and sign up')}
+            accessibilityLabel={tr('Join Towinly')}
             onPress={() => go('/(auth)/register')}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             style={({ pressed }) => ({
@@ -400,7 +401,7 @@ export default function Landing() {
               paddingHorizontal: 4,
             })}
           >
-            <Text style={{ fontSize: type.body, fontWeight: '600', color: t.inkSlate }}>{tr('Skip')}</Text>
+            <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep }}>{tr('Join')}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"

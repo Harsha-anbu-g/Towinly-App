@@ -37,7 +37,7 @@ function boxOf(el) {
 }
 
 describe('the two ways out of the landing story', () => {
-  test.each(['Skip the story and sign up', 'Log in'])('%s is a real 44pt box', async (label) => {
+  test.each(['Join Towinly', 'Log in'])('%s is a real 44pt box', async (label) => {
     const r = await render(
       <ThemeProvider>
         <Landing />
