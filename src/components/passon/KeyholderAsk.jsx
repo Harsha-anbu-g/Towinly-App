@@ -41,7 +41,7 @@ function AskCard({ ask, answered, error, sending, onAnswer }) {
       </Text>
 
       {showThreshold ? (
-        <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 25, marginTop: 10 }}>
+        <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 25, marginTop: 12 }}>
           {KEYHOLDER_ASK.threshold(ask.approvalsNeeded, ask.keyholderCount)}
         </Text>
       ) : null}

@@ -145,7 +145,7 @@ export default function ElderSeatDetail({ connectionId }) {
       ) : null}
 
       <TrustLadder stageIndex={stageIndex} style={{ marginTop: 12 }} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
         <Text style={{ fontSize: type.meta, color: t.inkSlate }}>{tr('Connected')}</Text>
         {!atTop ? (
           <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.blueDeep }}>{tr('Next: {next}', { next })}</Text>
@@ -197,7 +197,7 @@ export default function ElderSeatDetail({ connectionId }) {
           server-side derivation as their side, so this names exactly the
           people who can already see it and message this helper. */}
       {familyBehind.length > 0 ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: t.hairline, marginTop: 12, paddingTop: 10 }}>
+        <View style={{ borderTopWidth: 1, borderTopColor: t.hairline, marginTop: 12, paddingTop: 12 }}>
           <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.ink, marginBottom: 8 }}>
             {conn.otherUserName ? tr("{otherUserName}'s family", { otherUserName: conn.otherUserName }) : tr('Their family')}
           </Text>
@@ -208,7 +208,7 @@ export default function ElderSeatDetail({ connectionId }) {
             return (
               <View
                 key={f.familyUserId}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 }}
               >
                 <Avatar name={f.familyName} uri={f.familyPhotoUrl} size={36} />
                 <View style={{ flex: 1 }}>

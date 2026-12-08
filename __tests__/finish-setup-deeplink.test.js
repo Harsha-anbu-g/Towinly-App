@@ -124,7 +124,7 @@ test('the form greets the person from the stored record, not the URL', async () 
   setPendingOnboarding(REAL);
   const r = await wrap(<FinishSetup />);
 
-  expect(r.getByText(/Welcome, Margaret!/)).toBeTruthy();
+  expect(r.getByText(/Welcome, Margaret\./)).toBeTruthy();
   expect(r.getByText('margaret@example.com')).toBeTruthy();
   expect(r.queryByText(/Tim/)).toBeNull();
   expect(r.queryByText('security@apple.com')).toBeNull();

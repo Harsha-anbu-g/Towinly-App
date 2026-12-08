@@ -98,7 +98,7 @@ export default function Button({
           opacity: pressed ? 0.85 : disabled && variant !== 'primary' ? 0.5 : 1,
         },
         shell,
-        small ? { minHeight: 36, paddingHorizontal: 14 } : null,
+        small ? { minHeight: 36, paddingHorizontal: 16 } : null,
         style,
       ]}
     >

@@ -493,7 +493,7 @@ export default {
     "கணக்கை உருவாக்குகிறது…",
   "Current password":
     "தற்போதைய கடவுச்சொல்",
-  "DEMO":
+  "Demo":
     "டெமோ",
   "Daily check-in":
     "தினசரி நலம் பதிவு",
@@ -1349,8 +1349,6 @@ export default {
     "உங்களில் யாராவது மீண்டும் தொடங்கும் வரை இந்த நபருடனான நம்பிக்கைப் படிகளையும் செய்திகளையும் இடைநிறுத்தும்",
   "Peekaboo":
     "கண்ணாமூச்சி",
-  "Peekaboo!":
-    "கண்ணாமூச்சி!",
   "Peekaboo. A quiet minute with the tortoise. Play":
     "கண்ணாமூச்சி. ஆமையுடன் ஒரு அமைதியான நிமிடம். விளையாடு",
   "People in your family":
@@ -2227,8 +2225,8 @@ export default {
     "மீண்டும் வருக. நம்பிக்கைப் படிகளும் செய்திகளும் மீண்டும் இயங்குகின்றன.",
   "Welcome to Towinly":
     "Towinly-க்கு வரவேற்கிறோம்",
-  "Welcome, {value}! ":
-    "வரவேற்கிறோம், {value}! ",
+  "Welcome, {value}. ":
+    "வரவேற்கிறோம், {value}. ",
   "What I can do":
     "நான் செய்யக்கூடியவை",
   "What I can do for {parent}":

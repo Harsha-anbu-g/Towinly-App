@@ -213,13 +213,13 @@ export default function GameScreen() {
             accessibilityRole="header"
             style={{ fontFamily: fontFamily.display, fontSize: 30, color: PEEKABOO_BODY, letterSpacing: -0.5 }}
           >
-            {tr('Peekaboo!')}
+            {tr('Peekaboo')}
           </Text>
-          <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 5 }}>
+          <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 4 }}>
             {tr('Match all {PAIRS} pairs to win', { PAIRS })}
           </Text>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {phase === 'playing' ? (
             <Pressable
               accessibilityRole="button"
@@ -227,7 +227,7 @@ export default function GameScreen() {
               onPress={() => setPaused((p) => !p)}
               style={({ pressed }) => ({
                 minHeight: 44,
-                paddingHorizontal: 14,
+                paddingHorizontal: 16,
                 borderRadius: radius.pill,
                 borderWidth: 1,
                 borderColor: t.border,
@@ -246,7 +246,7 @@ export default function GameScreen() {
       </View>
 
       {/* Sky progress bar + n/6 */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16 }}>
         <View style={{ flex: 1, height: 8, backgroundColor: t.border, borderRadius: radius.pill, overflow: 'hidden' }}>
           <View
             style={{
@@ -313,7 +313,7 @@ export default function GameScreen() {
             // left this at about 40pt there (DEEP-08).
             minHeight: 44,
             justifyContent: 'center',
-            paddingVertical: 10,
+            paddingVertical: 12,
             paddingHorizontal: 12,
             opacity: pressed ? 0.6 : 1,
           })}

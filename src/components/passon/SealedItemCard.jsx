@@ -96,7 +96,7 @@ export default function SealedItemCard({ item, releaseContactEmail, onRemove, on
               {SEALED_KINDS[item.kindHint] || SEALED_KINDS.OTHER}
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             {!isOpen ? <Lock size={14} color={t.ink3} strokeWidth={2.2} /> : null}
             <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.ink3 }}>
               {isOpen ? SEALED_ITEMS.unlocked : SEALED_ITEMS.locked}

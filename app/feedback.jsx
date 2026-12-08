@@ -130,7 +130,7 @@ export default function Feedback() {
         >
           {tr('Share Your Feedback')}
         </Text>
-        <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 3, marginBottom: 16 }}>
+        <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 4, marginBottom: 16 }}>
           {tr('All fields are optional except your message.')}
         </Text>
 

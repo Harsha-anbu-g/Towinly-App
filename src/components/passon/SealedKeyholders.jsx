@@ -59,7 +59,7 @@ export default function SealedKeyholders({ setup, keyholders, undoing, onUndo, o
           >
             {SETUP.settling.title}
           </Text>
-          <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 10 }}>
+          <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 12 }}>
             {SETUP.settling.body(listOfNames(standing.map((k) => k.personName)))}
           </Text>
           <Button
@@ -136,7 +136,7 @@ export default function SealedKeyholders({ setup, keyholders, undoing, onUndo, o
         style={({ pressed }) => ({
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           minHeight: 48,
           borderRadius: radius.md,
           opacity: pressed ? 0.7 : 1,

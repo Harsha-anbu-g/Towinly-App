@@ -51,8 +51,8 @@ function ChipRow({ items }) {
             borderWidth: 1,
             borderColor: t.greyLine,
             borderRadius: radius.pill,
-            paddingHorizontal: 10,
-            paddingVertical: 3,
+            paddingHorizontal: 12,
+            paddingVertical: 4,
           }}
         >
           <Text style={{ fontSize: type.meta, color: t.inkSlate }}>{item}</Text>

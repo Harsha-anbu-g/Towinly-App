@@ -110,7 +110,7 @@ function MiniCard({ title, badge, stars, Icon, children }) {
           accessible
           accessibilityRole="image"
           accessibilityLabel={tr('five stars')}
-          style={{ flexDirection: 'row', gap: 3, marginBottom: 4 }}
+          style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}
         >
           {Array.from({ length: 5 }).map((_, i) => (
             <Star key={i} size={12} color={t.trustGold} fill={t.trustGold} />

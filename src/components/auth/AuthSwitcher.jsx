@@ -19,10 +19,10 @@ export default function AuthSwitcher({ active }) {
     <View
       style={{
         flexDirection: 'row',
-        gap: 6,
+        gap: 8,
         backgroundColor: t.surface2,
         borderRadius: radius.pill,
-        padding: 5,
+        padding: 4,
         marginBottom: spacing[6],
       }}
     >

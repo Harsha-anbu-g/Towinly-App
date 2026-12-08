@@ -30,7 +30,7 @@ export default function LegalSections({ sections }) {
 
   return sections.map((s) => (
     <View key={s.h} style={{ marginBottom: spacing[5] }}>
-      <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 6 }}>
+      <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 8 }}>
         {s.h}
       </Text>
       <Text style={{ fontSize: text.sm, color: t.inkSlate2, lineHeight: 22 }}>{s.p}</Text>

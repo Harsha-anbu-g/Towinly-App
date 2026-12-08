@@ -73,15 +73,14 @@ export default function DemoCard({ onError }) {
             backgroundColor: t.actionFill,
             color: t.actionInk,
             fontSize: 11,
-            fontWeight: '700',
-            letterSpacing: 0.8,
+            fontWeight: '600',
             paddingHorizontal: spacing[3],
-            paddingVertical: 3,
+            paddingVertical: 4,
             borderRadius: radius.pill,
             overflow: 'hidden',
           }}
         >
-          {tr('DEMO')}
+          {tr('Demo')}
         </Text>
       </View>
 

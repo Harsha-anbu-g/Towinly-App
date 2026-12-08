@@ -120,7 +120,7 @@ export default function FinishSetup() {
           {tr('One last step')}
         </Text>
         <Text style={{ fontSize: type.body, color: t.ink3, textAlign: 'center', marginTop: spacing[2], marginBottom: spacing[5], lineHeight: 24 }}>
-          {googleName ? tr('Welcome, {value}! ', { value: String(googleName).split(' ')[0] }) : ''}
+          {googleName ? tr('Welcome, {value}. ', { value: String(googleName).split(' ')[0] }) : ''}
           {tr('Tell us a little more to finish creating your account.')}
         </Text>
 

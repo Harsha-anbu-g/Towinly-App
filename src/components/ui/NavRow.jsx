@@ -101,7 +101,7 @@ export default function NavRow({ trustScore, onAddFriends, onAddParent, onAlerts
           justifyContent: 'space-between',
           paddingLeft: 12,
           paddingRight: 12,
-          paddingVertical: 6,
+          paddingVertical: 8,
         },
         style,
       ]}
@@ -159,7 +159,7 @@ export default function NavRow({ trustScore, onAddFriends, onAddParent, onAlerts
             captionColor={t.trustGold}
             onPress={() => router.push('/trust')}
             caption={
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
                 <Text
                   maxFontSizeMultiplier={fontScaleCaps.chrome}
                   style={{

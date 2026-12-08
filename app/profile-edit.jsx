@@ -686,7 +686,7 @@ export default function ProfileEdit() {
             borderWidth: 1,
             borderColor: t.border,
             borderRadius: 16,
-            padding: 14,
+            padding: 16,
             marginBottom: spacing[2],
           }}
         >
@@ -717,7 +717,7 @@ export default function ProfileEdit() {
                 borderWidth: 1,
                 borderColor: t.border,
                 borderRadius: 16,
-                padding: 14,
+                padding: 16,
                 marginBottom: spacing[2],
               }}
             >

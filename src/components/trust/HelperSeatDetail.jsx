@@ -146,7 +146,7 @@ export default function HelperSeatDetail({ connectionId }) {
 
       <TrustLadder stageIndex={card.stageIndex} style={{ marginTop: 12 }} />
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
         <Text style={{ fontSize: type.meta, color: t.inkSlate }}>{tr('Connected')}</Text>
         {!atTop ? (
           <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.blueDeep }}>{tr('Next: {next}', { next })}</Text>
@@ -206,7 +206,7 @@ export default function HelperSeatDetail({ connectionId }) {
           {transparency.map((f) => (
             <Text
               key={`${f.helperUserId}:${f.familyMemberName}`}
-              style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 20, marginTop: 10 }}
+              style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 20, marginTop: 12 }}
             >
               {f.inherited
                 ? tr('Your {relationship} {familyMemberName} can message {helperName} through your shared trust.', { relationship: (f.relationship || tr('family member')).toLowerCase(), familyMemberName: f.familyMemberName, helperName: f.helperName })

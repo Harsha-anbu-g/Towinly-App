@@ -90,7 +90,7 @@ export default function DelegatedPowerToggle({ linkId, familyName, powers = [], 
   };
 
   return (
-    <View style={{ marginTop: 14 }}>
+    <View style={{ marginTop: 16 }}>
       <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{tr('Act for me')}</Text>
       <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 19, marginTop: 2, marginBottom: 4 }}>
         {tr('Sharing lets {name} see. These let {name} act. Each one stays off until you turn it on, and their name is always on whatever they do.', { name })}

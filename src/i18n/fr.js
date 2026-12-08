@@ -492,8 +492,8 @@ export default {
     "Création du compte…",
   "Current password":
     "Mot de passe actuel",
-  "DEMO":
-    "DÉMO",
+  "Demo":
+    "Démo",
   "Daily check-in":
     "Présence du jour",
   "Date of birth":
@@ -1348,8 +1348,6 @@ export default {
     "Suspend les étapes de confiance et les messages avec cette personne jusqu'à ce que l'un de vous reprenne",
   "Peekaboo":
     "Coucou",
-  "Peekaboo!":
-    "Coucou!",
   "Peekaboo. A quiet minute with the tortoise. Play":
     "Coucou. Une minute tranquille avec la tortue. Jouer",
   "People in your family":
@@ -2226,8 +2224,8 @@ export default {
     "Bon retour. Les étapes de confiance et les messages reprennent.",
   "Welcome to Towinly":
     "Bienvenue sur Towinly",
-  "Welcome, {value}! ":
-    "Bienvenue, {value}! ",
+  "Welcome, {value}. ":
+    "Bienvenue, {value}. ",
   "What I can do":
     "Ce que je peux faire",
   "What I can do for {parent}":

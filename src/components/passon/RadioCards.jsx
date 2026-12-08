@@ -13,7 +13,7 @@ export default function RadioCards({ prompt, options, value, onChange }) {
 
   return (
     <View>
-      <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 10 }}>
+      <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 12 }}>
         {prompt}
       </Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={prompt} style={{ gap: spacing[2] }}>

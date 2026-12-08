@@ -103,9 +103,9 @@ function JobRow({ need, standing, divider }) {
               style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 10,
+                gap: 12,
                 minHeight: 44,
-                marginTop: 10,
+                marginTop: 12,
                 opacity: pressed ? 0.7 : 1,
               })}
             >
@@ -123,7 +123,7 @@ function JobRow({ need, standing, divider }) {
           ) : null}
 
           {need.description ? (
-            <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 20, marginTop: 10 }}>
+            <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 20, marginTop: 12 }}>
               {need.description}
             </Text>
           ) : null}
@@ -134,7 +134,7 @@ function JobRow({ need, standing, divider }) {
               label={tr('Message')}
               tonal
               onPress={() => router.push(`/chat/${standing.connectionId}`)}
-              style={{ marginTop: 10, alignSelf: 'flex-start' }}
+              style={{ marginTop: 12, alignSelf: 'flex-start' }}
             />
           ) : null}
         </View>
@@ -181,7 +181,7 @@ export default function MyJobsCard() {
         {isLoading ? (
           <SkeletonCard />
         ) : isError ? (
-          <LoadError bare what={tr('your jobs')} onRetry={refetch} style={{ marginTop: 14 }} />
+          <LoadError bare what={tr('your jobs')} onRetry={refetch} style={{ marginTop: 16 }} />
         ) : shown.length === 0 ? (
           <Text style={{ paddingVertical: 24, fontSize: type.body, lineHeight: 22, color: t.inkSlate }}>
             {EMPTY[seg]}

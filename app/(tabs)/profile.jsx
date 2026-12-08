@@ -262,7 +262,7 @@ export default function ProfileScreen() {
 
       {/* Identity card (3h): 56px avatar, serif name, city, hairline Edit pill */}
       <Card style={{ marginTop: spacing[3] }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Avatar name={profile?.name} uri={profile?.photoUrl} size={56} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fontFamily.display, fontSize: 21, color: t.ink }}>

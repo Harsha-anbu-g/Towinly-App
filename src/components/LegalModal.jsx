@@ -88,7 +88,7 @@ export default function LegalModal({ title, sections, visible, onClose }) {
       </Text>
       {/* Said in full at signup. This is the document somebody is
           about to tick a box against. */}
-      <Text style={{ fontSize: text.sm, color: t.inkSlate2, lineHeight: 22, marginBottom: 6 }}>
+      <Text style={{ fontSize: text.sm, color: t.inkSlate2, lineHeight: 22, marginBottom: 8 }}>
         {DRAFT.body}
       </Text>
       <Text style={{ fontSize: 12, color: t.ink4, marginBottom: spacing[4] }}>
