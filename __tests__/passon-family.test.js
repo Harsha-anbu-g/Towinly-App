@@ -250,13 +250,13 @@ describe('DEEP-39 family alerts: a long history renders a capped window', () => 
     r.getByText('Has not been active on Towinly, notice 24.');
   });
 
-  test('the plain-words explanation is still printed once, not once per row', async () => {
+  test('each alert says its news once: no paragraph restating the sentence above it', async () => {
     stubAlerts(history(25));
     const r = await wrap(<FamilyAlertsFeed />);
 
     await r.findByText('Has not been active on Towinly, notice 0.');
     expect(
-      r.getAllByText('They have not checked in for a while. A friendly call could help.')
-    ).toHaveLength(1);
+      r.queryByText('They have not checked in for a while. A friendly call could help.')
+    ).toBeNull();
   });
 });

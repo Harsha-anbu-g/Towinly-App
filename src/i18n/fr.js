@@ -1872,14 +1872,10 @@ export default {
     "Lisible dès maintenant",
   "They can read this now":
     "Lisible dès maintenant",
-  "They have not checked in for a while. A friendly call could help.":
-    "Cette personne n'a pas confirmé sa présence depuis un moment. Un appel amical pourrait aider.",
   "They must accept before you're linked.":
     "La personne doit accepter avant que vous soyez liés.",
   "They only see the friendships you choose to share.":
     "Ils voient seulement les amitiés que vous choisissez de partager.",
-  "They pressed their SOS button and asked for urgent help. A call right now matters.":
-    "Cette personne a appuyé sur son bouton SOS et demande de l'aide urgente. Un appel tout de suite est important.",
   "They want to join your family":
     "Cette personne veut se joindre à votre famille",
   "They will be asked for:":
@@ -1888,8 +1884,6 @@ export default {
     "Cette personne ne verra plus que vous allez bien, ni aucune amitié que vous avez partagée. Si c'est votre dernier membre de famille ici, votre point de confiance familial disparaît aussi. Vous pourrez l'ajouter de nouveau plus tard; elle devra accepter à nouveau.",
   "They're asking you":
     "Cette personne vous le demande",
-  "They're meeting a friend in person for the first time. A friendship they chose to share with you.":
-    "Cette personne rencontre un ami en personne pour la première fois. Une amitié qu'elle a choisi de partager avec vous.",
   "They’re getting ready to meet in person":
     "Ils se préparent à se rencontrer en personne",
   "Things you love doing. One at a time, press return after each.":
@@ -3081,8 +3075,6 @@ export default {
     "Le plan",
   "The plan needs a day and a place first.":
     "Le plan a d'abord besoin d'un jour et d'un lieu.",
-  "They approved a reunion with old friends. A person they trust is organising it.":
-    "Votre proche a approuvé des retrouvailles avec de vieux amis. Une personne de confiance les organise.",
   "They will find the people and plan the day. You approve each step.":
     "Cette personne retrouvera les gens et planifiera la journée. Vous approuvez chaque étape.",
   "This reunion was stopped.":

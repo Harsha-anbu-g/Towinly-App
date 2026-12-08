@@ -21,41 +21,37 @@ import { tr } from '../../i18n';
 // the handed-down phones family members use. Show the newest, offer the rest.
 const NEWEST_SHOWN = 20;
 
-// Plain-words framing for each alert type — the body carries the details,
-// this line explains what kind of news it is (web ALERT_KINDS).
+// The pill names the kind of news; the server's sentence under the parent's
+// name carries the details. No third line restating that sentence: it read as
+// the same paragraph twice (UI/UX audit 2026-11-17).
 const alertKindsFor = (t) => ({
   SOS: {
     label: tr('Urgent help'),
-    explain: tr('They pressed their SOS button and asked for urgent help. A call right now matters.'),
     color: t.redDeep,
     line: t.redLine,
     wash: t.redTint,
   },
   INACTIVITY: {
     label: tr('Quiet lately'),
-    explain: tr('They have not checked in for a while. A friendly call could help.'),
     color: t.inkSlate,
     line: t.greyLine,
     wash: t.chipNeutral,
   },
   FIRST_MEET: {
     label: tr('First meeting'),
-    explain:
-      tr("They're meeting a friend in person for the first time. A friendship they chose to share with you."),
     color: t.trustGold,
     line: t.greenLine,
     wash: t.greenTint,
   },
   REUNION: {
     label: tr('Reunion planned'),
-    explain: tr('They approved a reunion with old friends. A person they trust is organising it.'),
     color: t.trustGold,
     line: t.greenLine,
     wash: t.greenTint,
   },
 });
 
-function AlertRow({ alert, kind, first, showExplain, t, spacing, radius, type }) {
+function AlertRow({ alert, kind, first, t, spacing, radius, type }) {
   return (
     <View
       style={{
@@ -104,13 +100,6 @@ function AlertRow({ alert, kind, first, showExplain, t, spacing, radius, type })
       >
         {alert.body}
       </Text>
-      {showExplain && kind.explain ? (
-        // Once per kind — three "Quiet lately" alerts must not print the same
-        // explanation three times (rulebook: glanceable rows).
-        <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: 4 }}>
-          {kind.explain}
-        </Text>
-      ) : null}
     </View>
   );
 }
@@ -131,20 +120,11 @@ export default function FamilyAlertsFeed() {
   const [showingAll, setShowingAll] = useState(false);
 
   const kinds = alertKindsFor(t);
-  const fallbackKind = { label: tr('Update'), explain: '', color: t.greyText, line: t.greyLine, wash: t.chipNeutral };
+  const fallbackKind = { label: tr('Update'), color: t.greyText, line: t.greyLine, wash: t.chipNeutral };
 
   const all = alerts ?? [];
   const shown = showingAll ? all : all.slice(0, NEWEST_SHOWN);
   const older = all.length - shown.length;
-
-  // Which rows carry the plain-words explanation: the first of each kind,
-  // marked in one pass. A findIndex inside the row made this O(n squared).
-  const kindsSeen = new Set();
-  const rows = shown.map((alert) => {
-    const firstOfKind = !kindsSeen.has(alert.type);
-    kindsSeen.add(alert.type);
-    return { alert, firstOfKind };
-  });
 
   return (
     <View style={{ marginTop: spacing[6] }}>
@@ -193,13 +173,12 @@ export default function FamilyAlertsFeed() {
         </View>
       ) : (
         <View style={{ marginTop: spacing[2] }}>
-          {rows.map(({ alert, firstOfKind }, i) => (
+          {shown.map((alert, i) => (
             <AlertRow
               key={alert.id}
               alert={alert}
               kind={kinds[alert.type] ?? fallbackKind}
               first={i === 0}
-              showExplain={firstOfKind}
               t={t}
               spacing={spacing}
               radius={radius}

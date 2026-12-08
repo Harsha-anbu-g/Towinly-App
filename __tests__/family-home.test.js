@@ -146,7 +146,9 @@ test('load: parents, requests, and alerts render web-exact — elder-side links 
 
   await r.findByText('Urgent help');
   r.getByText('Pressed the SOS button and may need help right away.');
-  r.getByText('They pressed their SOS button and asked for urgent help. A call right now matters.');
+  // The row says it once: no second paragraph restating the server's sentence
+  // (UI/UX audit 2026-11-17: family news repeated near-identical paragraphs).
+  expect(r.queryByText('They pressed their SOS button and asked for urgent help. A call right now matters.')).toBeNull();
 
   // Each row names the parent (FAM-407) — with two linked parents the reader
   // must know WHOSE alert this is; backend bodies carry no subject.

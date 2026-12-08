@@ -1873,14 +1873,10 @@ export default {
     "இப்போதே படிக்கலாம்",
   "They can read this now":
     "அவர்கள் இப்போதே இதைப் படிக்கலாம்",
-  "They have not checked in for a while. A friendly call could help.":
-    "அவர்கள் சிறிது காலமாக நலம் பதிவு செய்யவில்லை. ஒரு அன்பான அழைப்பு உதவலாம்.",
   "They must accept before you're linked.":
     "நீங்கள் இணைக்கப்படும் முன் அவர்கள் ஏற்க வேண்டும்.",
   "They only see the friendships you choose to share.":
     "நீங்கள் பகிரத் தேர்ந்தெடுக்கும் நட்புகளை மட்டுமே அவர்கள் பார்ப்பார்கள்.",
-  "They pressed their SOS button and asked for urgent help. A call right now matters.":
-    "அவர்கள் SOS பொத்தானை அழுத்தி அவசர உதவி கேட்டார்கள். இப்போதே ஒரு அழைப்பு முக்கியம்.",
   "They want to join your family":
     "அவர்கள் உங்கள் குடும்பத்தில் இணைய விரும்புகிறார்கள்",
   "They will be asked for:":
@@ -1889,8 +1885,6 @@ export default {
     "நீங்கள் நலமாக இருப்பதையோ நீங்கள் பகிர்ந்த நட்புகளையோ அவர்கள் இனி பார்க்க மாட்டார்கள். அவர்கள் இங்கே உங்கள் கடைசி குடும்ப உறுப்பினர் என்றால், உங்கள் குடும்ப நம்பிக்கைப் புள்ளியும் போய்விடும். பின்னர் மீண்டும் சேர்க்கலாம்; அவர்கள் மீண்டும் ஏற்க வேண்டும்.",
   "They're asking you":
     "அவர்கள் உங்களிடம் கேட்கிறார்கள்",
-  "They're meeting a friend in person for the first time. A friendship they chose to share with you.":
-    "அவர்கள் முதல் முறையாக ஒரு நண்பரை நேரில் சந்திக்கிறார்கள். உங்களுடன் பகிரத் தேர்ந்தெடுத்த நட்பு இது.",
   "They’re getting ready to meet in person":
     "அவர்கள் நேரில் சந்திக்கத் தயாராகிறார்கள்",
   "Things you love doing. One at a time, press return after each.":
@@ -3082,8 +3076,6 @@ export default {
     "திட்டம்",
   "The plan needs a day and a place first.":
     "திட்டத்திற்கு முதலில் ஒரு நாளும் ஒரு இடமும் வேண்டும்.",
-  "They approved a reunion with old friends. A person they trust is organising it.":
-    "பழைய நண்பர்களுடன் மீள்சந்திப்பை அவர் ஒப்புதல் செய்தார். அவர் நம்பும் ஒருவர் அதை ஏற்பாடு செய்கிறார்.",
   "They will find the people and plan the day. You approve each step.":
     "அவர் ஆட்களைக் கண்டுபிடித்து நாளைத் திட்டமிடுவார். ஒவ்வொரு படியையும் நீங்கள் ஒப்புதல் தருகிறீர்கள்.",
   "This reunion was stopped.":
