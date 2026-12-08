@@ -96,5 +96,12 @@ test("the header's claim of announcement is now true", () => {
     'utf8'
   );
   expect(src).toMatch(/error \(announced/);
-  expect(src).toMatch(/announce\(error\)/);
+  // The announcing lives in FieldMessage, shared with DateField since the
+  // date of birth became a picker; Input must still render it.
+  expect(src).toMatch(/<FieldMessage error=\{error\}/);
+  const message = fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'components', 'ui', 'FieldMessage.jsx'),
+    'utf8'
+  );
+  expect(message).toMatch(/announce\(error\)/);
 });

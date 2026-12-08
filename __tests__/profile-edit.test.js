@@ -7,7 +7,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import ProfileEdit from '../app/profile-edit';
 import api from '../src/api/client';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
@@ -214,5 +214,34 @@ describe('date of birth uses the phone date picker (UI/UX audit 2026-11-17)', ()
     await waitFor(() => expect(api.put).toHaveBeenCalled());
     const body = api.put.mock.calls[api.put.mock.calls.length - 1][1];
     expect(body.dateOfBirth).toBe('1950-01-02');
+  }, 30_000);
+
+  // The web build has no native wheel, so it keeps the forgiving typed field:
+  // a date nobody can read two ways is refused inline, and fixing it clears it.
+  test('web: an ambiguous typed date is refused inline and typing clears it', async () => {
+    const realOS = Platform.OS;
+    Platform.OS = 'web';
+    try {
+      const r = await wrap();
+      await loaded(r);
+      await fireEvent.changeText(r.getByLabelText('Date of birth'), '04/05/1953');
+      await fireEvent.press(r.getByText('Save Changes'));
+      await waitFor(() => expect(r.getByText(/reads two ways/i)).toBeTruthy());
+
+      await fireEvent.changeText(r.getByLabelText('Date of birth'), '1953-05-14');
+      await waitFor(() => expect(r.queryByText(/reads two ways/i)).toBeNull());
+      expect(r.getByDisplayValue('1953-05-14')).toBeTruthy();
+    } finally {
+      Platform.OS = realOS;
+    }
+  }, 30_000);
+
+  test('the wheel follows the app theme, not the phone, so night mode stays readable', async () => {
+    const r = await wrap();
+    await loaded(r);
+    await fireEvent.press(r.getByLabelText(/^Date of birth, /));
+    // The app pins iOS to light; in its own night mode a light wheel would
+    // draw dark text on the dark page. Default theme here is light.
+    expect(r.getByTestId('date-field-picker').props.themeVariant).toBe('light');
   }, 30_000);
 });

@@ -11,6 +11,7 @@
 import { forwardRef, memo, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import FieldMessage from './FieldMessage';
 import Input from './Input';
 import { parseFlexibleDate } from '../../lib/flexibleDate';
 import { useTheme } from '../../theme/ThemeContext';
@@ -35,7 +36,7 @@ export default memo(forwardRef(function DateField(
   { label, value, onChange, error, helper, webHelper, style },
   ref
 ) {
-  const { t, type, spacing, radius, fontScaleCaps, pressRipple } = useTheme();
+  const { t, mode, type, spacing, radius, fontScaleCaps, pressRipple } = useTheme();
   const [open, setOpen] = useState(false);
 
   if (Platform.OS === 'web') {
@@ -86,7 +87,7 @@ export default memo(forwardRef(function DateField(
           // Same field look as Input: canvas fill, the field line, input radius.
           borderRadius: radius.input,
           borderWidth: 1,
-          borderColor: error ? t.redDeep : t.fieldLine,
+          borderColor: error ? t.redError : t.fieldLine,
           backgroundColor: t.canvas,
           opacity: pressed ? 0.7 : 1,
         })}
@@ -102,17 +103,14 @@ export default memo(forwardRef(function DateField(
           value={date ?? START_DATE}
           mode="date"
           display="spinner"
+          // The app pins iOS to light, so the wheel would draw dark text on
+          // the page in the app's own night mode; follow the app instead.
+          themeVariant={mode === 'dark' ? 'dark' : 'light'}
           maximumDate={new Date()}
           onChange={pick}
         />
       ) : null}
-      {error ? (
-        <Text maxFontSizeMultiplier={fontScaleCaps.body} accessibilityLiveRegion="polite" style={{ fontSize: type.meta, color: t.redDeep, marginTop: 4 }}>
-          {error}
-        </Text>
-      ) : helper ? (
-        <Text maxFontSizeMultiplier={fontScaleCaps.body} style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 4 }}>{helper}</Text>
-      ) : null}
+      <FieldMessage error={error} helper={helper} />
     </View>
   );
 }));
