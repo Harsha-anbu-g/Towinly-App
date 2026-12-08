@@ -35,7 +35,7 @@ export default memo(forwardRef(function DateField(
   { label, value, onChange, error, helper, webHelper, style },
   ref
 ) {
-  const { t, type, spacing, radius } = useTheme();
+  const { t, type, spacing, radius, fontScaleCaps, pressRipple } = useTheme();
   const [open, setOpen] = useState(false);
 
   if (Platform.OS === 'web') {
@@ -75,6 +75,7 @@ export default memo(forwardRef(function DateField(
         accessibilityLabel={`${label}, ${shown}`}
         accessibilityState={{ expanded: open }}
         onPress={onPress}
+        android_ripple={pressRipple}
         style={({ pressed }) => ({
           minHeight: 44,
           flexDirection: 'row',
@@ -90,8 +91,8 @@ export default memo(forwardRef(function DateField(
           opacity: pressed ? 0.7 : 1,
         })}
       >
-        <Text style={{ fontSize: type.body, color: t.ink }}>{label}</Text>
-        <Text style={{ fontSize: type.body, color: open || !date ? t.blueDeep : t.ink, fontWeight: open ? '600' : '400' }}>
+        <Text maxFontSizeMultiplier={fontScaleCaps.body} style={{ fontSize: type.body, color: t.ink }}>{label}</Text>
+        <Text maxFontSizeMultiplier={fontScaleCaps.body} style={{ fontSize: type.body, color: open || !date ? t.blueDeep : t.ink, fontWeight: open ? '600' : '400' }}>
           {open ? tr('Done') : shown}
         </Text>
       </Pressable>
@@ -106,11 +107,11 @@ export default memo(forwardRef(function DateField(
         />
       ) : null}
       {error ? (
-        <Text accessibilityLiveRegion="polite" style={{ fontSize: type.meta, color: t.redDeep, marginTop: 4 }}>
+        <Text maxFontSizeMultiplier={fontScaleCaps.body} accessibilityLiveRegion="polite" style={{ fontSize: type.meta, color: t.redDeep, marginTop: 4 }}>
           {error}
         </Text>
       ) : helper ? (
-        <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 4 }}>{helper}</Text>
+        <Text maxFontSizeMultiplier={fontScaleCaps.body} style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 4 }}>{helper}</Text>
       ) : null}
     </View>
   );
