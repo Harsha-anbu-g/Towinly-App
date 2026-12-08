@@ -142,8 +142,9 @@ test('nav row: two doors only, the trust number and the bell', async () => {
   expect(getAllByRole('button')).toHaveLength(2);
   await fireEvent.press(getByRole('button', { name: 'Updates, 3 new' }));
   expect(onAlerts).toHaveBeenCalled();
-  expect(getByRole('button', { name: '24 trust. Open your Trust Score page' })).toBeOnTheScreen();
-  expect(getByText('24')).toHaveStyle({ color: '#1a5c2e' });
+  // The number carries its unit, seen and spoken (UI/UX audit 2026-11-17).
+  expect(getByRole('button', { name: '24 trust points. Open your Trust Score page' })).toBeOnTheScreen();
+  expect(getByText('24 pts')).toHaveStyle({ color: '#1a5c2e' });
 });
 
 test('nav row without handlers: no dead targets, wordmark still reads', async () => {

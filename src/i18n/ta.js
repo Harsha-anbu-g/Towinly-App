@@ -2661,8 +2661,6 @@ export default {
     "இந்த நபர்",
   "this profile":
     "இந்தச் சுயவிவரம்",
-  "trust":
-    "நம்பிக்கை",
   "trust score":
     "நம்பிக்கை மதிப்பெண்",
   "wants to join as your family. It's your choice.":
@@ -2867,10 +2865,10 @@ export default {
     "{stories} கதைகள்",
   "{timeLeft} seconds left":
     "இன்னும் {timeLeft} வினாடிகள்",
-  "{trustScore} trust":
-    "நம்பிக்கை {trustScore}",
-  "{trustScore} trust. Open your Trust Score page":
-    "நம்பிக்கை {trustScore}. உங்கள் நம்பிக்கை மதிப்பெண் பக்கத்தைத் திறக்கவும்",
+  "{trustScore} points":
+    "{trustScore} புள்ளிகள்",
+  "{trustScore} trust points. Open your Trust Score page":
+    "{trustScore} நம்பிக்கைப் புள்ளிகள். உங்கள் நம்பிக்கை மதிப்பெண் பக்கத்தைத் திறக்கவும்",
   "{unreadCount} new messages from {otherUserName}":
     "{otherUserName}-இடமிருந்து {unreadCount} புதிய செய்திகள்",
   "{value} can appear again.":
@@ -3166,4 +3164,6 @@ export default {
     "/{totalMax} புள்ளி",
   ". {total} of {totalMax} points":
     ". {totalMax} இல் {total} புள்ளிகள்",
+  "{trustScore} pts":
+    "{trustScore} புள்ளி",
 };

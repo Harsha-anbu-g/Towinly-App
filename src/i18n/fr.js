@@ -2660,8 +2660,6 @@ export default {
     "cette personne",
   "this profile":
     "ce profil",
-  "trust":
-    "confiance",
   "trust score":
     "score de confiance",
   "wants to join as your family. It's your choice.":
@@ -2866,10 +2864,10 @@ export default {
     "{stories} histoires",
   "{timeLeft} seconds left":
     "{timeLeft} secondes restantes",
-  "{trustScore} trust":
-    "Confiance {trustScore}",
-  "{trustScore} trust. Open your Trust Score page":
-    "Confiance {trustScore}. Ouvrir votre page Score de confiance",
+  "{trustScore} points":
+    "{trustScore} points",
+  "{trustScore} trust points. Open your Trust Score page":
+    "{trustScore} points de confiance. Ouvrir votre page Score de confiance",
   "{unreadCount} new messages from {otherUserName}":
     "{unreadCount} nouveaux messages de {otherUserName}",
   "{value} can appear again.":
@@ -3165,4 +3163,6 @@ export default {
     "/{totalMax} pts",
   ". {total} of {totalMax} points":
     ". {total} sur {totalMax} points",
+  "{trustScore} pts":
+    "{trustScore} pts",
 };

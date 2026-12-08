@@ -330,7 +330,7 @@ export default function ProfileScreen() {
             borderTopColor: t.hairline,
           }}
         >
-          <Stat value={trust ? Math.round(trust.totalScore) : undefined} label={tr('trust')} gold />
+          <Stat value={trust ? Math.round(trust.totalScore) : undefined} label={tr('points')} gold />
           <Stat value={connectionsFailed ? undefined : friendsCount} label={tr('friends')} />
           <Stat
             value={streakFailed ? undefined : (streak?.currentStreak ?? undefined)}

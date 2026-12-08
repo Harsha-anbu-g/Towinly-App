@@ -102,7 +102,7 @@ const PersonRow = memo(function PersonRow({ person, trailing, onPress, divider =
         <Text numberOfLines={1} style={{ fontSize: type.meta, marginTop: 2 }}>
           {Number.isFinite(person.trustScore) && person.trustScore > 0 ? (
             <Text style={{ color: t.trustGold, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-              {tr('{trustScore} trust', { trustScore: person.trustScore })}
+              {tr('{trustScore} points', { trustScore: person.trustScore })}
             </Text>
           ) : (
             <Text style={{ color: t.inkSlate }}>{tr('New here')}</Text>

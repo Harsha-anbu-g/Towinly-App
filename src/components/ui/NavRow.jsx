@@ -93,7 +93,7 @@ export default function NavRow({ trustScore, onAlerts, alertCount = 0, style }) 
           // Opens the Trust Score page. The shield is trust's own glyph and
           // the number keeps the green reserved for trust everywhere else.
           <IconTarget
-            label={tr('{trustScore} trust. Open your Trust Score page', { trustScore })}
+            label={tr('{trustScore} trust points. Open your Trust Score page', { trustScore })}
             onPress={() => router.push('/trust')}
           >
             <ShieldCheck size={22} color={t.trustGold} strokeWidth={1.8} />
@@ -101,7 +101,7 @@ export default function NavRow({ trustScore, onAlerts, alertCount = 0, style }) 
               maxFontSizeMultiplier={fontScaleCaps.chrome}
               style={{ fontSize: type.meta, fontWeight: '700', color: t.trustGold, fontVariant: ['tabular-nums'] }}
             >
-              {trustScore}
+              {tr('{trustScore} pts', { trustScore })}
             </Text>
           </IconTarget>
         ) : null}
