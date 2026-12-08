@@ -63,7 +63,7 @@ function HelperCard({ card, conn, news, divider }) {
             status from a screen reader (HCI rule 1). */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={tr('{customerName}. Stage {stageNo} of 7, {stageName}', { customerName: card.customerName, stageNo, stageName }) + (news ? (atTop ? tr('. New: fully trusted') : tr('. New: one step up, your move')) : '')}
+          accessibilityLabel={tr('{customerName}. Stage {stageNo} of 7, {stageName}', { customerName: card.customerName, stageNo, stageName }) + tr('. {total} of {totalMax} points', { total: card.total, totalMax: card.totalMax }) + (news ? (atTop ? tr('. New: fully trusted') : tr('. New: one step up, your move')) : '')}
           onPress={() => router.push(`/connection/${card.connectionId}`)}
           style={({ pressed }) => ({
             flex: 1,
@@ -88,7 +88,7 @@ function HelperCard({ card, conn, news, divider }) {
           <RowBadge count={news ? 1 : 0} />
           <Text style={{ fontSize: type.meta, fontWeight: '700', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
             {card.total}
-            <Text style={{ fontWeight: '400', color: t.inkFaint2 }}>/{card.totalMax}</Text>
+            <Text style={{ fontWeight: '400', color: t.inkFaint2 }}>{tr('/{totalMax} pts', { totalMax: card.totalMax })}</Text>
           </Text>
           <ChevronRight size={18} color={t.inkFaint2} strokeWidth={1.8} />
         </Pressable>

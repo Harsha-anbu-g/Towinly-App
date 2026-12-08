@@ -3169,4 +3169,8 @@ export default {
     "Terminé",
   "Only your age shows to others.":
     "Seul votre âge est visible par les autres.",
+  "/{totalMax} pts":
+    "/{totalMax} pts",
+  ". {total} of {totalMax} points":
+    ". {total} sur {totalMax} points",
 };

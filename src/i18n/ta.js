@@ -3170,4 +3170,8 @@ export default {
     "முடிந்தது",
   "Only your age shows to others.":
     "உங்கள் வயது மட்டுமே மற்றவர்களுக்குத் தெரியும்.",
+  "/{totalMax} pts":
+    "/{totalMax} புள்ளி",
+  ". {total} of {totalMax} points":
+    ". {totalMax} இல் {total} புள்ளிகள்",
 };

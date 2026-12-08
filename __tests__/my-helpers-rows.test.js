@@ -102,7 +102,7 @@ test('a row shows the name alone', async () => {
   expect(r.queryByText('Start the next step')).toBeNull();
   // The stage still reaches a screen reader through the row's own label, and
   // the row no longer claims to expand: it goes to a page.
-  const row = r.getByRole('button', { name: 'Priya Sharma. Stage 3 of 7, Phone' });
+  const row = r.getByRole('button', { name: 'Priya Sharma. Stage 3 of 7, Phone. 8 of 15 points' });
   expect(row.props.accessibilityState?.expanded).toBeUndefined();
 });
 

@@ -245,11 +245,11 @@ describe('the elder seat: My Helpers', () => {
 
     await list.findByText('Priya Sharma');
     await waitFor(() =>
-      list.getByRole('button', { name: 'Priya Sharma. Stage 3 of 7, Phone. New: one step up, your move' })
+      list.getByRole('button', { name: 'Priya Sharma. Stage 3 of 7, Phone. 8 of 15 points. New: one step up, your move' })
     );
     expect(list.getAllByTestId('row-badge', HIDDEN)).toHaveLength(1);
     // Tom's ladder has not moved: no badge, plain label.
-    list.getByRole('button', { name: /^Tom Walker\. Stage 2 of 7, [^.]+$/ });
+    list.getByRole('button', { name: /^Tom Walker\. Stage 2 of 7, [^.]+\. 4 of 15 points$/ });
 
     // The name goes to the helper's own page (owner call 2026-09-25).
     await fireEvent.press(list.getByText('Priya Sharma'));
@@ -293,7 +293,7 @@ describe('the elder seat: My Helpers', () => {
     // A finished ladder lives under Trusted Friends.
     await fireEvent.press(await list.findByRole('tab', { name: 'Trusted Friends' }));
     await list.findByText('Priya Sharma');
-    await waitFor(() => list.getByRole('button', { name: 'Priya Sharma. Stage 7 of 7, Trusted. New: fully trusted' }));
+    await waitFor(() => list.getByRole('button', { name: 'Priya Sharma. Stage 7 of 7, Trusted. 15 of 15 points. New: fully trusted' }));
     expect(list.getAllByTestId('row-badge', HIDDEN)).toHaveLength(1);
     await list.unmount();
 
@@ -322,7 +322,7 @@ describe('the elder seat: My Helpers', () => {
       )
     );
     expect(r.queryByTestId('row-badge', HIDDEN)).toBeNull();
-    r.getByRole('button', { name: 'Priya Sharma. Stage 3 of 7, Phone' });
+    r.getByRole('button', { name: 'Priya Sharma. Stage 3 of 7, Phone. 8 of 15 points' });
   });
 
   test('"Start the next step" is the filled blue button', async () => {

@@ -64,7 +64,7 @@ function ElderCard({ conn, scoreCard, divider }) {
             status from a screen reader (HCI rule 1). */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={tr('{otherUserName}. Stage {stageNo} of 7, {stageName}', { otherUserName: conn.otherUserName, stageNo, stageName }) + (waitingOnMe ? tr('. 1 step waiting for you to accept') : '')}
+          accessibilityLabel={tr('{otherUserName}. Stage {stageNo} of 7, {stageName}', { otherUserName: conn.otherUserName, stageNo, stageName }) + (scoreCard ? tr('. {total} of {totalMax} points', { total: scoreCard.total, totalMax: scoreCard.totalMax }) : '') + (waitingOnMe ? tr('. 1 step waiting for you to accept') : '')}
           onPress={() => router.push(`/connection/${conn.id}`)}
           style={({ pressed }) => ({
             flex: 1,
@@ -85,7 +85,7 @@ function ElderCard({ conn, scoreCard, divider }) {
           {scoreCard ? (
             <Text style={{ fontSize: type.meta, fontWeight: '700', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
               {scoreCard.total}
-              <Text style={{ fontWeight: '400', color: t.inkFaint2 }}>/{scoreCard.totalMax}</Text>
+              <Text style={{ fontWeight: '400', color: t.inkFaint2 }}>{tr('/{totalMax} pts', { totalMax: scoreCard.totalMax })}</Text>
             </Text>
           ) : null}
           <ChevronRight size={18} color={t.inkFaint2} strokeWidth={1.8} />
