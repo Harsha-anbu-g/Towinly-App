@@ -120,7 +120,7 @@ export default function FinishSetup() {
           {tr('One last step')}
         </Text>
         <Text style={{ fontSize: type.body, color: t.ink3, textAlign: 'center', marginTop: spacing[2], marginBottom: spacing[5], lineHeight: 24 }}>
-          {googleName ? tr('Welcome, {value}! ', { value: String(googleName).split(' ')[0] }) : ''}
+          {googleName ? tr('Welcome, {value}. ', { value: String(googleName).split(' ')[0] }) : ''}
           {tr('Tell us a little more to finish creating your account.')}
         </Text>
 
@@ -137,7 +137,7 @@ export default function FinishSetup() {
           >
             {/* blueDeep, not teal — teal on the wash measured 3.47:1 (rulebook) */}
             <Text style={{ fontSize: type.body, color: t.blueDeep, textAlign: 'center' }}>
-              {tr('Signing in as')}{' '}<Text style={{ fontWeight: '700' }}>{googleEmail}</Text>
+              {tr('Signing in as')}{' '}<Text style={{ fontWeight: '600' }}>{googleEmail}</Text>
             </Text>
           </View>
         ) : null}
@@ -167,7 +167,7 @@ export default function FinishSetup() {
 
         {/* Same size and weight as register's prompt: the twins ask one
             question and had drifted to two different sizes. */}
-        <Text style={{ fontSize: type.body, fontWeight: '700', color: t.ink, marginBottom: spacing[3] }}>
+        <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, marginBottom: spacing[3] }}>
           {tr(ROLE_PROMPT)}
         </Text>
         {/* The two cards were loose Pressables with no group around them, so a

@@ -224,7 +224,7 @@ export default function EmergencyContacts() {
                 })}
               >
                 <Text style={{ fontSize: text.base, color: t.ink }}>{c.name}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 1 }}>
                   <Phone size={14} color={t.blueDeep} strokeWidth={1.8} />
                   <Text style={{ fontSize: text.sm, color: t.blueDeep }}>
                     {c.relationship ? `${c.relationship} · ` : ''}

@@ -123,7 +123,7 @@ export default function CreatorCard() {
           <Text
             style={{
               fontSize: type.body,
-              fontWeight: '700',
+              fontWeight: '600',
               // blueDeep: links wear the action color; the trust accent is a
               // semantic, never a link (rulebook + HCI rule 4).
               color: t.blueDeep,

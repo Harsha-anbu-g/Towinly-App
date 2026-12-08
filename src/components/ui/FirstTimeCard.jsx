@@ -56,11 +56,11 @@ export default function FirstTimeCard({ flag, title, body, linkTitle, onLink, st
           for the first time. Running text, so the 16pt floor applies. */}
       <Text
         maxFontSizeMultiplier={fontScaleCaps.body}
-        style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: 6 }}
+        style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: 8 }}
       >
         {body}
       </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
         {onLink ? <Button title={linkTitle} variant="text" size="small" onPress={onLink} /> : null}
         <Button title={tr('Got it')} variant="secondary" size="small" onPress={dismiss} />
       </View>

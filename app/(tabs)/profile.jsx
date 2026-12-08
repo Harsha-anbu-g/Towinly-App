@@ -23,6 +23,7 @@ import {
   PhoneCall,
   Monitor,
   ShieldCheck,
+  Star,
   Users,
   UserX,
   UsersRound,
@@ -282,7 +283,7 @@ export default function ProfileScreen() {
 
       {/* Identity card (3h): 56px avatar, serif name, city, hairline Edit pill */}
       <Card style={{ marginTop: spacing[3] }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Avatar name={profile?.name} uri={profile?.photoUrl} size={56} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fontFamily.display, fontSize: 21, color: t.ink }}>
@@ -462,12 +463,15 @@ export default function ProfileScreen() {
                 borderTopColor: t.hairline,
               }}
             >
-              <Text
+              <View
+                accessible
                 accessibilityLabel={tr('{round} out of 5 stars', { round: Math.round(r.rating ?? 0) })}
-                style={{ fontSize: text.sm, color: t.trustGold, fontWeight: '600' }}
+                style={{ flexDirection: 'row', gap: 2 }}
               >
-                {'★'.repeat(Math.round(r.rating ?? 0))}
-              </Text>
+                {Array.from({ length: Math.round(r.rating ?? 0) }, (_, i) => (
+                  <Star key={i} size={14} color={t.trustGold} fill={t.trustGold} />
+                ))}
+              </View>
               {r.comment ? (
                 <Text style={{ fontSize: text.base, lineHeight: 25, color: t.ink2, marginTop: 2 }}>
                   {r.comment}

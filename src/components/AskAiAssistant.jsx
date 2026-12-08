@@ -99,13 +99,13 @@ function AskAiIntro({ onSpeak, onAsk }) {
         style={({ pressed }) => ({
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 5,
+          gap: 4,
           alignSelf: 'flex-start',
           // A real 44pt box, min not fixed: React Native Web drops hitSlop, so
           // the 30pt chip this replaced was a 30pt target on phone web, and a
           // fixed height would clip the label at the large-text cap.
           minHeight: 44,
-          paddingVertical: 6,
+          paddingVertical: 8,
           paddingHorizontal: 12,
           borderRadius: radius.pill,
           backgroundColor: t.surfaceFill,
@@ -198,7 +198,7 @@ const MessageBubble = memo(function MessageBubble({ item, onSpeak, onReport }) {
               alignItems: 'center',
               justifyContent: 'center',
               minHeight: 44,
-              gap: 5,
+              gap: 4,
               opacity: pressed ? 0.6 : 1,
             })}
           >
@@ -228,7 +228,7 @@ const MessageBubble = memo(function MessageBubble({ item, onSpeak, onReport }) {
               alignItems: 'center',
               justifyContent: 'center',
               minHeight: 44,
-              gap: 5,
+              gap: 4,
               opacity: pressed ? 0.6 : 1,
             })}
           >
@@ -450,7 +450,7 @@ export default function AskAiAssistant() {
           // floats as a capsule on iOS) and the raised center button.
           bottom: tabBarSpace(insets) + ASK_AI_PILL_GAP,
           height: ASK_AI_PILL_HEIGHT,
-          paddingHorizontal: 14,
+          paddingHorizontal: 16,
           borderRadius: 22,
           // Quiet float (owner report 2026-08-17: "so many blue"): the
           // mascot and label carry the identity; the pill itself is the
@@ -475,7 +475,7 @@ export default function AskAiAssistant() {
           overflow: 'hidden', // clips the glass layer to the pill's radius
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 7,
+          gap: 8,
           // Real glass answers a press by deforming, the way a drop of liquid
           // does. Dimming the whole pill as well would read as two different
           // reactions to one tap, so the opacity dip is the fallback's job.
@@ -563,7 +563,7 @@ export default function AskAiAssistant() {
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 11,
+                gap: 12,
                 paddingHorizontal: spacing[5],
                 paddingVertical: spacing[3],
                 backgroundColor: t.blueWash,

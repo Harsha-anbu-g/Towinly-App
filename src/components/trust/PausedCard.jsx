@@ -10,8 +10,8 @@ import { tr } from '../../i18n';
 export default function PausedCard({ conn, onResume, resuming }) {
   const { t, radius, type, fontFamily } = useTheme();
   return (
-    <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: radius.card, padding: 14, marginTop: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+    <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: radius.card, padding: 16, marginTop: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Avatar name={conn.otherUserName} uri={conn.otherUserPhotoUrl} size={40} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>{conn.otherUserName}</Text>

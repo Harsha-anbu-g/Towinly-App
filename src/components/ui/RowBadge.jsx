@@ -33,7 +33,7 @@ export default function RowBadge({ count, style }) {
         // Chrome cap, like the tab badges: at large OS text the numeral must
         // stay inside its 22pt bed (UX-701).
         maxFontSizeMultiplier={fontScaleCaps.chrome}
-        style={{ fontSize: 12, fontWeight: '700', color: t.badgeText, fontVariant: ['tabular-nums'] }}
+        style={{ fontSize: 12, fontWeight: '600', color: t.badgeText, fontVariant: ['tabular-nums'] }}
       >
         {count}
       </Text>

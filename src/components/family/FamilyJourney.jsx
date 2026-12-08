@@ -36,7 +36,7 @@ function CheckInChip({ checkedInToday }) {
         borderWidth: 1,
         borderColor: checkedInToday ? t.greenLine : t.greyLine,
         borderRadius: radius.pill,
-        paddingVertical: 5,
+        paddingVertical: 4,
         paddingHorizontal: 12,
       }}
     >

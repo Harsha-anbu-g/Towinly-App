@@ -63,7 +63,7 @@ function PostNeedForm({ title }) {
       setForm({ title: '', description: '', category: 'COMPANIONSHIP', urgency: 'NORMAL', categoryOther: '' });
       setFieldErrors({});
       queryClient.invalidateQueries({ queryKey: ['needs-mine'] });
-      showToast(tr('Help posted!'), 'success');
+      showToast(tr('Help posted.'), 'success');
       router.push('/(tabs)/posted-help'); // lands in "Looking for Help"
     },
     onError: (err) =>

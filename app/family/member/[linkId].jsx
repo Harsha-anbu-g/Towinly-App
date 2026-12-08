@@ -64,8 +64,8 @@ export default function FamilyMemberPage() {
               borderWidth: 1,
               borderColor: t.greenLine,
               borderRadius: radius.pill,
-              paddingVertical: 6,
-              paddingHorizontal: 14,
+              paddingVertical: 8,
+              paddingHorizontal: 16,
             }}
           >
             <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.trustGold }}>{tr('Main contact')}</Text>

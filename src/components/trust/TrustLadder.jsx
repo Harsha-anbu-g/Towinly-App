@@ -1,4 +1,4 @@
-// Horizontal 7-node trust ladder (3d/4a): blue check circles for climbed
+// Horizontal 7-node trust ladder (3d/4a): green check circles for climbed
 // steps, a ring for the current one, the tortoise in a wash circle as the
 // goal, 2px connectors. Shared by Dashboard (elder) and My Elders (helper).
 import { Check } from '../icons';
@@ -42,9 +42,9 @@ export default function TrustLadder({ stageIndex, style }) {
                   width: 22,
                   height: 22,
                   borderRadius: 11,
-                  backgroundColor: t.surface,
+                  backgroundColor: t.greenTint,
                   borderWidth: 1,
-                  borderColor: t.border,
+                  borderColor: t.greenLine,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}

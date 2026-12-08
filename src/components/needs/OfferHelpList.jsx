@@ -434,7 +434,7 @@ export default function OfferHelpList() {
                   // an empty list. min, not fixed, so it grows with OS text.
                   minHeight: 44,
                   paddingHorizontal: 12,
-                  paddingVertical: 6,
+                  paddingVertical: 8,
                   borderRadius: radius.pill,
                   backgroundColor: t.surfaceFill,
                   borderWidth: 1,

@@ -85,7 +85,7 @@ export default function FamilyPowerAsks({ link, elderName, onChanged }) {
                   borderWidth: 1,
                   borderColor: t.greenLine,
                   borderRadius: radius.pill,
-                  paddingVertical: 5,
+                  paddingVertical: 4,
                   paddingHorizontal: 12,
                 }}
               >
@@ -99,7 +99,7 @@ export default function FamilyPowerAsks({ link, elderName, onChanged }) {
                   borderWidth: 1,
                   borderColor: t.border,
                   borderRadius: radius.pill,
-                  paddingVertical: 5,
+                  paddingVertical: 4,
                   paddingHorizontal: 12,
                 }}
               >

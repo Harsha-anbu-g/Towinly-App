@@ -132,7 +132,7 @@ function Blocked({ message, to, label }) {
         <TextLink
           label={label}
           onPress={() => router.push(to)}
-          style={{ alignSelf: 'flex-start', marginTop: 6 }}
+          style={{ alignSelf: 'flex-start', marginTop: 8 }}
         />
       ) : null}
     </View>
@@ -205,13 +205,13 @@ export default function SealedSetup({ family, setup, already = [], saving, onFin
             fontSize: text.lg,
             color: t.ink,
             letterSpacing: -0.4,
-            marginTop: 10,
+            marginTop: 12,
           }}
         >
           {stepTitle}
         </Text>
         {stepBlurb ? (
-          <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 10 }}>
+          <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 12 }}>
             {stepBlurb}
           </Text>
         ) : null}

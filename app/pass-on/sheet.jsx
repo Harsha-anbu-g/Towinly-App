@@ -138,7 +138,7 @@ export default function PassOnSheet() {
             >
               {sheet.title}
             </Text>
-            <Text style={{ fontSize: type.meta, color: t.ink3, marginTop: 6 }}>{sheet.madeOn}</Text>
+            <Text style={{ fontSize: type.meta, color: t.ink3, marginTop: 8 }}>{sheet.madeOn}</Text>
 
             {sheet.sections.map((section) => (
               <View
@@ -154,20 +154,20 @@ export default function PassOnSheet() {
                   {section.heading}
                 </Text>
                 {section.blurb ? (
-                  <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 10 }}>
+                  <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 12 }}>
                     {section.blurb}
                   </Text>
                 ) : null}
 
                 {section.lines.length === 0 && section.empty ? (
-                  <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 10 }}>
+                  <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 12 }}>
                     {section.empty}
                   </Text>
                 ) : (
                   <>
                     {section.listLead ? (
                       <Text
-                        style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 10 }}
+                        style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 12 }}
                       >
                         {section.listLead}
                       </Text>
@@ -193,7 +193,7 @@ export default function PassOnSheet() {
                 )}
 
                 {section.note ? (
-                  <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 10 }}>
+                  <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 12 }}>
                     {section.note}
                   </Text>
                 ) : null}

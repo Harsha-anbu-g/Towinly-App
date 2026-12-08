@@ -53,8 +53,8 @@ function TonalChip({ label, onPress, neutral = false }) {
       style={({ pressed }) => ({
         // min, not fixed, so it grows with the OS large-text setting
         minHeight: 36,
-        paddingVertical: 6,
-        paddingHorizontal: 14,
+        paddingVertical: 8,
+        paddingHorizontal: 16,
         borderRadius: radius.pill,
         // iOS tonal pill — neutral gray fill, colored text (owner call 2026-08-17)
         backgroundColor: t.surfaceFill,
@@ -193,7 +193,7 @@ const InviteCard = memo(function InviteCard({
   const { t, type } = useTheme();
   const router = useRouter();
   return (
-    <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: 16, padding: 14 }}>
+    <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: 16, padding: 16 }}>
       <PersonRow
         person={{
           name: conn.otherUserName,
@@ -210,7 +210,7 @@ const InviteCard = memo(function InviteCard({
       ) : null}
       {/* Tonal, not filled — several invites would mean several
           "primaries" on one screen (HCI rule 8) */}
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
         <Button
           title={tr('Accept')}
           variant="secondary"
@@ -236,7 +236,7 @@ const RequestedCard = memo(function RequestedCard({ conn }) {
   const { t, type } = useTheme();
   const router = useRouter();
   return (
-    <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: 16, padding: 14 }}>
+    <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: 16, padding: 16 }}>
       <PersonRow
         person={{
           name: conn.otherUserName,
@@ -400,7 +400,7 @@ export default function FriendsScreen() {
   const request = useMutation({
     mutationFn: (targetUserId) => sendConnectionRequest(targetUserId),
     onSuccess: () => {
-      showToast(tr('Friend request sent!'), 'success');
+      showToast(tr('Friend request sent.'), 'success');
       queryClient.invalidateQueries({ queryKey: ['connections'] });
     },
     onError: (err) =>
@@ -413,7 +413,7 @@ export default function FriendsScreen() {
   const respond = useMutation({
     mutationFn: ({ id, accept }) => respondToConnectionRequest({ connectionId: id, accept }),
     onSuccess: (_res, { accept }) => {
-      showToast(accept ? tr('You are now friends!') : tr('Request declined.'), accept ? 'success' : 'info');
+      showToast(accept ? tr('You are now friends.') : tr('Request declined.'), accept ? 'success' : 'info');
       queryClient.invalidateQueries({ queryKey: ['connections'] });
     },
     onError: (err) =>
@@ -560,7 +560,7 @@ export default function FriendsScreen() {
           ]}
           value={seg}
           onChange={setSeg}
-          style={{ marginTop: 14, marginBottom: 12 }}
+          style={{ marginTop: 16, marginBottom: 12 }}
         />
 
         {/* Swiping the list left/right steps the segments, iOS-style. */}
@@ -590,7 +590,7 @@ export default function FriendsScreen() {
                     onDismiss={locStatus === STATUS.unknown ? hidePrimer : undefined}
                   />
                 ) : null}
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <MapPin size={14} color={t.inkSlate} strokeWidth={1.8} />
                   <Text style={{ fontSize: type.meta, color: t.inkSlate }}>
                     {tr('Showing {who} within', { who })}
@@ -605,7 +605,7 @@ export default function FriendsScreen() {
                 <View
                   accessibilityRole="radiogroup"
                   accessibilityLabel={tr('Showing {who} within', { who })}
-                  style={{ flexDirection: 'row', gap: 6 }}
+                  style={{ flexDirection: 'row', gap: 8 }}
                 >
                   {RADIUS_STEPS.map((km, i) => {
                     const active = i === radiusIdx;

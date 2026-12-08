@@ -48,8 +48,8 @@ export default {
     "*Nous lisons chaque message.* Ce que vous écrivez ici guide la suite, alors dites-nous ce qui vous a aidé et ce qui vous a gêné.",
   "+ Add a family member":
     "+ Ajouter un membre de la famille",
-  "+1 point ✓":
-    "+1 point ✓",
+  "+1 point":
+    "+1 point",
   "+{earned} of {max}":
     "+{earned} sur {max}",
   ". 1 step waiting for you to accept":
@@ -480,8 +480,8 @@ export default {
     "Créer un compte",
   "Create my account":
     "Créer mon compte",
-  "Create your account.":
-    "Créez votre compte.",
+  "Create your account":
+    "Créez votre compte",
   "Create your free account in minutes.":
     "Créez votre compte gratuit en quelques minutes.",
   "Creates your Towinly account":
@@ -490,16 +490,16 @@ export default {
     "Création du compte…",
   "Current password":
     "Mot de passe actuel",
-  "DEMO":
-    "DÉMO",
+  "Demo":
+    "Démo",
   "Daily check-in":
     "Présence du jour",
   "Date of birth":
     "Date de naissance",
   "Daughter, Son, Niece…":
     "Fille, fils, nièce…",
-  "Day {current} . See you tomorrow":
-    "Jour {current} . À demain",
+  "Day {current}. See you tomorrow":
+    "Jour {current}. À demain",
   "Decline":
     "Refuser",
   "Decline this invite?":
@@ -554,8 +554,8 @@ export default {
     "Aîné et aidant",
   "Email":
     "Courriel",
-  "Email verified!":
-    "Courriel vérifié!",
+  "Email verified":
+    "Courriel vérifié",
   "Emergency":
     "Urgence",
   "Emergency contacts":
@@ -672,8 +672,8 @@ export default {
     "Ami",
   "Friend request pending":
     "Demande d'ami en attente",
-  "Friend request sent!":
-    "Demande d'ami envoyée!",
+  "Friend request sent.":
+    "Demande d'ami envoyée.",
   "Friends":
     "Amis",
   "Friendship":
@@ -756,8 +756,8 @@ export default {
     "Aider à décider",
   "Help is hard to find alone for elder people":
     "Seul, il est difficile pour un aîné de trouver de l'aide",
-  "Help posted!":
-    "Demande publiée!",
+  "Help posted.":
+    "Demande publiée.",
   "Help with things":
     "De l'aide pour des tâches",
   "Helped with “{title}”":
@@ -902,8 +902,6 @@ export default {
     "Ce sera retiré de votre page, et personne ne pourra le lire.",
   "It's your choice, and you can turn it off again any time.":
     "C'est votre choix, et vous pouvez le désactiver à tout moment.",
-  "Join Towinly.":
-    "Rejoignez Towinly.",
   "Just Connected":
     "Tout juste connectés",
   "Just a moment.":
@@ -1032,8 +1030,8 @@ export default {
     "Marquer comme terminée?",
   "Mark completed":
     "Marquer comme terminée",
-  "Marked as completed. Well done!":
-    "Marquée comme terminée. Bravo!",
+  "Marked as completed. Well done.":
+    "Marquée comme terminée. Bravo.",
   "Master's in Applied Computer Science · Concordia University, Montreal":
     "Maîtrise en informatique appliquée · Université Concordia, Montréal",
   "Match all {PAIRS} pairs to win":
@@ -1346,8 +1344,6 @@ export default {
     "Suspend les étapes de confiance et les messages avec cette personne jusqu'à ce que l'un de vous reprenne",
   "Peekaboo":
     "Coucou",
-  "Peekaboo!":
-    "Coucou!",
   "Peekaboo. A quiet minute with the tortoise. Play":
     "Coucou. Une minute tranquille avec la tortue. Jouer",
   "People in your family":
@@ -1536,8 +1532,8 @@ export default {
     "Transports",
   "Rooting (*Trust* Ladder): how trust grows":
     "Enracinement (échelle de *confiance*) : comment la confiance grandit",
-  "SEC":
-    "SEC",
+  "sec":
+    "sec",
   "SOS sent to all emergency contacts.":
     "SOS envoyé à tous vos contacts d'urgence.",
   "Sarah, Margaret's daughter":
@@ -2214,14 +2210,12 @@ export default {
     "Faible",
   "Welcome":
     "Bienvenue",
-  "Welcome back.":
-    "Bon retour.",
   "Welcome back. Trust steps and messages are on again.":
     "Bon retour. Les étapes de confiance et les messages reprennent.",
   "Welcome to Towinly":
     "Bienvenue sur Towinly",
-  "Welcome, {value}! ":
-    "Bienvenue, {value}! ",
+  "Welcome, {value}. ":
+    "Bienvenue, {value}. ",
   "What I can do":
     "Ce que je peux faire",
   "What I can do for {parent}":
@@ -2376,14 +2370,14 @@ export default {
     "Vous et {otherUserName} ne serez plus liés. C'est définitif.",
   "You and {value} will no longer be connected. This cannot be undone.":
     "Vous et {value} ne serez plus liés. C'est définitif.",
-  "You are now friends!":
-    "Vous êtes maintenant amis!",
+  "You are now friends.":
+    "Vous êtes maintenant amis.",
   "You asked. Waiting for {parent} to decide. They answer on their My Family page.":
     "Vous avez demandé. En attente de la décision de {parent}, qui répond sur sa page Ma famille.",
   "You both agree to share phone numbers and call each other.":
     "Vous acceptez tous les deux d'échanger vos numéros et de vous appeler.",
-  "You both agreed. One step up the ladder!":
-    "Vous êtes d'accord tous les deux. Une étape de plus sur l'échelle!",
+  "You both agreed. One step up the ladder.":
+    "Vous êtes d'accord tous les deux. Une étape de plus sur l'échelle.",
   "You both said yes. You can see each other's profile.":
     "Vous avez dit oui tous les deux. Vous pouvez voir le profil de l'autre.",
   "You can ask us to delete your Towinly account at any time, and you do not have to give a reason. There are two ways to ask, and this page says exactly what goes and what stays.":
@@ -2408,8 +2402,8 @@ export default {
     "Vous choisissez qui voit chacune.",
   "You each share your Instagram, Facebook or other profiles.":
     "Vous partagez chacun votre Instagram, votre Facebook ou d'autres profils.",
-  "You found them all. Slow and steady wins!":
-    "Vous les avez toutes trouvées. Rien ne sert de courir!",
+  "You found them all. Slow and steady wins.":
+    "Vous les avez toutes trouvées. Rien ne sert de courir.",
   "You have no emergency contacts yet, so no one was alerted. Please call your local emergency number.":
     "Vous n'avez pas encore de contact d'urgence, donc personne n'a été prévenu. Appelez le numéro d'urgence de votre région.",
   "You have no friendships yet. Once you do, you choose here which ones your family can see.":
@@ -3141,7 +3135,7 @@ export default {
     "Aide et guide",
   "Settings":
     "Réglages",
-  "Choose a password.":
+  "Choose a password":
     "Choisissez un mot de passe.",
   "Step {step} of 2":
     "Étape {step} sur 2",

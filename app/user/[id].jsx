@@ -3,7 +3,7 @@
 // end-friendship / report actions. Trust climbing lives on the Trust screen.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { BookOpen } from '../../src/components/icons';
+import { BookOpen, Star } from '../../src/components/icons';
 import { Pressable, Text, View } from 'react-native';
 import { friendlyWriteError } from '../../src/api/client';
 import {
@@ -51,8 +51,8 @@ function ChipRow({ items }) {
             borderWidth: 1,
             borderColor: t.greyLine,
             borderRadius: radius.pill,
-            paddingHorizontal: 10,
-            paddingVertical: 3,
+            paddingHorizontal: 12,
+            paddingVertical: 4,
           }}
         >
           <Text style={{ fontSize: type.meta, color: t.inkSlate }}>{item}</Text>
@@ -120,7 +120,7 @@ export default function UserProfile() {
   const request = useMutation({
     mutationFn: () => sendConnectionRequest(id),
     onSuccess: () => {
-      showToast(tr('Friend request sent!'), 'success');
+      showToast(tr('Friend request sent.'), 'success');
       queryClient.invalidateQueries({ queryKey: ['connections'] });
     },
     onError: (err) =>
@@ -313,12 +313,15 @@ export default function UserProfile() {
                     borderTopColor: t.hairline,
                   }}
                 >
-                  <Text
+                  <View
+                    accessible
                     accessibilityLabel={tr('{round} out of 5 stars', { round: Math.round(r.rating ?? 0) })}
-                    style={{ fontSize: text.sm, color: t.trustGold, fontWeight: '600' }}
+                    style={{ flexDirection: 'row', gap: 2 }}
                   >
-                    {'★'.repeat(Math.round(r.rating ?? 0))}
-                  </Text>
+                    {Array.from({ length: Math.round(r.rating ?? 0) }, (_, i) => (
+                      <Star key={i} size={14} color={t.trustGold} fill={t.trustGold} />
+                    ))}
+                  </View>
                   {r.comment ? (
                     <Text style={{ fontSize: text.base, lineHeight: 26, color: t.ink2, marginTop: 4 }}>
                       {r.comment}

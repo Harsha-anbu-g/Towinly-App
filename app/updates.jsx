@@ -71,7 +71,7 @@ function UpdateRow({ item, isNew, onOpen }) {
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
+        gap: 16,
         paddingVertical: 12,
         // The list is edge to edge (Screen padding 0); each row carries the
         // page gutter itself, so the wash behind it reaches both screen edges.

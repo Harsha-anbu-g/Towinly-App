@@ -151,14 +151,14 @@ function SealedBoxTeaching() {
       >
         {SEALED_BOX.title}
       </Text>
-      <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 10 }}>
+      <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 12 }}>
         {SEALED_BOX.body}
       </Text>
 
       <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginTop: spacing[5] }}>
         {SEALED_BOX.safetyHeading}
       </Text>
-      <View style={{ gap: spacing[3], marginTop: 10 }}>
+      <View style={{ gap: spacing[3], marginTop: 12 }}>
         {SEALED_BOX.safety.map((line) => (
           <Text
             key={line.slice(0, 24)}
@@ -187,7 +187,7 @@ function SealedBoxTeaching() {
         <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink }}>
           {SEALED_BOX.afterHeading}
         </Text>
-        <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 10 }}>
+        <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 12 }}>
           {SEALED_BOX.after}
         </Text>
       </View>

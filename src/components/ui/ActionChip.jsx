@@ -26,8 +26,8 @@ export default function ActionChip({ label, onPress, tonal = false, destructive 
         {
           // min, not fixed — the label must wrap at large OS text, never clip
           minHeight: 36,
-          paddingVertical: 6,
-          paddingHorizontal: 14,
+          paddingVertical: 8,
+          paddingHorizontal: 16,
           borderRadius: radius.pill,
           // iOS tonal pill (owner calls 2026-08-17): the App Store GET-button
           // grammar — neutral gray fill, the COLOR lives in the text. A blue

@@ -21,7 +21,7 @@ export default function PersonPicker({ people, value, onChange, label, emptyMess
   if (!people.length) {
     return (
       <View>
-        <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 10 }}>
+        <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 12 }}>
           {label}
         </Text>
         <Text style={{ fontSize: text.sm, color: t.ink3, lineHeight: 22 }}>{emptyMessage}</Text>
@@ -31,7 +31,7 @@ export default function PersonPicker({ people, value, onChange, label, emptyMess
 
   return (
     <View>
-      <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 10 }}>
+      <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 12 }}>
         {label}
       </Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ gap: spacing[2] }}>

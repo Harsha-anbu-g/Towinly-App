@@ -188,7 +188,7 @@ export default function SegmentedControl({ segments, value, onChange, style }) {
                     overflow: 'hidden',
                     textAlign: 'center',
                     fontSize: 10,
-                    fontWeight: '700',
+                    fontWeight: '600',
                     backgroundColor: t.badgeFill,
                     color: t.badgeText,
                     fontVariant: ['tabular-nums'],

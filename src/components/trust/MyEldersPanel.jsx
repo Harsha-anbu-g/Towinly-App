@@ -51,7 +51,7 @@ function ElderCard({ conn, scoreCard, divider }) {
 
   return (
     <View style={divider ? { borderTopWidth: 1, borderTopColor: t.hairline } : null}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={tr("View {otherUserName}'s profile", { otherUserName: conn.otherUserName })}
@@ -188,7 +188,7 @@ export default function MyEldersPanel() {
         // state below, whose doors are for someone with no one yet.
         <SearchMiss query={query} />
       ) : shown.length === 0 && paused.length === 0 ? (
-        <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: 16, padding: 14, marginTop: 12 }}>
+        <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: 16, padding: 16, marginTop: 12 }}>
           <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22 }}>
             {seg === 'trusted'
               ? tr('No fully trusted elders yet. Every ladder ends here.')
@@ -197,7 +197,7 @@ export default function MyEldersPanel() {
           {/* Both doors (owner call 2026-08-28): the helper's own verb, worded
               as the centre button, then Find elders. */}
           <Button title={centerActionFor('HELPER').label} variant="secondary" onPress={() => router.push('/(tabs)/action')} style={{ marginTop: 16 }} />
-          <Button title={tr('Find elders')} variant="secondary" onPress={() => router.push('/friends')} style={{ marginTop: 10 }} />
+          <Button title={tr('Find elders')} variant="secondary" onPress={() => router.push('/friends')} style={{ marginTop: 12 }} />
         </View>
       ) : (
         shown.map((conn, i) => (

@@ -46,7 +46,7 @@ function Chapter({ n, label }) {
   const { t, type } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, justifyContent: 'center', marginBottom: 20 }}>
-      <Text style={{ fontSize: 14, fontWeight: '700', color: t.inkSlate, fontVariant: ['tabular-nums'], letterSpacing: 0.5 }}>
+      <Text style={{ fontSize: 14, fontWeight: '600', color: t.inkSlate, fontVariant: ['tabular-nums'], letterSpacing: 0.5 }}>
         {String(n).padStart(2, '0')}
       </Text>
       <View style={{ width: 26, height: 1, backgroundColor: t.border }} />
@@ -91,11 +91,11 @@ function MiniCard({ title, badge, stars, Icon, children }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 }}>
           {Icon ? <Icon size={15} strokeWidth={2.2} color={t.inkSlate} /> : null}
-          <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, letterSpacing: -0.2 }}>{title}</Text>
+          <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{title}</Text>
         </View>
         {badge ? (
-          <View style={{ backgroundColor: t.blueWash, borderWidth: 1, borderColor: t.blueSoft, borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: 12 }}>
-            <Text style={{ fontSize: type.caption, fontWeight: '700', color: t.blueDeep }}>{badge}</Text>
+          <View style={{ backgroundColor: t.greenTint, borderWidth: 1, borderColor: t.greenLine, borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: 12 }}>
+            <Text style={{ fontSize: type.caption, fontWeight: '600', color: t.trustGold }}>{badge}</Text>
           </View>
         ) : null}
       </View>
@@ -110,7 +110,7 @@ function MiniCard({ title, badge, stars, Icon, children }) {
           accessible
           accessibilityRole="image"
           accessibilityLabel={tr('five stars')}
-          style={{ flexDirection: 'row', gap: 3, marginBottom: 4 }}
+          style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}
         >
           {Array.from({ length: 5 }).map((_, i) => (
             <Star key={i} size={12} color={t.trustGold} fill={t.trustGold} />
@@ -222,16 +222,16 @@ function Slide({ index }) {
                         width: isGoal ? 34 : 28,
                         height: isGoal ? 34 : 28,
                         borderRadius: radius.pill,
-                        backgroundColor: isGoal ? t.canvas : t.blueWash,
+                        backgroundColor: isGoal ? t.canvas : t.greenTint,
                         borderWidth: 1.5,
-                        borderColor: t.blueSoft,
+                        borderColor: t.trustGold,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
                       {isGoal ? <TortoiseMark size={20} /> : <Icon size={13} strokeWidth={2.2} color={t.inkSlate} />}
                     </View>
-                    {!isGoal ? <View style={{ flex: 1, width: 1.5, minHeight: 8, backgroundColor: t.blueSoft }} /> : null}
+                    {!isGoal ? <View style={{ flex: 1, width: 1.5, minHeight: 8, backgroundColor: t.trustGold }} /> : null}
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: isGoal ? 0 : 9, minHeight: isGoal ? 34 : 28 }}>
                     <Text
@@ -243,9 +243,9 @@ function Slide({ index }) {
                     >
                       {s}
                     </Text>
-                    <View style={{ flexDirection: 'row', backgroundColor: t.blueWash, borderWidth: 1, borderColor: t.blueSoft, borderRadius: radius.pill, paddingVertical: 1, paddingHorizontal: 8 }}>
-                      <Text style={{ fontSize: 11, fontWeight: '700', color: t.blueDeep }}>+1</Text>
-                      <Text style={{ fontSize: 11, fontWeight: '700', color: t.inkSlate }}>{' '}{tr('trust score')}</Text>
+                    <View style={{ flexDirection: 'row', backgroundColor: t.greenTint, borderWidth: 1, borderColor: t.greenLine, borderRadius: radius.pill, paddingVertical: 1, paddingHorizontal: 8 }}>
+                      <Text style={{ fontSize: 11, fontWeight: '600', color: t.trustGold }}>+1</Text>
+                      <Text style={{ fontSize: 11, fontWeight: '600', color: t.inkSlate }}>{' '}{tr('trust score')}</Text>
                     </View>
                   </View>
                 </View>
@@ -283,14 +283,14 @@ function Slide({ index }) {
                 <View key={role} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: t.border }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: t.surface2, paddingVertical: 8 }}>
                     <Icon size={15} strokeWidth={2.1} color={t.inkSlate} />
-                    <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, letterSpacing: -0.2 }}>{role}</Text>
+                    <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{role}</Text>
                   </View>
                   {[
-                    ['HAVE', have],
-                    ['NEED', need],
+                    ['Have', have],
+                    ['Need', need],
                   ].map(([label, textValue]) => (
                     <View key={label} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, paddingHorizontal: 16, borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.canvas }}>
-                      <Text style={{ fontSize: 11, fontWeight: '700', color: t.inkSlate, letterSpacing: 1.2, width: 44, paddingTop: 2 }}>{label}</Text>
+                      <Text style={{ fontSize: 11, fontWeight: '600', color: t.inkSlate, width: 44, paddingTop: 2 }}>{label}</Text>
                       <Text style={{ fontSize: type.meta, color: t.ink2, lineHeight: 19, flex: 1 }}>{textValue}</Text>
                     </View>
                   ))}

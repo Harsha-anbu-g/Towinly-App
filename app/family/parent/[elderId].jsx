@@ -52,7 +52,7 @@ function CheckInChip({ checkedIn }) {
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 5,
+        gap: 4,
         borderWidth: 1,
         borderColor: checkedIn ? t.greenLine : t.border,
         backgroundColor: checkedIn ? 'transparent' : t.surfaceFill,

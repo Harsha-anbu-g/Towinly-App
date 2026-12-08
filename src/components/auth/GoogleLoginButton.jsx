@@ -56,7 +56,7 @@ export default function GoogleLoginButton({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 10,
+          gap: 12,
           // The kit Button's own metrics (46 tall, 20 side padding, label at
           // type.body/600): this shell sat 2pt taller with a heavier edge and
           // a lighter label than every other button in the flow

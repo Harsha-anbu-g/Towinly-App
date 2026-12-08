@@ -21,7 +21,7 @@ export default function PeekabooRow() {
         borderColor: t.border,
         borderRadius: radius.card,
         paddingVertical: 12,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,

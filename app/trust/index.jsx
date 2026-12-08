@@ -6,7 +6,7 @@
 // Climbing the ladder lives on the Dashboard (3d); this screen explains.
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { Star } from '../../src/components/icons';
+import { Check, Star } from '../../src/components/icons';
 import { Text, View } from 'react-native';
 import { getMyTrustScore } from '../../src/api/trust';
 import Avatar from '../../src/components/ui/Avatar';
@@ -70,7 +70,7 @@ function Meter({ label, right, children }) {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginTop: 10,
+        marginTop: 12,
       }}
     >
       <Text style={{ fontSize: type.meta, color: t.inkSlate }}>{label}</Text>
@@ -103,12 +103,12 @@ function FamilyCard({ family }) {
   const { earned, max } = family;
   return (
     <Card style={{ marginTop: spacing[3] }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: type.body, fontWeight: '600', color: t.trustGold }}>
             {tr('Family connected')}
           </Text>
-          <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 19, marginTop: 3 }}>
+          <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 19, marginTop: 4 }}>
             {tr('One point for having your family connected, however many family members you add.')}
           </Text>
         </View>
@@ -141,45 +141,51 @@ function ProfileGroup({ group }) {
       style={{
         borderRadius: radius.input,
         padding: 12,
-        backgroundColor: completed ? t.blueWash : t.surfaceFill,
+        backgroundColor: completed ? t.greenTint : t.surfaceFill,
         borderWidth: 1,
-        borderColor: completed ? t.blueSoft : t.border,
+        borderColor: completed ? t.trustGold : t.border,
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.ink, flexShrink: 1 }}>{label}</Text>
         <View
           style={{
-            backgroundColor: completed ? t.blue : t.greyFill,
+            backgroundColor: completed ? t.trustGold : t.greyFill,
             borderRadius: radius.pill,
             paddingHorizontal: 8,
             paddingVertical: 2,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
           }}
         >
+          {completed ? <Check size={12} color={t.surface} strokeWidth={2.5} /> : null}
           <Text
             style={{
               fontSize: type.caption,
               fontWeight: '600',
-              color: completed ? t.actionInk : t.inkFaint2,
+              color: completed ? t.surface : t.inkFaint2,
               fontVariant: ['tabular-nums'],
             }}
           >
-            {completed ? tr('+1 point ✓') : tr('{doneCount}/{itemCount} · +1 point', { doneCount, itemCount })}
+            {completed ? tr('+1 point') : tr('{doneCount}/{itemCount} · +1 point', { doneCount, itemCount })}
           </Text>
         </View>
       </View>
-      <View style={{ gap: 6, marginTop: 8 }}>
+      <View style={{ gap: 8, marginTop: 8 }}>
         {items.map((it) => (
           <View key={it.key} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-            <Text style={{ fontSize: type.meta, lineHeight: 18, color: it.completed ? t.blueDeep : t.inkFaint2 }}>
-              {it.completed ? '✓' : '○'}
-            </Text>
+            {it.completed ? (
+              <Check size={14} color={t.trustGold} strokeWidth={2.5} style={{ marginTop: 2 }} />
+            ) : (
+              <Text style={{ fontSize: type.meta, lineHeight: 18, color: t.inkFaint2 }}>○</Text>
+            )}
             <View style={{ flex: 1 }}>
               <Text
                 style={{
                   fontSize: type.meta,
                   fontWeight: it.completed ? '600' : '400',
-                  color: it.completed ? t.blueDeep : t.ink,
+                  color: it.completed ? t.trustGold : t.ink,
                   lineHeight: 18,
                 }}
               >
@@ -242,14 +248,14 @@ function HelperPointsCard({ card }) {
   if (isWaiting(card)) {
     return (
       <Card style={{ marginTop: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Avatar name={card.customerName} uri={card.customerPhotoUrl} size={40} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{card.customerName}</Text>
             <Text style={{ fontSize: type.caption, color: t.inkSlate, marginTop: 1 }}>{tr(SHORT_STAGES[Math.min(card.stageIndex, 6)])}</Text>
           </View>
         </View>
-        <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 18, marginTop: 10 }}>
+        <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 18, marginTop: 12 }}>
           {tr('Counts after a help is finished')}
         </Text>
       </Card>
@@ -257,7 +263,7 @@ function HelperPointsCard({ card }) {
   }
   return (
     <Card style={{ marginTop: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Avatar name={card.customerName} uri={card.customerPhotoUrl} size={40} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{card.customerName}</Text>
@@ -268,8 +274,8 @@ function HelperPointsCard({ card }) {
         </Text>
       </View>
 
-      {/* Two-tone bar: earned trust green over a neutral track */}
-      <View style={{ height: 8, backgroundColor: t.avatarGrey, borderRadius: radius.pill, overflow: 'hidden', marginTop: 12 }}>
+      {/* Two-tone bar: earned trust green over the neutral track */}
+      <View style={{ height: 8, backgroundColor: t.trackEmpty, borderRadius: radius.pill, overflow: 'hidden', marginTop: 12 }}>
         <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: t.trustGold, borderRadius: radius.pill }} />
       </View>
 
@@ -277,7 +283,7 @@ function HelperPointsCard({ card }) {
         <Dots earned={card.rooting} max={card.rootingMax} />
       </Meter>
       <Meter label={tr('Their review')} right={`${card.review}/${card.reviewMax}`}>
-        <View style={{ flexDirection: 'row', gap: 3 }}>
+        <View style={{ flexDirection: 'row', gap: 4 }}>
           {Array.from({ length: card.reviewMax }).map((_, i) => (
             <Star
               key={i}
@@ -361,7 +367,7 @@ export default function TrustScreen() {
           family seat is excluded because it is the one seat that CAN leave a
           review in the app. */}
       {!isFamily ? (
-        <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 18, marginTop: 6 }}>
+        <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 18, marginTop: 8 }}>
           {tr('The 5 review points come from a review the other person writes.')}
         </Text>
       ) : null}

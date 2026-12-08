@@ -16,8 +16,6 @@ export default function Terms() {
           style={{
             fontSize: 12,
             color: t.ink4,
-            textTransform: 'uppercase',
-            letterSpacing: 0.5,
             fontWeight: '600',
             marginBottom: spacing[4],
           }}
@@ -26,7 +24,7 @@ export default function Terms() {
         </Text>
         {/* The draft notice in full. A person deserves to know what they are
             reading has not been checked by a lawyer, and when it was written. */}
-        <Text style={{ fontSize: text.sm, color: t.inkSlate2, lineHeight: 22, marginBottom: 6 }}>
+        <Text style={{ fontSize: text.sm, color: t.inkSlate2, lineHeight: 22, marginBottom: 8 }}>
           {DRAFT.body}
         </Text>
         <Text style={{ fontSize: 12, color: t.ink4, marginBottom: spacing[4] }}>{DRAFT.asOf}</Text>

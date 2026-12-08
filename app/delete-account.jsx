@@ -83,7 +83,7 @@ export default function DeleteAccount() {
 
         {DELETE_ACCOUNT_PAGE.sections.map((s) => (
           <View key={s.h} style={{ marginTop: spacing[6] }}>
-            <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 6 }}>
+            <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 8 }}>
               {s.h}
             </Text>
             <Text style={{ fontSize: text.sm, color: t.inkSlate2, lineHeight: 24 }}>{s.p}</Text>

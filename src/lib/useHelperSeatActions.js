@@ -46,7 +46,7 @@ export default function useHelperSeatActions() {
       showToast(
         c && !c.confirmedByOther
           ? tr('Step confirmed. Waiting for {otherUserName} to agree too.', { otherUserName: c.otherUserName })
-          : tr('You both agreed. One step up the ladder!'),
+          : tr('You both agreed. One step up the ladder.'),
         'success'
       );
       // Starting the next step is the elder's move: the news badge for this

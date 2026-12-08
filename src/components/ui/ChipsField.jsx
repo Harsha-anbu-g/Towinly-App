@@ -59,9 +59,9 @@ export default function ChipsField({ label, value, onChangeText, helper, style }
               style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 minHeight: 44,
-                paddingVertical: 6,
+                paddingVertical: 8,
                 paddingHorizontal: 12,
                 borderRadius: radius.pill,
                 borderWidth: 1,

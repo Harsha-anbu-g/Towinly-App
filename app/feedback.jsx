@@ -119,7 +119,7 @@ export default function Feedback() {
           <Text style={{ fontSize: type.body, color: t.ink2, lineHeight: 22 }}>
             {emphasize(
               tr('*We read every message.* What you write here shapes what gets built next, so tell us what helped and what got in your way.'),
-              { fontWeight: '700' }
+              { fontWeight: '600' }
             )}
           </Text>
         </View>
@@ -130,7 +130,7 @@ export default function Feedback() {
         >
           {tr('Share Your Feedback')}
         </Text>
-        <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 3, marginBottom: 16 }}>
+        <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 4, marginBottom: 16 }}>
           {tr('All fields are optional except your message.')}
         </Text>
 

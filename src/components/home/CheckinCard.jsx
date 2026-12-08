@@ -46,7 +46,7 @@ function FamilyNote({ names, checkedIn }) {
           alignItems: 'center',
           justifyContent: 'center',
           columnGap: 4,
-          marginTop: 10,
+          marginTop: 12,
         }}
       >
         <TextLink label={tr('Add your family')} onPress={() => router.push('/family')} />
@@ -66,7 +66,7 @@ function FamilyNote({ names, checkedIn }) {
         color: checkedIn ? t.greenDeep : t.inkSlate,
         textAlign: 'center',
         lineHeight: 22,
-        marginTop: 10,
+        marginTop: 12,
       }}
     >
       {checkedIn ? tr('{label} can see you checked in.', { label }) : tr('{label} will see this.', { label })}
@@ -85,7 +85,7 @@ function WeekStrip({ week }) {
           accessibilityLabel={`${d.label}: ${
             d.done ? tr('checked in') : d.today ? 'today' : d.future ? 'upcoming' : 'missed'
           }`}
-          style={{ flex: 1, alignItems: 'center', gap: 5 }}
+          style={{ flex: 1, alignItems: 'center', gap: 4 }}
         >
           <View
             style={{
@@ -237,7 +237,7 @@ export default function CheckinCard() {
             {done ? (
               <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, textAlign: 'center' }}>
                 {justCheckedIn
-                  ? tr('Day {current} . See you tomorrow', { current })
+                  ? tr('Day {current}. See you tomorrow', { current })
                   : tr('Checked in for today')}
               </Text>
             ) : (

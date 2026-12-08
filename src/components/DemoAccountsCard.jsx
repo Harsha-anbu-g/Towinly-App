@@ -104,7 +104,7 @@ export default function DemoAccountsCard({ onError, collapsed = false }) {
       {/* hairline "or" divider */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
-        <Text style={{ fontSize: type.caption, color: t.inkFaint2, letterSpacing: 1, textTransform: 'uppercase' }}>
+        <Text style={{ fontSize: type.caption, color: t.inkFaint2 }}>
           {tr('or')}
         </Text>
         <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />

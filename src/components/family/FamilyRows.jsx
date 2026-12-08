@@ -63,7 +63,7 @@ export function LinkRow({ name, line, first, badge, onPress, children }) {
           style={({ pressed }) => ({
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 14,
+            gap: 16,
             minHeight: 64,
             opacity: pressed ? 0.6 : 1,
           })}
@@ -72,7 +72,7 @@ export function LinkRow({ name, line, first, badge, onPress, children }) {
           <ChevronRight size={18} color={t.inkFaint2} strokeWidth={1.8} />
         </Pressable>
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64 }}>
           {identity}
         </View>
       )}

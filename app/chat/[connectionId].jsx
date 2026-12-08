@@ -315,7 +315,7 @@ export default function ChatThread() {
       showToast(
         conn && !conn.confirmedByOther
           ? tr('Step confirmed. Waiting for {otherUserName} to agree too.', { otherUserName: conn.otherUserName })
-          : tr('You both agreed. One step up the ladder!'),
+          : tr('You both agreed. One step up the ladder.'),
         'success'
       );
       queryClient.invalidateQueries({ queryKey: ['trust-my-score'] });
@@ -447,7 +447,7 @@ export default function ChatThread() {
             // ink3, not ink4: ink4 measures 4.35:1 on the tinted bubbles (AA
             // needs 4.5). contrast-tokens.test.js pins ink3 on both bubbles.
             color: item.failed ? t.redDeep : t.ink3,
-            marginTop: 3,
+            marginTop: 4,
             alignSelf: 'flex-end',
             fontVariant: ['tabular-nums'],
           }}

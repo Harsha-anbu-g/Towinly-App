@@ -83,7 +83,7 @@ function AlertRow({ alert, kind, first, t, spacing, radius, type }) {
             paddingHorizontal: 12,
           }}
         >
-          <Text style={{ fontSize: type.meta, fontWeight: '700', color: kind.color }}>
+          <Text style={{ fontSize: type.meta, fontWeight: '600', color: kind.color }}>
             {kind.label}
           </Text>
         </View>

@@ -63,7 +63,7 @@ export default function SealedItemForm({ saving, onSave, onCancel }) {
       />
 
       <View>
-        <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 10 }}>
+        <Text style={{ fontSize: text.sm, fontWeight: '600', color: t.ink, marginBottom: 12 }}>
           {SEALED_ITEMS.kindPrompt}
         </Text>
         <View
