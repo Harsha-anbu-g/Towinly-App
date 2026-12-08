@@ -31,6 +31,7 @@ import SwipeSegments from '../ui/SwipeSegments';
 import PausedCard from './PausedCard';
 import StageLine from './StageLine';
 import { tr } from '../../i18n';
+import { isWaiting, spokenPoints, waitingLine } from '../../lib/friendPoints';
 
 // The row is the person alone, like a WhatsApp chat row, mirroring
 // HelperCard (owner call 2026-08-26: "do the same for the helper"). Touching
@@ -64,7 +65,7 @@ function ElderCard({ conn, scoreCard, divider }) {
             status from a screen reader (HCI rule 1). */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={tr('{otherUserName}. Stage {stageNo} of 7, {stageName}', { otherUserName: conn.otherUserName, stageNo, stageName }) + (scoreCard ? tr('. {total} of {totalMax} points', { total: scoreCard.total, totalMax: scoreCard.totalMax }) : '') + (waitingOnMe ? tr('. 1 step waiting for you to accept') : '')}
+          accessibilityLabel={tr('{otherUserName}. Stage {stageNo} of 7, {stageName}', { otherUserName: conn.otherUserName, stageNo, stageName }) + spokenPoints(scoreCard) + (waitingOnMe ? tr('. 1 step waiting for you to accept') : '')}
           onPress={() => router.push(`/connection/${conn.id}`)}
           style={({ pressed }) => ({
             flex: 1,
@@ -80,9 +81,12 @@ function ElderCard({ conn, scoreCard, divider }) {
               {conn.otherUserName}
             </Text>
             <StageLine stageNo={stageNo} stageName={stageName} />
+            {isWaiting(scoreCard) ? (
+              <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 2 }}>{waitingLine()}</Text>
+            ) : null}
           </View>
           <RowBadge count={waitingOnMe ? 1 : 0} />
-          {scoreCard ? (
+          {scoreCard && !isWaiting(scoreCard) ? (
             <Text style={{ fontSize: type.meta, fontWeight: '700', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
               {scoreCard.total}
               <Text style={{ fontWeight: '400', color: t.inkFaint2 }}>{tr('/{totalMax} pts', { totalMax: scoreCard.totalMax })}</Text>

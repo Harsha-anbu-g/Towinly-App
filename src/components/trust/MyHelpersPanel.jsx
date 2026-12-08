@@ -32,6 +32,7 @@ import SwipeSegments from '../ui/SwipeSegments';
 import PausedCard from './PausedCard';
 import StageLine from './StageLine';
 import { tr } from '../../i18n';
+import { isWaiting, spokenPoints, waitingLine } from '../../lib/friendPoints';
 
 // The row is the person alone, like a WhatsApp chat row (owner call
 // 2026-08-26: "only show the name of the person like whatsapp"). Touching the
@@ -63,7 +64,7 @@ function HelperCard({ card, conn, news, divider }) {
             status from a screen reader (HCI rule 1). */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={tr('{customerName}. Stage {stageNo} of 7, {stageName}', { customerName: card.customerName, stageNo, stageName }) + tr('. {total} of {totalMax} points', { total: card.total, totalMax: card.totalMax }) + (news ? (atTop ? tr('. New: fully trusted') : tr('. New: one step up, your move')) : '')}
+          accessibilityLabel={tr('{customerName}. Stage {stageNo} of 7, {stageName}', { customerName: card.customerName, stageNo, stageName }) + spokenPoints(card) + (news ? (atTop ? tr('. New: fully trusted') : tr('. New: one step up, your move')) : '')}
           onPress={() => router.push(`/connection/${card.connectionId}`)}
           style={({ pressed }) => ({
             flex: 1,
@@ -81,15 +82,20 @@ function HelperCard({ card, conn, news, divider }) {
               {card.customerName}
             </Text>
             <StageLine stageNo={stageNo} stageName={stageName} />
+            {isWaiting(card) ? (
+              <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 2 }}>{waitingLine()}</Text>
+            ) : null}
           </View>
           {/* The helper accepted a step and the elder has not started the
               next one yet (owner call 2026-08-28: "a badge near the name of
               the helper", "until I accept, the badge should be there"). */}
           <RowBadge count={news ? 1 : 0} />
-          <Text style={{ fontSize: type.meta, fontWeight: '700', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
-            {card.total}
-            <Text style={{ fontWeight: '400', color: t.inkFaint2 }}>{tr('/{totalMax} pts', { totalMax: card.totalMax })}</Text>
-          </Text>
+          {isWaiting(card) ? null : (
+            <Text style={{ fontSize: type.meta, fontWeight: '700', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
+              {card.total}
+              <Text style={{ fontWeight: '400', color: t.inkFaint2 }}>{tr('/{totalMax} pts', { totalMax: card.totalMax })}</Text>
+            </Text>
+          )}
           <ChevronRight size={18} color={t.inkFaint2} strokeWidth={1.8} />
         </Pressable>
       </View>

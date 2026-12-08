@@ -20,6 +20,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { SHORT_STAGES } from '../../src/lib/trustStages';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
+import { isWaiting } from '../../src/lib/friendPoints';
 import emphasize from '../../src/i18n/emphasize';
 
 
@@ -232,11 +233,6 @@ function ProfilePointsCard({ profile, onGoToProfile }) {
   );
 }
 
-// A friendship adds points once the elder has ended a help between the two
-// (trust tiers step 1). Until then the server sends `counted: false` with
-// every point at 0 and the live step in `stageIndex`. An older server sends
-// no `counted` at all, and that card counts as it always did.
-const isWaiting = (card) => card.counted === false;
 
 function HelperPointsCard({ card }) {
   const { t, radius, type } = useTheme();

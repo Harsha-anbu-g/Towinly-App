@@ -160,3 +160,25 @@ test('a friendship that is gone says so instead of an empty page', async () => {
 
   await r.findByText('This friendship is not here any more.');
 });
+
+// UI/UX audit 2026-11-17: a friendship whose points have not started yet
+// (server: counted false, every point 0) showed "0/15" with no reason.
+test('a friendship that does not count yet says when it will, not 0/15', async () => {
+  api.get.mockImplementation(async (url) => {
+    if (url === '/trust/my-score')
+      return { data: { totalScore: 0, customers: [
+        { connectionId: 'c2', customerName: 'Tom Walker', stageIndex: 1, total: 0, totalMax: 15, counted: false },
+      ] } };
+    if (url === '/connections')
+      return { data: [
+        { id: 'c2', otherUserId: 'u2', otherUserName: 'Tom Walker', status: 'ACTIVE', type: 'SOCIAL', createdAt: '2026-08-12T09:00:00', confirmedByMe: false, confirmedByOther: false, sharedWithFamily: false },
+      ] };
+    return { data: {} };
+  });
+  const r = await wrap(<MyHelpersPanel />);
+
+  await r.findByText('Tom Walker');
+  r.getByText('Counts after a help is finished');
+  expect(r.queryByText('/15 pts')).toBeNull();
+  r.getByRole('button', { name: /^Tom Walker\. Stage 2 of 7, .+\. Counts after a help is finished$/ });
+});
