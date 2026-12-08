@@ -206,7 +206,7 @@ export default function ReunionPage() {
         ) : null}
 
         {isElder && !over ? (
-          <Button title={tr('Stop this reunion')} variant="text" onPress={askStop} loading={stop.isPending} />
+          <Button title={tr('Stop this reunion')} variant="destructive" onPress={askStop} loading={stop.isPending} />
         ) : null}
         {!isElder && (step === 'FINDING' || step === 'PLAN') ? (
           <Button title={tr('Step down from planning')} variant="text" onPress={askStepDown} loading={stepDown.isPending} />

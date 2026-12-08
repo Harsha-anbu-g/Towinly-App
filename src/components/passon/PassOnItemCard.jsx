@@ -101,7 +101,8 @@ export default function PassOnItemCard({ item, onChange, onRemove }) {
 
       <View style={{ flexDirection: 'row', gap: spacing[2], marginTop: spacing[4] }}>
         <Button title={tr('Change')} variant="secondary" size="small" onPress={() => onChange(item)} />
-        <Button title={tr('Remove')} variant="secondary" size="small" onPress={() => onRemove(item)} />
+        {/* Remove is red (destructive), never the same grey chip as Change. */}
+        <Button title={tr('Remove')} variant="destructive" size="small" onPress={() => onRemove(item)} />
       </View>
     </Card>
   );

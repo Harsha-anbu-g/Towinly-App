@@ -267,7 +267,7 @@ const NeedCard = memo(function NeedCard({
               {need.status === 'OPEN' ? (
                 <Button
                   title={tr('Remove')}
-                  variant="text"
+                  variant="destructive"
                   size="small"
                   loading={removing}
                   onPress={() => onRemove(need)}
