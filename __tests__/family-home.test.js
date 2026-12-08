@@ -165,10 +165,20 @@ test('load: parents, requests, and alerts render web-exact — elder-side links 
 // say it twice (UI/UX audit 2026-11-17, found on the website screenshot).
 test('a sentence that already starts with the name does not get the name line', async () => {
   const body = 'Margaret Reyes has set up a Sealed box.';
-  stubGet(fullLinks, [{ id: 'al3', elderId: 'e1', elderName: 'Margaret Reyes', type: 'PASS_ON', body, createdAt: '2026-07-17T12:00:00' }]);
+  stubGet(fullLinks, [{ id: 'al3', elderId: 'e1', elderName: 'Margaret Reyes', type: 'SEALED_BOX_SET', body, createdAt: '2026-07-17T12:00:00' }]);
   const r = await wrap(<FamilyHomePanel />);
   await r.findByText(body);
   expect(r.queryByText('Margaret Reyes')).toBeNull();
+});
+
+// Only the Sealed box kinds open with the name. An SOS must always say whose,
+// even when a display name happens to match the sentence's first word.
+test('an SOS always names the parent, whatever the name is', async () => {
+  const body = 'Pressed the SOS button and may need help right away.';
+  stubGet(fullLinks, [{ id: 'al4', elderId: 'e1', elderName: 'Pressed', type: 'SOS', body, createdAt: '2026-07-17T12:00:00' }]);
+  const r = await wrap(<FamilyHomePanel />);
+  await r.findByText(body);
+  r.getByText('Pressed');
 });
 
 // FAM-407: alerts are in-app only ("nothing is sent by text or email"), so

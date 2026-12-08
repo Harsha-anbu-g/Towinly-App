@@ -51,12 +51,19 @@ const alertKindsFor = (t) => ({
   },
 });
 
+// Alert kinds whose sentence the server always starts with the parent's name
+// (backend PassOnAlertService).
+const NAME_FIRST_KINDS = new Set(['KEYHOLDER_ASKED', 'SEALED_BOX_SET', 'SEALED_BOX_OPENED']);
+
 function AlertRow({ alert, kind, first, t, spacing, radius, type }) {
   // Name the parent (FAM-407 2026-07-19): SOS, quiet and first-meeting bodies
   // carry no subject ("Pressed the SOS button…") and a family member can link
-  // several parents. Sealed box news already opens with the name, so it is
-  // not said twice (UI/UX audit 2026-11-17).
-  const named = Boolean(alert.elderName) && !alert.body?.startsWith(alert.elderName);
+  // several parents. Only the Sealed box kinds open with the name, so only
+  // they skip the line (UI/UX audit 2026-11-17); every other kind, including
+  // any new one, always says whose news it is.
+  const opensWithName =
+    NAME_FIRST_KINDS.has(alert.type) && Boolean(alert.body?.startsWith(`${alert.elderName} `));
+  const named = Boolean(alert.elderName) && !opensWithName;
   return (
     <View
       style={{
