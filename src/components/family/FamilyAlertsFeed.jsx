@@ -52,6 +52,11 @@ const alertKindsFor = (t) => ({
 });
 
 function AlertRow({ alert, kind, first, t, spacing, radius, type }) {
+  // Name the parent (FAM-407 2026-07-19): SOS, quiet and first-meeting bodies
+  // carry no subject ("Pressed the SOS button…") and a family member can link
+  // several parents. Sealed box news already opens with the name, so it is
+  // not said twice (UI/UX audit 2026-11-17).
+  const named = Boolean(alert.elderName) && !alert.body?.startsWith(alert.elderName);
   return (
     <View
       style={{
@@ -81,10 +86,7 @@ function AlertRow({ alert, kind, first, t, spacing, radius, type }) {
           </Text>
         ) : null}
       </View>
-      {/* Name the parent (FAM-407 2026-07-19): backend bodies carry no
-          subject ("Pressed the SOS button…") and a family member can link
-          several parents — elderName exists in the payload for exactly this. */}
-      {alert.elderName ? (
+      {named ? (
         <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, lineHeight: 22, marginTop: spacing[2] }}>
           {alert.elderName}
         </Text>
@@ -92,10 +94,10 @@ function AlertRow({ alert, kind, first, t, spacing, radius, type }) {
       <Text
         style={{
           fontSize: type.body,
-          fontWeight: alert.elderName ? '400' : '600',
+          fontWeight: named ? '400' : '600',
           color: t.ink,
           lineHeight: 22,
-          marginTop: alert.elderName ? 2 : spacing[2],
+          marginTop: named ? 2 : spacing[2],
         }}
       >
         {alert.body}
