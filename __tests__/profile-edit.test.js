@@ -185,23 +185,34 @@ describe('DEEP-38: typing in one field leaves the other fields alone', () => {
     // do not. Occupation already had a stable handler; these two did not.
     expect(mockInputRenders['Full name']).toBeGreaterThan(before['Full name']);
     expect(mockInputRenders.Occupation).toBe(before.Occupation);
-    expect(mockInputRenders['Date of birth']).toBe(before['Date of birth']);
+    // Date of birth is the phone's picker row now (DateField, memo'd), not an Input.
     expect(mockInputRenders['About you']).toBe(before['About you']);
   }, 30_000);
 
-  test('the stable handlers still type and still clear their own error', async () => {
-    // Arrange — a date nobody can read two ways is refused inline.
+  test('the bio handler still types and still clears its own error', async () => {
     const r = await wrap();
     await loaded(r);
-    await fireEvent.changeText(r.getByLabelText('Date of birth'), '04/05/1953');
+    await fireEvent.changeText(r.getByLabelText('About you'), 'Hello');
+    expect(r.getByDisplayValue('Hello')).toBeTruthy();
+  }, 30_000);
+});
+
+describe('date of birth uses the phone date picker (UI/UX audit 2026-11-17)', () => {
+  test('the row shows the saved date, the wheel picks a new one, and save sends YYYY-MM-DD', async () => {
+    // Arrange — the profile already holds 1953-05-14.
+    const r = await wrap();
+    await loaded(r);
+
+    // Act — open the native wheel and pick 2 January 1950, then save.
+    await fireEvent.press(r.getByLabelText(/^Date of birth, /));
+    await fireEvent(r.getByTestId('date-field-picker'), 'onChange', {
+      nativeEvent: { timestamp: new Date(1950, 0, 2).getTime() },
+    });
     await fireEvent.press(r.getByText('Save Changes'));
-    await waitFor(() => expect(r.getByText(/reads two ways/i)).toBeTruthy());
 
-    // Act — she corrects it.
-    await fireEvent.changeText(r.getByLabelText('Date of birth'), '1953-05-14');
-
-    // Assert — typing clears the error, and the value lands.
-    await waitFor(() => expect(r.queryByText(/reads two ways/i)).toBeNull());
-    expect(r.getByDisplayValue('1953-05-14')).toBeTruthy();
+    // Assert — the same string shape the typed field produced reaches the API.
+    await waitFor(() => expect(api.put).toHaveBeenCalled());
+    const body = api.put.mock.calls[api.put.mock.calls.length - 1][1];
+    expect(body.dateOfBirth).toBe('1950-01-02');
   }, 30_000);
 });

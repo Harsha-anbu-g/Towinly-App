@@ -24,6 +24,7 @@ import Button from '../src/components/ui/Button';
 import ChipsField from '../src/components/ui/ChipsField';
 import Chip from '../src/components/ui/Chip';
 import Input from '../src/components/ui/Input';
+import DateField from '../src/components/ui/DateField';
 import LoadError from '../src/components/ui/LoadError';
 import LocationPrimer from '../src/components/location/LocationPrimer';
 import Screen from '../src/components/ui/Screen';
@@ -419,7 +420,8 @@ export default function ProfileEdit() {
   const dobRef = useRef(null);
   const phoneRef = useRef(null);
   const facebookRef = useRef(null);
-  const focusDob = useCallback(() => dobRef.current?.focus(), []);
+  // On phones the date row is a button, not a text field: no focus() there.
+  const focusDob = useCallback(() => dobRef.current?.focus?.(), []);
   const focusPhone = useCallback(() => phoneRef.current?.focus(), []);
   const focusFacebook = useCallback(() => facebookRef.current?.focus(), []);
   const genderHandlers = useMemo(
@@ -515,16 +517,16 @@ export default function ProfileEdit() {
           onSubmitEditing={focusDob}
           style={FIELD_GAP}
         />
-        <Input
+        {/* The phone's own date picker on iOS and Android; the web build keeps
+            the forgiving typed field (UI/UX audit 2026-11-17). */}
+        <DateField
           ref={dobRef}
           label={tr('Date of birth')}
           value={form.dateOfBirth}
-          onChangeText={setDateOfBirth}
+          onChange={setDateOfBirth}
           error={dobError}
-          helper={tr('Any way you like: 1953-05-14 or 14 May 1953. Only your age shows to others.')}
-          autoCapitalize="none"
-          textContentType="birthdate"
-          autoComplete="birthdate-full"
+          helper={tr('Only your age shows to others.')}
+          webHelper={tr('Any way you like: 1953-05-14 or 14 May 1953. Only your age shows to others.')}
           style={FIELD_GAP}
         />
         <Input

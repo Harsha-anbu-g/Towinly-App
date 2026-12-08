@@ -3163,4 +3163,10 @@ export default {
     "{friends} venant des amis + {own} de votre profil et de votre famille = {score} points",
   "{friends} from friends + {own} from your profile = {score} points":
     "{friends} venant des amis + {own} de votre profil = {score} points",
+  "Choose":
+    "Choisir",
+  "Done":
+    "Terminé",
+  "Only your age shows to others.":
+    "Seul votre âge est visible par les autres.",
 };

@@ -3164,4 +3164,10 @@ export default {
     "நண்பர்களிடமிருந்து {friends} + உங்கள் சுயவிவரம் மற்றும் குடும்பத்திலிருந்து {own} = {score} புள்ளிகள்",
   "{friends} from friends + {own} from your profile = {score} points":
     "நண்பர்களிடமிருந்து {friends} + உங்கள் சுயவிவரத்திலிருந்து {own} = {score} புள்ளிகள்",
+  "Choose":
+    "தேர்வு செய்யுங்கள்",
+  "Done":
+    "முடிந்தது",
+  "Only your age shows to others.":
+    "உங்கள் வயது மட்டுமே மற்றவர்களுக்குத் தெரியும்.",
 };
