@@ -1064,8 +1064,8 @@ export default {
     "Rencontrés en personne",
   "Money, care, and life advice":
     "De l'argent, des soins et des conseils de vie",
-  "Montreal, Quebec, Canada":
-    "Montréal, Québec, Canada",
+  "Canada":
+    "Canada",
   "Move a friendship forward for you":
     "Faire avancer une amitié pour vous",
   "Move the next step forward for {parent}":

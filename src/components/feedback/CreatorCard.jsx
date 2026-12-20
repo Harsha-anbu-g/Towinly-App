@@ -16,7 +16,7 @@ const CONTACTS = [
   { icon: Mail, label: 'help@towinly.com', href: 'mailto:help@towinly.com' },
   // Portfolio (web 53b20e8 2026-07-26): the founder's own domain.
   { icon: Globe, label: 'harshavardhanag.com', href: 'https://harshavardhanag.com' },
-  { icon: MapPin, get label() { return tr('Montreal, Quebec, Canada'); }, href: null },
+  { icon: MapPin, get label() { return tr('Canada'); }, href: null },
   { icon: Briefcase, get label() { return tr('LinkedIn: harsha-anbu-gowri'); }, href: 'https://www.linkedin.com/in/harsha-anbu-gowri/' },
   { icon: Code2, get label() { return tr('GitHub: Harsha-anbu-g'); }, href: 'https://github.com/Harsha-anbu-g' },
   { icon: Camera, get label() { return tr('Instagram: harsha._.ag'); }, href: 'https://www.instagram.com/harsha._.ag' },
