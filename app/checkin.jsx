@@ -5,7 +5,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Redirect, useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import AgeCard from '../src/components/home/AgeCard';
 import CheckinCard from '../src/components/home/CheckinCard';
 import GreetingHeader from '../src/components/home/GreetingHeader';
 import FirstTimeCard from '../src/components/ui/FirstTimeCard';
@@ -66,9 +65,6 @@ export default function Checkin() {
       <GreetingHeader />
       {/* The one thing this page is for comes first (redesign 2026-11-15). */}
       <CheckinCard />
-      {/* Web Streaks parity: the age card sits right under the streak — the
-          run of days inside the days of a whole life. */}
-      <AgeCard />
       {/* The first-visit explainer sits under the action it explains, so it
           never pushes the button down the page. */}
       <FirstTimeCard

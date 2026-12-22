@@ -2,8 +2,9 @@
 // "My Contacts (N/3)" and the add affordance disappears at 3 contacts. The
 // app used to show the add form always and leave the 4th add to a server
 // refusal; this ports the cap.
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { render, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '../src/theme/ThemeContext';
+import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import api from '../src/api/client';
 import EmergencyContacts from '../app/emergency-contacts';
@@ -38,7 +39,9 @@ const wrap = () =>
         client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })}
       >
         <ToastProvider>
-          <EmergencyContacts />
+          <ConfirmProvider>
+            <EmergencyContacts />
+          </ConfirmProvider>
         </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>

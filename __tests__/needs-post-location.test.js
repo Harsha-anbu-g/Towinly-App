@@ -36,6 +36,10 @@ import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
+import api from '../src/api/client';
+import ActionScreen from '../app/(tabs)/action';
+import FamilyNeedsForParent from '../src/components/family/FamilyNeedsForParent';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useLocalSearchParams: () => ({}),
@@ -60,16 +64,12 @@ jest.mock('../src/api/client', () => ({
   friendlyWriteError: (_e, fallback) => fallback,
 }));
 
-import api from '../src/api/client';
-import ActionScreen from '../app/(tabs)/action';
-import FamilyNeedsForParent from '../src/components/family/FamilyNeedsForParent';
-
 const wrap = (ui) =>
   render(
     <ThemeProvider>
       {/* gcTime Infinity: the default 5 minute gc timer outlives the worker */}
       <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })}
+        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } })}
       >
         <ToastProvider>
           <ConfirmProvider>{ui}</ConfirmProvider>

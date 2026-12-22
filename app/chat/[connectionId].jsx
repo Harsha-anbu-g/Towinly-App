@@ -34,26 +34,28 @@ import useSafetyActions, {
   REPORT_TITLE,
 } from '../../src/lib/useSafetyActions';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { tr } from '../../src/i18n';
+import { parseServerDate } from '../../src/lib/serverDate';
+import { dateLocale, tr } from '../../src/i18n';
 
 // How often an open thread asks for new messages. A reply reaches the other
 // screen within this long even when no push arrives (web Messages.jsx polls
 // at 5s; the phone asks more often because a chat should feel live).
 const CHAT_POLL_MS = 3000;
 const dayLabel = (iso) => {
-  const d = new Date(iso);
+  const d = parseServerDate(iso);
+  if (!d) return '';
   const today = new Date();
   const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
   const same = (a, b) =>
     a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  if (same(d, today)) return 'Today';
-  if (same(d, yesterday)) return 'Yesterday';
-  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  if (same(d, today)) return tr('Today');
+  if (same(d, yesterday)) return tr('Yesterday');
+  return d.toLocaleDateString(dateLocale(), { weekday: 'long', month: 'long', day: 'numeric' });
 };
 
 const timeLabel = (iso) =>
-  new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  parseServerDate(iso)?.toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' });
 
 // Loading sketch in the thread's own shape: a few quiet bubble blocks where
 // the messages will land (UX-706: never a blank thread, never a spinner).
@@ -109,6 +111,13 @@ export default function ChatThread() {
   useEffect(() => {
     failedRef.current = failedSends;
   }, [failedSends]);
+  const left = useRef(false);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+    };
+  }, []);
   useEffect(
     () => () => {
       // Leaving the chat must not eat failed text (HCI rule 9): fold it into
@@ -168,7 +177,7 @@ export default function ChatThread() {
     personId: conn?.otherUserId,
     personName: conn?.otherUserName,
     signedInUserId: user?.userId,
-    connectionActive: conn?.status === 'ACTIVE',
+    connectionActive: conn?.status === 'ACTIVE' || conn?.status === 'PAUSED',
     endConnection: () => endConnection.mutateAsync(),
     onBlocked: () => router.replace('/(tabs)/messages'),
   });
@@ -211,12 +220,14 @@ export default function ChatThread() {
   const accepting = !actsAsElder && !!conn?.confirmedByOther;
   const stepLabel = accepting ? tr('Accept the next step') : tr('Start the next step');
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, dataUpdatedAt, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['messages', connectionId, channel],
-    queryFn: () => listMessages({ connectionId, channel, size: 50 }),
-    refetchInterval: isFocused ? CHAT_POLL_MS : false, // only while focused
+    queryFn: ({ queryKey }) => listMessages({ connectionId, channel, size: 50 }, queryClient.getQueryData(queryKey)),
+    refetchInterval: (query) =>
+      isFocused && query.state.error?.response?.status !== 404 ? CHAT_POLL_MS : false,
     enabled: !!connectionId,
   });
+  const isGone = isError && error?.response?.status === 404;
   const messages = useMemo(() => {
     const sorted = [...(data?.content ?? (Array.isArray(data) ? data : []))].sort(
       (a, b) => new Date(b.createdAt) - new Date(a.createdAt) // newest first (inverted list)
@@ -230,13 +241,23 @@ export default function ChatThread() {
     });
   }, [data]);
 
-  // Mark seen when the thread is open and new messages arrive
-  const seenOnce = useRef('');
+  // Family notes can trigger an announcement, but never a private read receipt.
+  const announced = useRef('');
   useEffect(() => {
     if (!isFocused) return;
-    const newestIncoming = messages.find((m) => m.senderId !== user?.userId);
+    const newest = messages.find(m => m.senderId !== user?.userId);
+    if (!newest || newest.id === announced.current) return;
+    if (announced.current) {
+      announce(tr('New message from {value}', { value: conn?.otherUserName ?? tr('your friend') }));
+    }
+    announced.current = newest.id;
+  }, [messages, isFocused, user?.userId, conn?.otherUserName]);
+
+  const seenOnce = useRef('');
+  useEffect(() => {
+    if (!isFocused || isFamilyChannel || !user?.userId) return;
+    const newestIncoming = messages.find((m) => m.senderId !== user.userId && !m.seenAt);
     if (newestIncoming && seenOnce.current !== newestIncoming.id) {
-      const isFirstLoad = seenOnce.current === '';
       seenOnce.current = newestIncoming.id;
       // Best-effort, but not invisible: a consistently failing mark-seen is
       // the only lead when "unread badges never clear" bug reports come in.
@@ -252,15 +273,12 @@ export default function ChatThread() {
           queryClient.invalidateQueries({ queryKey: ['connections'] });
         })
         .catch((e) => {
+          // Retry after the next successful read, even if the rows are identical.
+          if (seenOnce.current === newestIncoming.id) seenOnce.current = '';
           if (__DEV__) console.warn(`mark-seen failed for ${connectionId}:`, e?.message);
         });
-      // Screen-reader users sitting in an open thread get no visual cue that
-      // a reply landed — announce it (skip the announcement on first open).
-      if (!isFirstLoad) {
-        announce(tr('New message from {value}', { value: conn?.otherUserName ?? tr('your friend') }));
-      }
     }
-  }, [messages, connectionId, user?.userId, queryClient, isFocused, conn?.otherUserName]);
+  }, [messages, dataUpdatedAt, connectionId, user?.userId, queryClient, isFocused, isFamilyChannel]);
 
   const send = useMutation({
     mutationFn: (content) => sendMessage({ connectionId, content, channel }),
@@ -274,7 +292,7 @@ export default function ChatThread() {
         queryClient.setQueryData(key, (old) => {
           const content = old?.content ?? [];
           if (content.some((m) => m.id === created.id)) return old;
-          return { ...old, content: [created, ...content] };
+          return { ...old, etag: undefined, content: [created, ...content] };
         });
       }
       queryClient.invalidateQueries({ queryKey: key });
@@ -301,6 +319,11 @@ export default function ChatThread() {
       }
       // Every other failure marks the bubble in place with retry (UX-710) —
       // the message never silently vanishes and never overwrites the composer.
+      if (left.current) {
+        setDraft(draftKey, [content, getDraft(draftKey) ?? ''].filter(Boolean).join('\n'));
+        showToast(tr("Your message to {value} didn't send. It is kept in the chat.", { value: conn?.otherUserName ?? tr('your friend') }), 'error');
+        return;
+      }
       setFailedSends((cur) => [{ id: `failed-${Date.now()}`, content }, ...cur]);
       showToast(friendlyWriteError(err, tr("Message didn't send. Tap the message to try again.")), 'error');
     },
@@ -644,6 +667,7 @@ export default function ChatThread() {
               // A failed load must never masquerade as an empty chat (HCI rule 9)
               <LoadError
                 what={tr('your messages')}
+                gone={isGone ? tr('This friendship is not here any more.') : null}
                 onRetry={refetch}
                 style={{ transform: [{ scaleY: -1 }] }} // un-flip inside the inverted list
               />
@@ -669,7 +693,13 @@ export default function ChatThread() {
 
         {/* Paused friendships block sending server-side — say so plainly
             instead of letting a send fail (HCI rules 3 + 9) */}
-        {connUnknown ? (
+        {isGone ? (
+          listData.length > 0 ? (
+            <View style={{ padding: spacing[4], borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.canvas }}>
+              <LoadError gone={tr('This friendship is not here any more.')} bare />
+            </View>
+          ) : null
+        ) : connUnknown ? (
           // Still loading: nothing to say yet. Failed: a missing composer with
           // no explanation is its own silent failure — name it and offer the
           // way back (HCI rules 1 + 9).

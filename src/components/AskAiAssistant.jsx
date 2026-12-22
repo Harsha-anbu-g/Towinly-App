@@ -497,7 +497,9 @@ export default function AskAiAssistant() {
         {IS_WEB ? (
           <BlurView intensity={30} tint={mode === 'dark' ? 'dark' : 'light'} style={GLASS_PILL} />
         ) : null}
-        <Image source={mascot} style={{ width: 24, height: 24 }} resizeMode="contain" />
+        <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.tortoiseBed, alignItems: 'center', justifyContent: 'center' }}>
+          <Image source={mascot} style={{ width: 24, height: 24 }} resizeMode="contain" />
+        </View>
         <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.blueDeep }}>{tr('Ask AI')}</Text>
       </Pressable>
 
@@ -571,7 +573,9 @@ export default function AskAiAssistant() {
                 borderBottomColor: t.blueSoft,
               }}
             >
-              <Image source={mascot} style={{ width: 34, height: 34 }} resizeMode="contain" />
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.tortoiseBed, alignItems: 'center', justifyContent: 'center' }}>
+                <Image source={mascot} style={{ width: 34, height: 34 }} resizeMode="contain" />
+              </View>
               <View style={{ flex: 1 }}>
                 {/* A declared heading, so it dresses like every other heading in
                     the app: Newsreader, weight 400 only, never a fontWeight. */}

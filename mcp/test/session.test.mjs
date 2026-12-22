@@ -45,6 +45,17 @@ test('identifier and password sign in once, then a 401 signs in again and retrie
   assert.equal(session.token, 't2');
 });
 
+test('a new password keeps the assistant signed in, and the new log-in is never shown to it', async () => {
+  const fake = wireFake(bundle);
+  fake.reply(200, { token: 't2', role: 'ELDER' });
+  fake.reply(200, { id: 'me' });
+  const session = createSession({ client: bundle.client, logIn: bundle.logIn, env: { TOWINLY_TOKEN: 't1' } });
+  const shown = await session.run(() => bundle.changePassword({ currentPassword: 'old', newPassword: 'garden tortoise' }));
+  assert.equal(shown, undefined);
+  await session.run(() => bundle.getMyProfile());
+  assert.equal(fake.calls[1].headers.Authorization, 'Bearer t2');
+});
+
 test('a second 401 is reported, not retried forever', async () => {
   const fake = wireFake(bundle);
   fake.reply(200, { token: 't1' });

@@ -15,6 +15,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import PostedHelpList from '../src/components/needs/PostedHelpList';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: () => {},
@@ -35,9 +38,6 @@ jest.mock('../src/api/client', () => ({
   setTokenGetter: jest.fn(),
   setOnSessionExpired: jest.fn(),
 }));
-
-import api from '../src/api/client';
-import PostedHelpList from '../src/components/needs/PostedHelpList';
 
 const NEED = {
   id: 'n1',

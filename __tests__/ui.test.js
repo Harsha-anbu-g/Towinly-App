@@ -120,7 +120,7 @@ test('segmented control shows per-segment counts', async () => {
 
 test('chip fires onPress and exposes its selected state', async () => {
   const onPress = jest.fn();
-  const { getByRole, rerender } = await wrap(
+  const { getByRole } = await wrap(
     <Chip label="Shopping" selected={false} onPress={onPress} />
   );
   const chip = getByRole('button', { name: 'Shopping' });

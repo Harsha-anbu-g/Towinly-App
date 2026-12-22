@@ -57,11 +57,11 @@ export default memo(function Input({
               <PaperInput.Icon
                 // Decorative: the field's own label already says what belongs
                 // here, so a screen reader announcing "email icon" before
-                // "Email" is one more thing to listen past. Only
-                // importantForAccessibility is used — accessibilityElementsHidden
-                // and focusable are native-only and react-native-web forwards
-                // them to the DOM as an invalid `accessible` attribute.
+                // "Email" is one more thing to listen past. On the web build
+                // Paper draws it as a button, so it leaves the tab order too.
                 importantForAccessibility="no"
+                aria-hidden
+                tabIndex={-1}
                 icon={() => <LeadingIcon size={20} color={t.ink3} strokeWidth={2} />}
               />
             ) : undefined

@@ -8,6 +8,10 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 
+import api from '../src/api/client';
+import DelegatedPowerToggle from '../src/components/family/DelegatedPowerToggle';
+import { POWERS } from '../src/lib/familyPowers';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: (effect) => require('react').useEffect(effect, [effect]),
@@ -29,10 +33,6 @@ jest.mock('../src/api/client', () => ({
 
 // Reduce motion pinned on: the knob snaps via setValue (app convention).
 jest.mock('../src/lib/useReducedMotion', () => ({ useReducedMotion: () => true }));
-
-import api from '../src/api/client';
-import DelegatedPowerToggle from '../src/components/family/DelegatedPowerToggle';
-import { POWERS } from '../src/lib/familyPowers';
 
 const wrap = (ui) =>
   render(

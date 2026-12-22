@@ -8,6 +8,12 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { AuthProvider } from '../src/context/AuthContext';
 
+import api from '../src/api/client';
+import Register from '../app/(auth)/register';
+import CreateAccount from '../app/(auth)/create-account';
+import { pressContinue } from '../test-utils/signup';
+import DemoAccountsCard from '../src/components/DemoAccountsCard';
+
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
 let mockParams = {};
@@ -27,12 +33,6 @@ jest.mock('../src/api/client', () => ({
   setTokenGetter: jest.fn(),
   setOnSessionExpired: jest.fn(),
 }));
-
-import api from '../src/api/client';
-import Register from '../app/(auth)/register';
-import CreateAccount from '../app/(auth)/create-account';
-import { pressContinue } from '../test-utils/signup';
-import DemoAccountsCard from '../src/components/DemoAccountsCard';
 
 const wrap = (ui) =>
   render(

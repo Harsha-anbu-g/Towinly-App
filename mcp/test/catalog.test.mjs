@@ -95,12 +95,12 @@ test('read, write and destructive flags follow the body and the name', () => {
   assert.equal(by.sendSos.destructive, true);
   assert.equal(by.removeHelpRequest.destructive, true);
   assert.equal(by.pauseTrustSteps.destructive, false);
-  assert.equal(by.unblockPerson.destructive, false);
 });
 
 test('credential and authority changes count as destructive', () => {
   const by = Object.fromEntries(buildCatalog().map((e) => [e.fn, e]));
-  for (const fn of ['changePassword', 'setPassword', 'resetPassword', 'setDelegatedPowers', 'armPassOn', 'revealSealedItem', 'updatePhoneNumber']) {
+  for (const fn of ['changePassword', 'setPassword', 'resetPassword', 'setDelegatedPowers', 'armPassOn', 'revealSealedItem', 'updatePhoneNumber',
+    'respondToPowerRequest', 'respondToFamilyRequest', 'respondToKeyholderAsk', 'confirmTrustStep', 'acceptHelper', 'unblockPerson', 'addEmergencyContact']) {
     assert.equal(by[fn].destructive, true, fn);
   }
   assert.equal(by.requestPasswordReset.destructive, false, 'asking for a reset email changes nothing yet');

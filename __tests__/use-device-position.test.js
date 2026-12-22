@@ -17,6 +17,12 @@
 //     PUT /profile/location returns Void.
 //   - that record is written ONLY after the PUT succeeded, and it holds the
 //     COARSENED pair, never the doorstep fix the phone handed us.
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import api from '../src/api/client';
+import { STATUS } from '../src/lib/deviceLocation';
+import { KEYS, APP_WRITTEN_KEYS, locationKey } from '../src/lib/storageKeys';
+import useDevicePosition from '../src/lib/useDevicePosition';
+
 const mockLocation = {
   hasServicesEnabledAsync: jest.fn(async () => true),
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
@@ -54,12 +60,6 @@ jest.mock('../src/api/client', () => ({
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({ user: { userId: 'me', role: 'ELDER' }, booted: true }),
 }));
-
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-import api from '../src/api/client';
-import { STATUS } from '../src/lib/deviceLocation';
-import { KEYS, APP_WRITTEN_KEYS, locationKey } from '../src/lib/storageKeys';
-import useDevicePosition from '../src/lib/useDevicePosition';
 
 const COARSE = { locationLat: 45.5, locationLng: -73.56 };
 

@@ -44,8 +44,19 @@ export default function ChipsField({ label, value, onChangeText, helper, style }
 
   return (
     <View style={style}>
+      <Input
+        label={label}
+        value={draft}
+        onChangeText={onChangeDraft}
+        helper={helper}
+        onSubmitEditing={() => commit(draft)}
+        onBlur={() => commit(draft)}
+        submitBehavior="submit"
+        returnKeyType="done"
+        autoCapitalize="none"
+      />
       {items.length > 0 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           {items.map((item, idx) => (
             <Pressable
               key={`${item}-${idx}`}
@@ -77,17 +88,6 @@ export default function ChipsField({ label, value, onChangeText, helper, style }
           ))}
         </View>
       ) : null}
-      <Input
-        label={label}
-        value={draft}
-        onChangeText={onChangeDraft}
-        helper={helper}
-        onSubmitEditing={() => commit(draft)}
-        onBlur={() => commit(draft)}
-        submitBehavior="submit"
-        returnKeyType="done"
-        autoCapitalize="none"
-      />
     </View>
   );
 }

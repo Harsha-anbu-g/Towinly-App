@@ -12,6 +12,8 @@ import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
+import api from '../src/api/client';
+
 const mockPush = jest.fn();
 
 jest.mock('expo-router', () => ({
@@ -36,8 +38,6 @@ jest.mock('../src/api/client', () => ({
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({ user: { role: 'FAMILY', userId: 'fam-1', emailVerified: true }, booted: true }),
 }));
-
-import api from '../src/api/client';
 
 const link = (over = {}) => ({
   id: 'link-1',

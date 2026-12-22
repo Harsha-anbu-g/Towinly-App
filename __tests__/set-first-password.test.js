@@ -25,6 +25,12 @@ jest.mock('expo-router', () => ({
   }),
 }));
 
+const mockLogin = jest.fn();
+jest.mock('../src/context/AuthContext', () => ({
+  __esModule: true,
+  useAuth: () => ({ user: { userId: 'eld-1' }, login: mockLogin }),
+}));
+
 jest.mock('../src/api/client', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
@@ -121,7 +127,7 @@ describe('Google-signup account (hasPassword false)', () => {
 
     // Act
     await fireEvent.changeText(
-      r.getByLabelText('New password (at least 8 characters)'),
+      r.getByLabelText('New password'),
       'longenough1'
     );
     await fireEvent.changeText(r.getByLabelText('Re-enter new password'), 'longenough1');
@@ -144,7 +150,7 @@ describe('Google-signup account (hasPassword false)', () => {
 
     // Act
     await fireEvent.changeText(
-      r.getByLabelText('New password (at least 8 characters)'),
+      r.getByLabelText('New password'),
       'longenough1'
     );
     await fireEvent.changeText(r.getByLabelText('Re-enter new password'), 'longenough1');
@@ -160,12 +166,13 @@ describe('account with a password (the existing change flow)', () => {
   test('keeps the current-password field and posts to /auth/change-password', async () => {
     // Arrange
     api.get.mockResolvedValue({ data: { hasPassword: true } });
+    api.post.mockResolvedValue({ data: { token: 'new-token' } });
     const r = await wrap(<ChangePassword />);
 
     // Act
     await fireEvent.changeText(await r.findByLabelText('Current password'), 'old-secret');
     await fireEvent.changeText(
-      r.getByLabelText('New password (at least 8 characters)'),
+      r.getByLabelText('New password'),
       'longenough1'
     );
     await fireEvent.changeText(r.getByLabelText('Re-enter new password'), 'longenough1');
@@ -178,6 +185,8 @@ describe('account with a password (the existing change flow)', () => {
         newPassword: 'longenough1',
       })
     );
+    // Every old log-in ends, so this phone moves to the new one and stays signed in.
+    await waitFor(() => expect(mockLogin).toHaveBeenCalledWith('new-token'));
   });
 
   test('validation copy is the website\'s: mismatch and length, word for word', async () => {
@@ -187,14 +196,14 @@ describe('account with a password (the existing change flow)', () => {
     await r.findByLabelText('Current password');
 
     // Act: too-short new password first.
-    await fireEvent.changeText(r.getByLabelText('New password (at least 8 characters)'), 'short');
+    await fireEvent.changeText(r.getByLabelText('New password'), 'short');
     await fireEvent.press(r.getByText('Update password'));
 
     // Assert
     await r.findByText('New password must be at least 8 characters.');
 
     // Act: long enough but mismatched.
-    await fireEvent.changeText(r.getByLabelText('New password (at least 8 characters)'), 'longenough1');
+    await fireEvent.changeText(r.getByLabelText('New password'), 'longenough1');
     await fireEvent.changeText(r.getByLabelText('Re-enter new password'), 'different1');
     await fireEvent.press(r.getByText('Update password'));
 
@@ -211,7 +220,7 @@ describe('account with a password (the existing change flow)', () => {
     await r.findByLabelText('Current password');
 
     // Act: fill only the new passwords.
-    await fireEvent.changeText(r.getByLabelText('New password (at least 8 characters)'), 'longenough1');
+    await fireEvent.changeText(r.getByLabelText('New password'), 'longenough1');
     await fireEvent.changeText(r.getByLabelText('Re-enter new password'), 'longenough1');
     await fireEvent.press(r.getByText('Update password'));
 

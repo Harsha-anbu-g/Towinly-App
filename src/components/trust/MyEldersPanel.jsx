@@ -192,7 +192,9 @@ export default function MyEldersPanel() {
           <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22 }}>
             {seg === 'trusted'
               ? tr('No fully trusted elders yet. Every ladder ends here.')
-              : tr('No connections yet. Find an elder nearby and say hello.')}
+              : anyone
+                ? tr('No ladders in progress. Find an elder nearby and say hello.')
+                : tr('No connections yet. Find an elder nearby and say hello.')}
           </Text>
           {/* Both doors (owner call 2026-08-28): the helper's own verb, worded
               as the centre button, then Find elders. */}

@@ -235,7 +235,7 @@ export default function Login() {
         />
 
         <Button
-          title={loading ? tr('Logging in…') : tr('Log In')}
+          title={loading ? tr('Logging in…') : tr('Log in')}
           variant="primary"
           onPress={handleSubmit}
           loading={loading}

@@ -16,16 +16,24 @@ const FAMILY_CHANNEL = 'FAMILY_UPDATES';
  * @param {number} [input.size] how many messages, default 50
  * @returns {Promise<object>} rejects with the axios error
  */
-export async function listMessages({ connectionId, channel, size = 50 }) {
+export async function listMessages({ connectionId, channel, size = 50 }, previous) {
   if (!connectionId) throw new Error('listMessages needs a connectionId');
   const channelQuery = channel === FAMILY_CHANNEL ? `&channel=${FAMILY_CHANNEL}` : '';
-  const res = await api.get(`/messages/${connectionId}?size=${size}${channelQuery}`);
-  return res?.data;
+  const url = `/messages/${connectionId}?size=${size}${channelQuery}`;
+  // Only the mounted thread supplies its own last page. No cross-account storage.
+  const res = previous?.etag
+    ? await api.get(url, {
+      headers: { 'If-None-Match': previous.etag },
+      validateStatus: status => status === 304 || (status >= 200 && status < 300),
+    })
+    : await api.get(url);
+  if (res.status === 304) return previous;
+  return res.headers?.etag ? { ...res.data, etag: res.headers.etag } : res.data;
 }
 
 /**
  * Tell the server the signed-in person has read this conversation, so unread
- * counts and badges clear.
+ * counts and badges clear. The other person then sees "Seen" on their messages.
  * @param {string} connectionId the conversation just read
  * @returns {Promise<void>} rejects with the axios error
  */

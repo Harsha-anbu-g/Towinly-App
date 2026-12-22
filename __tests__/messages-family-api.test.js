@@ -154,3 +154,15 @@ test('missing inputs fail fast with a clear message', async () => {
   expect(api.post).not.toHaveBeenCalled();
   expect(api.delete).not.toHaveBeenCalled();
 });
+
+test('an unchanged poll keeps this conversation’s page and read times', async () => {
+  const input = { connectionId: 'c1' };
+  api.get.mockResolvedValueOnce({ data: { content: [{ id: 'm' }] }, headers: { etag: '"v1"' } });
+  const first = await listMessages(input);
+  api.get.mockResolvedValueOnce({ status: 304 });
+  expect(await listMessages(input, first)).toBe(first);
+  const config = api.get.mock.calls[1][1];
+  expect(config.headers['If-None-Match']).toBe('"v1"');
+  expect(config.validateStatus(304)).toBe(true);
+  expect(config.validateStatus(403)).toBe(false);
+});

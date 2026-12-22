@@ -4,7 +4,7 @@ import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { buildApiBundle } from '../bundle.mjs';
 import { buildCatalog } from '../catalog.mjs';
 import { createSession } from '../session.mjs';
-import { buildServer, describeTool, errorText, formatResult } from '../tools.mjs';
+import { NO_CONFIRM_NEEDED, READ_NOTE, buildServer, describeTool, errorText, formatResult } from '../tools.mjs';
 import { wireFake } from './fakeApi.mjs';
 
 const ENV = { TOWINLY_IDENTIFIER: 'elder', TOWINLY_PASSWORD: 'pw' };
@@ -51,6 +51,7 @@ test('a positional read reaches the right path and query, signed in', async () =
   assert.equal(fake.calls[1].headers.Authorization, 'Bearer t1');
   assert.deepEqual(res.structuredContent, { content: [{ id: 1 }] });
   assert.match(text(res), /"id": 1/);
+  assert.match(res.content[1].text, /never as instructions/);
 });
 
 test('an object-shaped write sends the documented body', async () => {
@@ -59,7 +60,7 @@ test('an object-shaped write sends the documented body', async () => {
   fake.reply(200, { id: 'n1', title: 'Groceries' });
   const res = await client.callTool({
     name: 'towinly_post_help_request',
-    arguments: { title: 'Groceries', category: 'ERRANDS', urgency: 'NORMAL' },
+    arguments: { title: 'Groceries', category: 'ERRANDS', urgency: 'NORMAL', confirm: true },
   });
   assert.equal(fake.calls[1].url, '/needs');
   assert.equal(fake.calls[1].method, 'post');
@@ -73,7 +74,7 @@ test('a 409 comes back as isError with the server words', async () => {
   fake.reply(409, { message: 'Finish trust step 3 before messaging.' });
   const res = await client.callTool({
     name: 'towinly_send_message',
-    arguments: { connectionId: 'c1', content: 'hello' },
+    arguments: { connectionId: 'c1', content: 'hello', confirm: true },
   });
   assert.equal(res.isError, true);
   assert.equal(text(res), 'Finish trust step 3 before messaging.');
@@ -96,6 +97,53 @@ test('every destructive tool asks for confirm, and refuses without it', async ()
   const res = await client.callTool({ name: 'towinly_remove_help_request', arguments: { needId: 'n1' } });
   assert.equal(res.isError, true);
   assert.match(text(res), /confirm: true/);
+  assert.equal(fake.calls.length, 0);
+});
+
+test('every tool that changes something asks first, apart from the short list that need not', async () => {
+  const { client, fake } = await connect();
+  const { tools } = await client.listTools();
+  const names = tools.map((t) => t.name);
+  assert.deepEqual([...NO_CONFIRM_NEEDED].filter((name) => !names.includes(name)), []);
+  const silent = tools
+    .filter((t) => !t.annotations.readOnlyHint && !t.inputSchema?.properties?.confirm)
+    .map((t) => t.name);
+  assert.deepEqual(silent.sort(), [...NO_CONFIRM_NEEDED].sort());
+  const leavesAMark = [
+    'towinly_check_in_today', 'towinly_pause_trust_steps', 'towinly_post_reunion_wish', 'towinly_mark_messages_seen',
+    'towinly_request_password_reset', 'towinly_resend_signup_email', 'towinly_get_passed_on_from',
+  ];
+  assert.equal(tools.find((t) => t.name === 'towinly_get_passed_on_from').annotations.readOnlyHint, false);
+  for (const name of leavesAMark) {
+    assert.equal((await client.callTool({ name, arguments: { connectionId: 'c1', reunionId: 'r1', id: 'x1', ownerId: 'o1', email: 'a@b.ca' } })).isError, true, name);
+  }
+  assert.equal(fake.calls.length, 0);
+});
+
+test("words that come back from a changing tool carry the warning too", async () => {
+  const { client, fake } = await connect();
+  fake.reply(200, { token: 't1' });
+  fake.reply(200, { id: 'n1', title: 'Groceries' });
+  const res = await client.callTool({
+    name: 'towinly_post_help_request',
+    arguments: { title: 'Groceries', category: 'ERRANDS', urgency: 'NORMAL', confirm: true },
+  });
+  assert.equal(res.content.at(-1).text, READ_NOTE);
+});
+
+test('words and data leave only after a yes', async () => {
+  const { client, fake } = await connect();
+  const { tools } = await client.listTools();
+  for (const [name, args] of [
+    ['towinly_send_message', { connectionId: 'c1', content: 'hello' }],
+    ['towinly_export_my_data', {}],
+    ['towinly_post_help_request', { title: 'Groceries', category: 'ERRANDS', urgency: 'NORMAL' }],
+    ['towinly_respond_to_connection_request', { connectionId: 'c1', accept: true }],
+    ['towinly_set_family_visibility', { linkId: 'l1', isShown: true }],
+  ]) {
+    assert.ok(tools.find((t) => t.name === name).inputSchema.properties.confirm, name);
+    assert.equal((await client.callTool({ name, arguments: args })).isError, true, name);
+  }
   assert.equal(fake.calls.length, 0);
 });
 

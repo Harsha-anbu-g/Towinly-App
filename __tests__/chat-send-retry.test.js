@@ -17,6 +17,8 @@ import { ToastProvider } from '../src/context/ToastContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 import { clearDrafts, getDraft } from '../src/lib/chatDrafts';
 
+import api from '../src/api/client';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({
     push: jest.fn(),
@@ -39,8 +41,6 @@ jest.mock('../src/api/client', () => ({
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({ user: { role: 'ELDER', userId: 'me', emailVerified: true }, booted: true }),
 }));
-
-import api from '../src/api/client';
 
 const conn = {
   id: 'c1',

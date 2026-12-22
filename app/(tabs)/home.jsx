@@ -12,7 +12,6 @@ import RefreshControl from '../../src/components/ui/RefreshControl';
 import { listMyConnections } from '../../src/api/connections';
 import { getMyStreak } from '../../src/api/streaks';
 import { getMyTrustScore } from '../../src/api/trust';
-import TrustRuleNote from '../../src/components/trust/TrustRuleNote';
 import FamilyHomePanel from '../../src/components/family/FamilyHomePanel';
 import MyEldersPanel from '../../src/components/trust/MyEldersPanel';
 import MyHelpersPanel from '../../src/components/trust/MyHelpersPanel';
@@ -35,7 +34,14 @@ export default function HomeScreen() {
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   // The bell's red count — unseen items across every notification source.
-  const { unseen: updatesCount } = useUpdatesFeed(user);
+  const [isFocused, setIsFocused] = useState(true);
+  useFocusEffect(
+    useCallback(() => {
+      setIsFocused(true);
+      return () => setIsFocused(false);
+    }, [])
+  );
+  const { unseen: updatesCount } = useUpdatesFeed(user, { active: isFocused });
 
   const isHelper = user?.role === 'HELPER';
   // FAMILY (family-in-trust 2026-07-19): home is the family panel — no
@@ -164,8 +170,6 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: askAiClearance(insets), gap: spacing[4] }} // clears the Ask AI pill so the last card is never under it
       >
-        {/* Shown once: why the score in the pill above may be lower than it was. */}
-        <TrustRuleNote customers={trust?.customers} onSeeScore={() => router.push('/trust')} />
         {isHelper ? <MyEldersPanel /> : <MyHelpersPanel />}
         {/* My boxes card removed from Home (owner call 2026-08-17):
             What I pass on stays reachable through the menu. */}

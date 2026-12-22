@@ -254,7 +254,7 @@
     "fn": "changePassword",
     "tool": "towinly_change_password",
     "file": "auth.js",
-    "description": "Change the signed-in account's password. The backend checks the current one before accepting the new one.",
+    "description": "Change the signed-in account's password. The backend checks the current one before accepting the new one, and ends every log-in the account has.",
     "argNote": null,
     "readOnly": false,
     "destructive": true,
@@ -318,7 +318,7 @@
     "description": "Unblock one person. Never an error when they were not blocked.",
     "argNote": null,
     "readOnly": false,
-    "destructive": false,
+    "destructive": true,
     "shape": "positional",
     "params": [
       {
@@ -494,7 +494,7 @@
     "description": "Add one emergency contact. inactivityDays is how many quiet days pass before this person is alerted; it is coerced to a number like the website and must be a whole number from 1 to 30 — this function is the tool boundary (Rule 6), so it refuses bad input itself instead of forwarding NaN or an out-of-range number for the server to reject.",
     "argNote": null,
     "readOnly": false,
-    "destructive": false,
+    "destructive": true,
     "shape": "object",
     "params": [
       {
@@ -635,7 +635,7 @@
     "description": "Answer a pending family link request. Accepting turns the link ACTIVE; declining removes it.",
     "argNote": null,
     "readOnly": false,
-    "destructive": false,
+    "destructive": true,
     "shape": "object",
     "params": [
       {
@@ -667,7 +667,7 @@
     "description": "The elder answers a family member's ask for a delegated power (acting for them). A yes grants exactly that one power; a no changes nothing.",
     "argNote": null,
     "readOnly": false,
-    "destructive": false,
+    "destructive": true,
     "shape": "object",
     "params": [
       {
@@ -954,7 +954,7 @@
     "fn": "markMessagesSeen",
     "tool": "towinly_mark_messages_seen",
     "file": "messages.js",
-    "description": "Tell the server the signed-in person has read this conversation, so unread counts and badges clear.",
+    "description": "Tell the server the signed-in person has read this conversation, so unread counts and badges clear. The other person then sees \"Seen\" on their messages.",
     "argNote": null,
     "readOnly": false,
     "destructive": false,
@@ -1181,7 +1181,7 @@
     "description": "Accept one helper's offer on the signed-in elder's request. The server also opens the connection that carries their chat.",
     "argNote": null,
     "readOnly": false,
-    "destructive": false,
+    "destructive": true,
     "shape": "object",
     "params": [
       {
@@ -1575,7 +1575,7 @@
     "description": "Answer one keyholder invitation: accept or decline holding a key.",
     "argNote": null,
     "readOnly": false,
-    "destructive": false,
+    "destructive": true,
     "shape": "object",
     "params": [
       {
@@ -1591,7 +1591,7 @@
     "fn": "getPassedOnFrom",
     "tool": "towinly_get_passed_on_from",
     "file": "passon.js",
-    "description": "One elder's passed-on page as this visitor may read it — the server decides visibility, this function only carries the answer.",
+    "description": "One elder's passed-on page as this visitor may read it — the server decides visibility, this function only carries the answer. The first visit is noted for good, and the writer sees the day it was read.",
     "argNote": null,
     "readOnly": true,
     "destructive": false,
@@ -1620,7 +1620,7 @@
     "fn": "updateHelperProfile",
     "tool": "towinly_update_helper_profile",
     "file": "profile.js",
-    "description": "Save a helper's profile fields (name, age, bio, languages, occupation, gender, social links, dateOfBirth, skillsOffered, hobbies). The body is sent exactly as given — PUT /profile/helper replaces those fields.",
+    "description": "Save a helper's profile fields (name, age, bio, languages, occupation, gender, social links, dateOfBirth, skillsOffered, hobbies). Family members use this one too. Send every field: PUT /profile/helper replaces them all, and a field left out is erased.",
     "argNote": "the helper profile fields to save",
     "readOnly": false,
     "destructive": false,
@@ -1639,7 +1639,7 @@
     "fn": "updateElderProfile",
     "tool": "towinly_update_elder_profile",
     "file": "profile.js",
-    "description": "Save an elder's profile fields (name, age, bio, languages, occupation, gender, social links, dateOfBirth, interests, lookingFor). The body is sent exactly as given — PUT /profile/elder replaces those fields.",
+    "description": "Save an elder's profile fields (name, age, bio, languages, occupation, gender, social links, dateOfBirth, interests, lookingFor). Send every field: PUT /profile/elder replaces them all, and a field left out is erased.",
     "argNote": "the elder profile fields to save",
     "readOnly": false,
     "destructive": false,
@@ -1674,7 +1674,7 @@
             "type": "string",
             "name": "phone",
             "optional": false,
-            "text": "the phone number as typed"
+            "text": "the phone number as typed; best with its country code, like +1 514 555 0123"
           }
         ]
       }
@@ -1710,7 +1710,7 @@
     "fn": "updateProfileLocation",
     "tool": "towinly_update_profile_location",
     "file": "profile.js",
-    "description": "Save a position and/or town against the account (PUT /profile/location, every field optional). Only the fields given are sent: the backend sets its columns from whatever the body carries, so an absent coordinate leaves the stored one alone while an explicit null would clear it. Coordinates must already be coarsened (src/lib/coarseLocation) — this module never rounds.",
+    "description": "Save a position and/or town against the account (PUT /profile/location, every field optional). Only the fields given are sent. A town on its own is saved and the stored position stays as it was. Coordinates must already be coarsened (src/lib/coarseLocation) — this module never rounds.",
     "argNote": null,
     "readOnly": false,
     "destructive": false,
@@ -2070,6 +2070,12 @@
         "name": "reunionId",
         "optional": false,
         "text": "the reunion"
+      },
+      {
+        "type": "string",
+        "name": "from",
+        "optional": true,
+        "text": "the step the person is looking at; if the reunion has already moved on, nothing changes"
       }
     ]
   },
@@ -2311,7 +2317,7 @@
     "fn": "checkInToday",
     "tool": "towinly_check_in_today",
     "file": "streaks.js",
-    "description": "Record today's check-in and return the updated streak. Safe to repeat: a same-day repeat returns alreadyCheckedIn=true instead of an error, so an exception here means the check-in genuinely failed.",
+    "description": "Record today's check-in, by the calendar day where the person is, and return the updated streak. Safe to repeat: a same-day repeat returns alreadyCheckedIn=true instead of an error, so an exception here means the check-in genuinely failed.",
     "argNote": null,
     "readOnly": false,
     "destructive": false,
@@ -2336,7 +2342,7 @@
     "description": "Start — or, on the other seat, accept — the next trust step on one friendship. The backend counts the step only once BOTH sides confirm, and refuses a repeat confirm from the same side.",
     "argNote": null,
     "readOnly": false,
-    "destructive": false,
+    "destructive": true,
     "shape": "positional",
     "params": [
       {

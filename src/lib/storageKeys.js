@@ -117,6 +117,9 @@ export const APP_WRITTEN_KEYS = [
  */
 export const SHARED_SESSION_TOKEN = 'token';
 
+/** Written before going to Google; the website's return page checks it. */
+export const GOOGLE_START = 'google-sign-in-started';
+
 /**
  * Keys owned by the Towinly website, transcribed from its source. Kept here
  * so the collision test has something to check against; if the website adds a
@@ -129,6 +132,7 @@ export const SHARED_SESSION_TOKEN = 'token';
  */
 export const WEBSITE_OWNED_KEYS = [
   SHARED_SESSION_TOKEN,
+  GOOGLE_START,
   'towinly-theme',
   KEYS.themeLegacyReadOnly,
   'towinly_beta_banner_dismissed',

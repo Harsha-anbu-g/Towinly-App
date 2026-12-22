@@ -11,6 +11,10 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { AuthProvider } from '../src/context/AuthContext';
 
+import api from '../src/api/client';
+import OAuthCallback from '../app/(auth)/oauth-callback';
+import { SIGN_IN_DEVICE_ERROR } from '../src/lib/copy';
+
 const mockReplace = jest.fn();
 let mockParams = {};
 
@@ -37,10 +41,6 @@ jest.mock('../src/api/client', () => ({
 jest.mock('../src/lib/oauthFlow', () => ({
   consumeOAuthFlow: jest.fn(async () => 'verifier-abc'),
 }));
-
-import api from '../src/api/client';
-import OAuthCallback from '../app/(auth)/oauth-callback';
-import { SIGN_IN_DEVICE_ERROR } from '../src/lib/copy';
 
 const wrap = (ui) =>
   render(

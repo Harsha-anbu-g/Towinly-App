@@ -30,6 +30,7 @@ import { tr } from '../../i18n';
  *                       could ever ask for a held letter to be opened
  *   saving            — disables the buttons while the save is in flight
  *   onSave({ kind, title, body, audience, audienceUserId, releaseWhen? })
+ *   onTyped()         — the person has changed some of the words
  *   onCancel()
  *   onGoToSealedBox() — from the reason the hold is greyed out
  */
@@ -39,6 +40,7 @@ export default function PassOnItemForm({
   people,
   canHoldUntilGone,
   saving,
+  onTyped,
   onSave,
   onCancel,
   onGoToSealedBox,
@@ -59,6 +61,11 @@ export default function PassOnItemForm({
   // her would turn the letter she wrote for after her death into one her
   // daughter reads this afternoon, on a save she thought was a typo fix.
   const canHold = canHoldUntilGone || initial?.releaseWhen === 'AFTER';
+
+  const typing = (setWords) => (words) => {
+    onTyped?.();
+    setWords(words);
+  };
 
   function submit() {
     if (!title.trim()) return setProblem(tr('Please give it a name.'));
@@ -85,7 +92,7 @@ export default function PassOnItemForm({
       <Input
         label={STORY_BOX.namePrompt}
         value={title}
-        onChangeText={setTitle}
+        onChangeText={typing(setTitle)}
         placeholder={isLetter ? tr('For Sarah') : STORY_BOX.namePlaceholder}
         maxLength={120}
       />
@@ -93,7 +100,7 @@ export default function PassOnItemForm({
       <Input
         label={isLetter ? LETTERS.bodyPrompt : STORY_BOX.bodyPrompt}
         value={body}
-        onChangeText={setBody}
+        onChangeText={typing(setBody)}
         placeholder={isLetter ? undefined : STORY_BOX.bodyPlaceholder}
         maxLength={20000}
         multiline

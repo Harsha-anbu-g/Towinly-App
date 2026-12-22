@@ -7,10 +7,10 @@
 // params: a story is the longest thing anyone writes in this app, and losing
 // the tab on a failed save would drop her on the wrong part of her own page.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { Lock, ScrollText } from '../../src/components/icons';
-import { Pressable, Text, View } from 'react-native';
+import { BackHandler, Pressable, Text, View } from 'react-native';
 import { listMyConnections } from '../../src/api/connections';
 import { getFamilyLinks } from '../../src/api/family';
 import {
@@ -64,6 +64,14 @@ const TABS = [
   { key: 'letters', get label() { return tr('Letter box'); } },
   { key: 'sealed', get label() { return tr('Sealed box'); } },
 ];
+
+const leaveWriting = () => ({
+  title: tr('Leave without saving?'),
+  message: tr('What you have written here will be lost.'),
+  confirmLabel: tr('Leave'),
+  cancelLabel: tr('Keep writing'),
+  destructive: true,
+});
 
 /**
  * The not-a-will line. A slim row, never a card that shouts — it has to be
@@ -224,6 +232,19 @@ export default function PassOn() {
   const tab = TABS.some((s) => s.key === params.tab) ? params.tab : 'stories';
 
   const [writing, setWriting] = useState(null); // { kind, item } while the form is open
+  const typed = useRef(false);
+  const goBackRef = useRef(null);
+  // Android's own back button asks the same question as the arrow.
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (!typed.current || !goBackRef.current) return false;
+        goBackRef.current();
+        return true;
+      });
+      return () => sub.remove();
+    }, [])
+  );
   const [saving, setSaving] = useState(false);
   const [settingUp, setSettingUp] = useState(false);
 
@@ -316,12 +337,36 @@ export default function PassOn() {
       )
     );
 
-  const changeTab = (next) => {
+  const markTyped = () => {
+    typed.current = true;
+  };
+  const okToLeave = async () => !typed.current || (await confirm(leaveWriting()));
+  const closeWriter = () => {
+    typed.current = false;
+    setWriting(null);
+  };
+
+  const goBack = async () => {
+    if (!(await okToLeave())) return;
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+  goBackRef.current = goBack;
+
+  const changeTab = async (next) => {
+    if (next === tab) return;
+    if (!(await okToLeave())) return;
+    typed.current = false;
     router.setParams({ tab: next === 'stories' ? undefined : next });
     setWriting(null);
   };
 
-  const openWriter = (kind, item = null) => setWriting({ kind, item });
+  const openWriter = async (kind, item = null) => {
+    if (saving || (item && writing?.item?.id === item.id)) return;
+    if (!(await okToLeave())) return;
+    typed.current = false;
+    setWriting({ kind, item });
+  };
   const writingHere = (kind) => writing?.kind === kind;
 
   async function save(payload) {
@@ -353,7 +398,7 @@ export default function PassOn() {
     try {
       if (editing) await updatePassOnItem({ itemId: editing.id, changes: payload });
       else await createPassOnItem(payload);
-      setWriting(null);
+      closeWriter();
       showToast(payload.kind === 'LETTER' ? tr('Your letter is saved.') : tr('Your story is saved.'), 'success');
       await reload();
     } catch (err) {
@@ -402,6 +447,7 @@ export default function PassOn() {
     setSaving(true);
     try {
       await addSealedItem(payload);
+      typed.current = false;
       showToast(SEALED_ITEMS.saved, 'success');
       await reload();
     } catch (err) {
@@ -462,7 +508,7 @@ export default function PassOn() {
   }
 
   return (
-    <Screen back keyboard title={tr('What I pass on')} onRefresh={reload} contentStyle={{ gap: spacing[4] }}>
+    <Screen back onBack={goBack} keyboard title={tr('What I pass on')} onRefresh={reload} contentStyle={{ gap: spacing[4] }}>
       <Text style={{ fontSize: text.sm, color: t.ink3, lineHeight: 24 }}>{pageLead()}</Text>
 
       <NotAWillPrimer />
@@ -482,12 +528,14 @@ export default function PassOn() {
         >
           {writingHere('STORY') ? (
             <PassOnItemForm
+              key={writing.item?.id ?? 'new'}
               kind="STORY"
               initial={writing.item}
               people={people}
               saving={saving}
+              onTyped={markTyped}
               onSave={save}
-              onCancel={() => setWriting(null)}
+              onCancel={closeWriter}
             />
           ) : (
             <Button
@@ -534,6 +582,7 @@ export default function PassOn() {
 
           {writingHere('LETTER') ? (
             <PassOnItemForm
+              key={writing.item?.id ?? 'new'}
               kind="LETTER"
               initial={writing.item}
               people={people}
@@ -542,8 +591,9 @@ export default function PassOn() {
               // opened. Same state the tab itself reads, fetched once.
               canHoldUntilGone={Boolean(setup?.armed)}
               saving={saving}
+              onTyped={markTyped}
               onSave={save}
-              onCancel={() => setWriting(null)}
+              onCancel={closeWriter}
               onGoToSealedBox={() => changeTab('sealed')}
             />
           ) : peopleUnknown ? (
@@ -624,6 +674,8 @@ export default function PassOn() {
                 saving={saving}
                 releaseContactEmail={setup?.releaseContactEmail}
                 onAdd={addSealed}
+                onTyped={markTyped}
+                onStopped={closeWriter}
                 onRemove={removeSealed}
                 onReveal={openSealed}
               />

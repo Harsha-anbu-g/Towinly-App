@@ -1,5 +1,6 @@
 // Small copy helpers shared across screens. Port of Towinly/frontend/src/lib/copy.js.
 import { dateLocale, tr } from '../i18n';
+import { parseServerDate } from './serverDate';
 
 // "1 helper wants to help" / "3 helpers want to help"
 export function applicantsLabel(count) {
@@ -23,7 +24,8 @@ export function familyNamesLabel(names) {
 // Coarse on purpose — elders read words, not timestamps.
 export function timeAgo(iso, now = new Date()) {
   if (!iso) return '';
-  const then = new Date(iso);
+  const then = parseServerDate(iso);
+  if (!then) return '';
   const mins = Math.floor((now - then) / 60000);
   if (mins < 1) return tr('just now');
   if (mins < 60) return mins === 1 ? tr('1 minute ago') : tr('{mins} minutes ago', { mins });
@@ -41,8 +43,8 @@ export function timeAgo(iso, now = new Date()) {
 // date, never soften into "2 days ago".
 export function friendlyDate(iso) {
   if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
+  const d = parseServerDate(iso);
+  if (!d) return '';
   return tr('{date} at {time}', {
     date: d.toLocaleDateString(dateLocale(), { month: 'long', day: 'numeric' }),
     time: d.toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' }),

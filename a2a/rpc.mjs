@@ -42,7 +42,7 @@ export function createRpc({ towinly, now = () => new Date().toISOString() }) {
       // A proposal is handed back, never performed: only the person in the app may confirm it.
       if (answer.action) task.metadata.proposedAction = answer.action;
       task.status = { state: 'TASK_STATE_COMPLETED', timestamp: now() };
-    } catch (e) {
+    } catch {
       task.status = {
         state: 'TASK_STATE_FAILED',
         timestamp: now(),

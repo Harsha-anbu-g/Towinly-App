@@ -42,7 +42,7 @@ function FieldLabel({ children }) {
 // The heading is the centre button's own label (roles.js), so the screen and
 // the button a member tapped to reach it always read the same (HARD-110).
 function PostNeedForm({ title }) {
-  const { t, type, fontFamily } = useTheme();
+  const { t, fontFamily } = useTheme();
   const { showToast } = useToast();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();

@@ -6,6 +6,11 @@ import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 
+import api from '../src/api/client';
+import HomeScreen from '../app/(tabs)/home';
+import FamilyAlertsFeed from '../src/components/family/FamilyAlertsFeed';
+import FamilyHomePanel from '../src/components/family/FamilyHomePanel';
+
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
@@ -35,11 +40,6 @@ jest.mock('../src/context/AuthContext', () => ({
 
 // The drawer exercises safe-area insets and its own nav — not under test here.
 jest.mock('../src/components/home/MenuSheet', () => () => null);
-
-import api from '../src/api/client';
-import HomeScreen from '../app/(tabs)/home';
-import FamilyAlertsFeed from '../src/components/family/FamilyAlertsFeed';
-import FamilyHomePanel from '../src/components/family/FamilyHomePanel';
 
 const wrap = (ui) =>
   render(
@@ -116,7 +116,7 @@ afterEach(() => jest.clearAllMocks());
 
 test('FAMILY home: My Parents panel renders; no streak fetch; the empty state carries Add your parent, never Add friends', async () => {
   stubGet(emptyLinks, []);
-  const { findByText, getByLabelText, getByRole, queryByLabelText } = await wrap(<HomeScreen />);
+  const { findByText, getByRole, queryByLabelText } = await wrap(<HomeScreen />);
   await findByText('My Parents');
   // Redesign 2026-11-15: the add-a-person action left the nav row. With no
   // parent yet the empty state's own button opens the form in the page; once

@@ -12,6 +12,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import HelperSeatDetail from '../src/components/trust/HelperSeatDetail';
+
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
@@ -36,9 +39,6 @@ jest.mock('../src/context/AuthContext', () => ({
 }));
 
 jest.mock('../src/lib/useReducedMotion', () => ({ useReducedMotion: () => true }));
-
-import api from '../src/api/client';
-import HelperSeatDetail from '../src/components/trust/HelperSeatDetail';
 
 const wrap = (ui) =>
   render(

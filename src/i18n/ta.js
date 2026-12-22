@@ -43,8 +43,6 @@ export default {
     "*கிடைக்கவில்லையா?* உங்கள் *Spam* அல்லது *Junk* கோப்புறையைப் பாருங்கள். Towinly சரிபார்ப்பு மின்னஞ்சல் பெரும்பாலும் அங்கே போய்விடும். கண்டால், அடுத்த மின்னஞ்சல்கள் உங்கள் இன்பாக்ஸுக்கு வர \"Not spam\" எனக் குறியிடுங்கள்.",
   "*Trust* Score":
     "*நம்பிக்கை* மதிப்பெண்",
-  "*Trust* is earned, not given":
-    "*நம்பிக்கை* சம்பாதிக்கப்படுகிறது, கொடுக்கப்படுவதில்லை",
   "*We read every message.* What you write here shapes what gets built next, so tell us what helped and what got in your way.":
     "*ஒவ்வொரு செய்தியையும் நாங்கள் படிக்கிறோம்.* நீங்கள் இங்கே எழுதுவதுதான் அடுத்து என்ன உருவாக்குவது என்பதை முடிவு செய்கிறது. எது உதவியது, எது தடையாக இருந்தது என்று சொல்லுங்கள்.",
   "+ Add a family member":
@@ -93,18 +91,12 @@ export default {
     "மூத்தவர்கள் துணைக்கும் அன்றாட உதவிக்கும் இளையவர்களுடன் இணையும் இடம். நம்பிக்கை மதிப்பெண்ணும் நம்பிக்கை ஏணியும் ஒவ்வொரு இணைப்பையும் பாதுகாப்பாக வைக்கின்றன.",
   "A quiet minute with the tortoise":
     "ஆமையுடன் ஒரு அமைதியான நிமிடம்",
-  "A relative who stays close, sees how their elder's friendships grow, and helps when needed.":
-    "அருகிலேயே இருந்து, தங்கள் மூத்தவரின் நட்புகள் வளர்வதைப் பார்த்து, தேவைப்படும்போது உதவும் உறவினர்.",
-  "A ride":
-    "ஒரு வாகனப் பயணம்",
   "A ride to the doctor on Tuesday":
     "செவ்வாய் அன்று மருத்துவரிடம் செல்ல வாகன உதவி",
   "A video call. You meet face to face on a screen.":
     "வீடியோ அழைப்பு. திரையில் நேருக்கு நேர் சந்திக்கிறீர்கள்.",
   "A will decides who gets your money, your home and your things. Nothing you write on this page changes who gets what. If you have a will, please tell whoever helped you make it that this page exists.":
     "உங்கள் பணம், வீடு, பொருட்கள் யாருக்குச் செல்லும் என்பதை உயில்தான் முடிவு செய்கிறது. இந்தப் பக்கத்தில் நீங்கள் எழுதுவது எதுவும் அதை மாற்றாது. உங்களிடம் உயில் இருந்தால், அதைத் தயாரிக்க உதவியவரிடம் இந்தப் பக்கம் இருப்பதைச் சொல்லுங்கள்.",
-  "A younger person who gives time, company, and a hand with everyday things.":
-    "நேரம், துணை, அன்றாட வேலைகளில் கை கொடுக்கும் இளையவர்.",
   "About you":
     "உங்களைப் பற்றி",
   "Accept":
@@ -173,8 +165,6 @@ export default {
     "ஏற்கனவே கணக்கு உள்ளதா?",
   "An elder can invite up to five family members to stay close and step in if they are ever needed.":
     "ஒரு மூத்தவர் ஐந்து குடும்ப உறுப்பினர்கள் வரை அழைக்கலாம்; அவர்கள் அருகில் இருந்து தேவைப்பட்டால் உதவுவார்கள்.",
-  "An older person looking for friendship, company, or help with daily tasks.":
-    "நட்பு, துணை அல்லது அன்றாட வேலைகளில் உதவியைத் தேடும் மூத்த நபர்.",
   "Any way you like: 1953-05-14 or 14 May 1953. Only your age shows to others.":
     "எப்படி வேண்டுமானாலும்: 1953-05-14 அல்லது 14 May 1953. மற்றவர்களுக்கு உங்கள் வயது மட்டுமே தெரியும்.",
   "Anyone":
@@ -271,8 +261,6 @@ export default {
     "இரண்டும்",
   "Both people must agree to every step. Nothing personal, like a phone number, is shared until trust has grown.":
     "ஒவ்வொரு படிக்கும் இருவரும் சம்மதிக்க வேண்டும். நம்பிக்கை வளரும் வரை தொலைபேசி எண் போன்ற தனிப்பட்ட எதுவும் பகிரப்படாது.",
-  "Both sides win":
-    "இரு தரப்புக்கும் வெற்றி",
   "Bring it back":
     "மீண்டும் கொண்டு வா",
   "Browse needs near you":
@@ -477,8 +465,6 @@ export default {
     "அந்த மாற்றத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.",
   "Create Account":
     "கணக்கை உருவாக்கு",
-  "Create account":
-    "கணக்கை உருவாக்கு",
   "Create my account":
     "என் கணக்கை உருவாக்கு",
   "Create your account":
@@ -571,10 +557,6 @@ export default {
     "இந்த இணைப்பை முடிக்கவா?",
   "End this friendship?":
     "இந்த நட்பை முடிக்கவா?",
-  "Energy and company":
-    "ஆற்றலும் துணையும்",
-  "Energy, time, and good company":
-    "ஆற்றல், நேரம், நல்ல துணை",
   "Enter a valid email address":
     "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்",
   "Enter a valid phone number (10 to 15 digits)":
@@ -603,14 +585,14 @@ export default {
     "அது இல்லாமலும் கீழே உள்ள அனைவரும் தெரிவார்கள்.",
   "Everyone in your family gets the friendships you turn on here. On a shared friendship they can:":
     "இங்கே நீங்கள் இயக்கும் நட்புகள் உங்கள் குடும்பத்தினர் அனைவருக்கும் கிடைக்கும். பகிரப்பட்ட நட்பில் அவர்கள்:",
-  "Everyone on Towinly is one of these three.":
-    "Towinly-இல் உள்ள ஒவ்வொருவரும் இந்த மூன்றில் ஒருவர்.",
   "Exactly as they use it on Towinly":
     "Towinly-இல் அவர்கள் பயன்படுத்துவது போலவே",
   "Facebook link (optional)":
     "Facebook இணைப்பு (விருப்பம்)",
   "Failed to post. Please try again.":
     "பதிவிட முடியவில்லை. மீண்டும் முயலவும்.",
+  "Your SOS may already have been sent. Please call your emergency contact to be sure.":
+    "உங்கள் SOS ஏற்கனவே அனுப்பப்பட்டிருக்கலாம். உறுதிசெய்ய உங்கள் அவசரத் தொடர்பை அழையுங்கள்.",
   "Failed to send SOS. Please call your contacts directly.":
     "SOS அனுப்ப முடியவில்லை. உங்கள் தொடர்புகளை நேரடியாக அழையுங்கள்.",
   "Fair":
@@ -689,8 +671,6 @@ export default {
     "{name}-இடமிருந்து",
   "Full name":
     "முழுப் பெயர்",
-  "Full profile with ID, phone, and photo, all checked.":
-    "அடையாள அட்டை, தொலைபேசி, புகைப்படம் அனைத்தும் சரிபார்க்கப்பட்ட முழுச் சுயவிவரம்.",
   "Full-Stack Engineer · Aspiring Entrepreneur · AI-Driven Developer":
     "Full-Stack பொறியாளர் · வளரும் தொழில்முனைவோர் · AI சார்ந்த டெவலப்பர்",
   "Fully Trusted":
@@ -755,8 +735,6 @@ export default {
     "நீங்கள் மறைந்த பிறகு வரை வைக்கப்படும்",
   "Help decide":
     "முடிவெடுக்க உதவுங்கள்",
-  "Help is hard to find alone for elder people":
-    "தனியாக இருக்கும் மூத்தவர்களுக்கு உதவி கிடைப்பது கடினம்",
   "Help posted.":
     "உதவிக் கோரிக்கை பதிவிடப்பட்டது.",
   "Help with things":
@@ -985,8 +963,6 @@ export default {
     "இதைப் பூட்டி வை",
   "Locking it away…":
     "பூட்டி வைக்கிறது…",
-  "Log In":
-    "உள்நுழை",
   "Log in":
     "உள்நுழை",
   "Log in to your Towinly account.":
@@ -1063,8 +1039,6 @@ export default {
     "செய்தி அனுப்புதல்",
   "Met in person":
     "நேரில் சந்தித்தோம்",
-  "Money, care, and life advice":
-    "பணம், அக்கறை, வாழ்க்கை ஆலோசனை",
   "Canada":
     "கனடா",
   "Move a friendship forward for you":
@@ -1115,8 +1089,6 @@ export default {
     "{otherUserName}-இடமிருந்து புதிய செய்தி",
   "New message from {value}":
     "{value}-இடமிருந்து புதிய செய்தி",
-  "New password (at least 8 characters)":
-    "புதிய கடவுச்சொல் (குறைந்தது 8 எழுத்துகள்)",
   "New password must be at least 8 characters.":
     "புதிய கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.",
   "New passwords do not match.":
@@ -1249,8 +1221,6 @@ export default {
     "சரி. எதுவும் மாறாது.",
   "On":
     "இயக்கத்தில்",
-  "On Towinly, an elder simply asks. Helpers nearby see the request and come to help with whatever is needed.":
-    "Towinly-இல் மூத்தவர் கேட்டால் போதும். அருகிலுள்ள உதவியாளர்கள் கோரிக்கையைப் பார்த்து, தேவையானதில் உதவ வருவார்கள்.",
   "On a break. Trust steps and messages are paused.":
     "இடைவேளையில். நம்பிக்கைப் படிகளும் செய்திகளும் இடைநிறுத்தப்பட்டுள்ளன.",
   "On a friendship {elderName} shares, you can:":
@@ -1345,8 +1315,6 @@ export default {
     "உங்களில் யாராவது மீண்டும் தொடங்கும் வரை இந்த நபருடனான நம்பிக்கைப் படிகளையும் செய்திகளையும் இடைநிறுத்தும்",
   "Peekaboo":
     "கண்ணாமூச்சி",
-  "Peekaboo. A quiet minute with the tortoise. Play":
-    "கண்ணாமூச்சி. ஆமையுடன் ஒரு அமைதியான நிமிடம். விளையாடு",
   "People in your family":
     "உங்கள் குடும்பத்தினர்",
   "People to call if something happens":
@@ -1363,8 +1331,6 @@ export default {
     "புகைப்படம் புதுப்பிக்கப்பட்டது.",
   "Pick at least three people you trust. They must already be on your family list, and each one has to say yes before they count.":
     "நீங்கள் நம்பும் குறைந்தது மூன்று பேரைத் தேர்ந்தெடுங்கள். அவர்கள் ஏற்கனவே உங்கள் குடும்பப் பட்டியலில் இருக்க வேண்டும், ஒவ்வொருவரும் சம்மதித்த பிறகே கணக்கில் வருவார்கள்.",
-  "Play":
-    "விளையாடு",
   "Play again":
     "மீண்டும் விளையாடு",
   "Please add their name.":
@@ -1549,8 +1515,6 @@ export default {
     "இந்தக் கடிதத்தைச் சேமி",
   "Save this story":
     "இந்தக் கதையைச் சேமி",
-  "Save this to my computer":
-    "என் கணினியில் சேமி",
   "Save your one-page copy":
     "உங்கள் ஒரு பக்க நகலைச் சேமியுங்கள்",
   "Save your one-page copy to your computer, and keep it wherever your family would think to look. Do not let this app be your only copy.":
@@ -1683,8 +1647,6 @@ export default {
     "Towinly-இல் இணையுங்கள்",
   "Skip to Home":
     "முகப்புக்குச் செல்",
-  "Small daily things, like shopping, a ride, or someone to talk to, take energy that elders don't always have.":
-    "கடைக்குச் செல்வது, வாகனப் பயணம், பேச ஒருவர் போன்ற சின்னச் சின்ன அன்றாட விஷயங்களுக்கு, மூத்தவர்களிடம் எப்போதும் இல்லாத ஆற்றல் தேவைப்படுகிறது.",
   "So: any {agree} of {names}. That means {agree} of them can open it even if the other one says no.":
     "அதாவது: {names}-இல் யாராவது {agree} பேர். மற்றவர் மறுத்தாலும் அவர்களில் {agree} பேர் அதைத் திறக்கலாம்.",
   "So: any {agree} of {names}. That means {agree} of them can open it even if the others say no.":
@@ -1695,8 +1657,6 @@ export default {
     "சமூகத் தளங்கள்",
   "Someone":
     "ஒருவர்",
-  "Someone to talk to":
-    "பேச ஒருவர்",
   "Something else":
     "வேறு ஏதாவது",
   "Something is wrong on our side. Please try again in a minute.":
@@ -1827,10 +1787,6 @@ export default {
     "நீங்கள் கேட்ட உதவி",
   "The people you help":
     "நீங்கள் உதவும் நபர்கள்",
-  "The problem we solve":
-    "நாங்கள் தீர்க்கும் பிரச்சனை",
-  "The real problem is trust":
-    "உண்மையான பிரச்சனை நம்பிக்கைதான்",
   "The step counts as {parent}'s. {firstName} sees that you took it for them.":
     "அந்தப் படி {parent}-உடையதாகக் கணக்கிடப்படும். நீங்கள் அவர்களுக்காக எடுத்ததை {firstName} பார்ப்பார்.",
   "The things only you know.":
@@ -1931,12 +1887,8 @@ export default {
     "இந்த மீட்டமைப்பு இணைப்பில் குறியீடு இல்லை.",
   "This screen stopped working, and you did nothing wrong. Tap Try again.":
     "இந்தத் திரை வேலை செய்வதை நிறுத்திவிட்டது, நீங்கள் எந்தத் தவறும் செய்யவில்லை. 'மீண்டும் முயல்' என்பதைத் தட்டுங்கள்.",
-  "Three kinds of people":
-    "மூன்று வகையான நபர்கள்",
   "Time's up. No rush, try again whenever you like.":
     "நேரம் முடிந்தது. அவசரமில்லை, எப்போது வேண்டுமானாலும் மீண்டும் முயலுங்கள்.",
-  "Time, money, and life lessons to share":
-    "பகிர நேரம், பணம், வாழ்க்கைப் பாடங்கள்",
   "Title":
     "தலைப்பு",
   "To show distances again, open Settings on your phone, find Towinly, and turn Location on.":
@@ -1951,8 +1903,6 @@ export default {
     "{value}-க்கு",
   "Today":
     "இன்று",
-  "Today's elders use phones, shop online, and pay online. Tomorrow there will be many more. But the hardest parts of growing older haven't changed: feeling lonely, and not having enough energy for everyday things.":
-    "இன்றைய மூத்தவர்கள் தொலைபேசி பயன்படுத்துகிறார்கள், இணையத்தில் வாங்குகிறார்கள், பணம் செலுத்துகிறார்கள். நாளை இன்னும் பலர் இருப்பார்கள். ஆனால் முதுமையின் கடினமான பகுதிகள் மாறவில்லை: தனிமையும், அன்றாட வேலைகளுக்குப் போதிய ஆற்றல் இல்லாததும்.",
   "Too many attempts. Please try again later.":
     "அதிக முயற்சிகள். பின்னர் மீண்டும் முயலவும்.",
   "Tortoise shell game board":
@@ -1985,8 +1935,6 @@ export default {
     "Towinly மூத்தவர்களையும் இளைய உதவியாளர்களையும் ஒன்றிணைக்கும் சமூகம்; யாரும் தனிமையாக உணராமல், அன்றாட உதவி எளிதில் கிடைக்க.",
   "Towinly is small and new, so replies come from a person rather than a call centre. We answer as quickly as we can. If your message is about someone putting you or your family at risk, say so at the top and we will look at it first.":
     "Towinly சிறியதும் புதியதும்; பதில்கள் அழைப்பு மையத்திலிருந்து அல்ல, ஒரு நபரிடமிருந்து வரும். முடிந்தவரை விரைவாகப் பதிலளிக்கிறோம். உங்களையோ உங்கள் குடும்பத்தையோ ஆபத்தில் வைக்கும் ஒருவர் பற்றிய செய்தி என்றால், அதை மேலே குறிப்பிடுங்கள், முதலில் அதைப் பார்ப்போம்.",
-  "Towinly is where they meet and share, and *both* win.":
-    "Towinly-இல் அவர்கள் சந்தித்துப் பகிர்கிறார்கள், *இருவரும்* வெல்கிறார்கள்.",
   "Towinly needs photo access. You can allow it in Settings.":
     "Towinly-க்குப் புகைப்பட அணுகல் தேவை. Settings-இல் அனுமதிக்கலாம்.",
   "Towinly tortoise logo":
@@ -2047,8 +1995,8 @@ export default {
     "நம்பகமானவர்",
   "Trusted Elders":
     "நம்பகமான மூத்தவர்கள்",
-  "Trusted Friends":
-    "நம்பகமான நண்பர்கள்",
+  "Trusted Helpers":
+    "நம்பகமான உதவியாளர்கள்",
   "Trusted elder":
     "நம்பகமான மூத்தவர்",
   "Trusted friend":
@@ -2305,16 +2253,12 @@ export default {
     "ஒருநாள் அதை யார் திறக்கலாம்?",
   "Who is this for?":
     "இது யாருக்காக?",
-  "Who it's for":
-    "யாருக்காக",
   "Who opened your Sealed box":
     "உங்கள் முத்திரைப் பெட்டியைத் திறந்தவர்கள்",
   "Who should see this?":
     "இதை யார் பார்க்க வேண்டும்?",
   "Who they are to you":
     "அவர்கள் உங்களுக்கு யார்",
-  "Why Towinly":
-    "ஏன் Towinly",
   "With each new person you climb the same seven steps, points earned as that friendship grows.":
     "ஒவ்வொரு புதிய நபருடனும் அதே ஏழு படிகளை ஏறுகிறீர்கள்; அந்த நட்பு வளர வளரப் புள்ளிகள் கிடைக்கும்.",
   "Withdraw my offer":
@@ -2910,6 +2854,28 @@ export default {
   // Reunion (2026-10-26): an elder meets old classmates or colleagues again.
   "1968 to 1971":
     "1968 முதல் 1971 வரை",
+  "New password":
+    "புதிய கடவுச்சொல்",
+  "At least 8 characters.":
+    "குறைந்தது 8 எழுத்துகள்.",
+  "point":
+    "புள்ளி",
+  "1 point":
+    "1 புள்ளி",
+  "1 pt":
+    "1 புள்ளி",
+  "This reunion is not here any more.":
+    "இந்த மீள்சந்திப்பு இனி இல்லை.",
+  "No ladders in progress. Find an elder nearby and say hello.":
+    "நடைபெறும் ஏணிகள் இல்லை. அருகிலுள்ள ஒரு மூத்தவரைக் கண்டு வணக்கம் சொல்லுங்கள்.",
+  "Save a copy of this page":
+    "இந்தப் பக்கத்தின் நகலைச் சேமிக்கவும்",
+  "You find the people, one by one.":
+    "நீங்கள் ஒவ்வொருவராக ஆட்களைக் கண்டுபிடிக்கிறீர்கள்.",
+  "A day, a place, a ride for everyone. The elder approves it.":
+    "ஒரு நாள், ஒரு இடம், எல்லோருக்கும் ஒரு வாகனம். மூத்தவர் ஒப்புதல் தருகிறார்.",
+  "Everyone was home safe.":
+    "எல்லோரும் பத்திரமாக வீடு சேர்ந்தனர்.",
   "A day, a place, a ride for everyone. You approve it.":
     "ஒரு நாள், ஒரு இடம், எல்லோருக்கும் ஒரு வாகனம். நீங்கள் ஒப்புதல் தருகிறீர்கள்.",
   "A name, at least.":
@@ -3160,4 +3126,62 @@ export default {
     ". {totalMax} இல் {total} புள்ளிகள்",
   "{trustScore} pts":
     "{trustScore} புள்ளி",
+  "A photo, a checked phone number, and an ID our team reviews.":
+    "ஒரு புகைப்படம், சரிபார்க்கப்பட்ட தொலைபேசி எண், எங்கள் குழு பார்வையிடும் அடையாள அட்டை.",
+  "First, who are you joining as?":
+    "முதலில், நீங்கள் யாராகச் சேருகிறீர்கள்?",
+  "Try the demo":
+    "டெமோவை முயலுங்கள்",
+  "Yesterday":
+    "நேற்று",
+  "Search":
+    "தேடுங்கள்",
+  "Elders":
+    "பெரியவர்கள்",
+  "Helpers":
+    "உதவியாளர்கள்",
+  "Groups":
+    "குழுக்கள்",
+  "elders":
+    "பெரியவர்கள்",
+  "helpers":
+    "உதவியாளர்கள்",
+  "Remove {name}?":
+    "{name}-ஐ நீக்கவா?",
+  "They will no longer be alerted if you trigger an SOS or go inactive. You can add them again later.":
+    "நீங்கள் SOS அழுத்தினாலோ செயலற்று இருந்தாலோ அவர்களுக்கு இனி எச்சரிக்கை போகாது. பின்னர் மீண்டும் சேர்க்கலாம்.",
+  "Remove Contact":
+    "தொடர்பை நீக்கு",
+  "Leave without saving?":
+    "சேமிக்காமல் வெளியேறவா?",
+  "What you have written here will be lost.":
+    "நீங்கள் இங்கே எழுதியது அழிந்துவிடும்.",
+  "Leave":
+    "வெளியேறு",
+  "Keep writing":
+    "தொடர்ந்து எழுது",
+  "New":
+    "புதியது",
+  "Relationship":
+    "உறவு",
+  "Your message to {value} didn't send. It is kept in the chat.":
+    "{value} அவர்களுக்கான உங்கள் செய்தி அனுப்பப்படவில்லை. அது உரையாடலில் பத்திரமாக உள்ளது.",
+  "missed":
+    "தவறியது",
+  "today":
+    "இன்று",
+  "upcoming":
+    "வரவிருக்கிறது",
+  "unread":
+    "படிக்காதவை",
+  "{count} unread":
+    "{count} படிக்காதவை",
+  "now":
+    "இப்போது",
+  "{mins}m":
+    "{mins} நிமி",
+  "{hours}h":
+    "{hours} மணி",
+  "{days}d":
+    "{days} நாள்",
 };

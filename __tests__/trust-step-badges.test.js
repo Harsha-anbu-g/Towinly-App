@@ -15,6 +15,25 @@ import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
+import api from '../src/api/client';
+import ElderSeatDetail from '../src/components/trust/ElderSeatDetail';
+import HelperSeatDetail from '../src/components/trust/HelperSeatDetail';
+import MyEldersPanel from '../src/components/trust/MyEldersPanel';
+import MyHelpersPanel from '../src/components/trust/MyHelpersPanel';
+import { _resetSeenForTests, loadSeen, seedNewIds, unseenCount, unseenTokens } from '../src/lib/seenIds';
+import { seenKey } from '../src/lib/storageKeys';
+import {
+  TRUST_STEPS_CATEGORY,
+  isLadderComplete,
+  isStepAwaitingMe,
+  isStepNewsPending,
+  peopleWithNews,
+  stepNewsToken,
+  stepNewsTokens,
+  stepsAwaitingMe,
+} from '../src/lib/trustStepBadges';
+import { light } from '../src/theme/tokens';
+
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
@@ -62,25 +81,6 @@ jest.mock('../src/lib/storage', () => {
     _backing: backing,
   };
 });
-
-import api from '../src/api/client';
-import ElderSeatDetail from '../src/components/trust/ElderSeatDetail';
-import HelperSeatDetail from '../src/components/trust/HelperSeatDetail';
-import MyEldersPanel from '../src/components/trust/MyEldersPanel';
-import MyHelpersPanel from '../src/components/trust/MyHelpersPanel';
-import { _resetSeenForTests, loadSeen, seedNewIds, unseenCount, unseenTokens } from '../src/lib/seenIds';
-import { seenKey } from '../src/lib/storageKeys';
-import {
-  TRUST_STEPS_CATEGORY,
-  isLadderComplete,
-  isStepAwaitingMe,
-  isStepNewsPending,
-  peopleWithNews,
-  stepNewsToken,
-  stepNewsTokens,
-  stepsAwaitingMe,
-} from '../src/lib/trustStepBadges';
-import { light } from '../src/theme/tokens';
 
 const fs = require('fs');
 const path = require('path');
@@ -290,8 +290,8 @@ describe('the elder seat: My Helpers', () => {
       return { data: {} };
     });
     const list = await wrap(<MyHelpersPanel />);
-    // A finished ladder lives under Trusted Friends.
-    await fireEvent.press(await list.findByRole('tab', { name: 'Trusted Friends' }));
+    // A finished ladder lives under Trusted Helpers.
+    await fireEvent.press(await list.findByRole('tab', { name: 'Trusted Helpers' }));
     await list.findByText('Priya Sharma');
     await waitFor(() => list.getByRole('button', { name: 'Priya Sharma. Stage 7 of 7, Trusted. 15 of 15 points. New: fully trusted' }));
     expect(list.getAllByTestId('row-badge', HIDDEN)).toHaveLength(1);

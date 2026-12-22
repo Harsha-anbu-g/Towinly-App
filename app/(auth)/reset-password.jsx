@@ -116,7 +116,8 @@ export default function ResetPassword() {
           {tr('Choose a new password')}
         </Text>
         <PasswordInput
-          label={tr('New password (at least 8 characters)')}
+          label={tr('New password')}
+          helper={tr('At least 8 characters.')}
           value={pw}
           onChangeText={onPw}
           error={fieldErrors.pw}

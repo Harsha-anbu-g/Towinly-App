@@ -31,6 +31,13 @@ const DESTRUCTIVE_NAMES = new Set([
   'armPassOn',
   'revealSealedItem',
   'updatePhoneNumber',
+  'respondToPowerRequest',
+  'respondToFamilyRequest',
+  'respondToKeyholderAsk',
+  'confirmTrustStep',
+  'acceptHelper',
+  'unblockPerson',
+  'addEmergencyContact',
   // Stopping a reunion is the elder's exit: the organiser is told, the list stays, but the
   // reunion itself is over. removeReunionGuest is caught by the verb list above.
   'stopReunion',

@@ -7,6 +7,8 @@ import React from 'react';
 import MyJobsCard from '../src/components/home/MyJobsCard';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
+import api from '../src/api/client';
+
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
@@ -20,8 +22,6 @@ jest.mock('../src/api/client', () => ({
   setOnSessionExpired: jest.fn(),
   friendlyWriteError: (_e, fallback) => fallback,
 }));
-
-import api from '../src/api/client';
 
 const JOBS = [
   { id: 'n1', title: 'Weekly grocery run', status: 'ASSIGNED', category: 'SHOPPING', urgency: 'NORMAL', elderId: 'elder-1', elderName: 'Margaret', myApplicationStatus: 'ACCEPTED', description: 'Saturdays, around ten.' },

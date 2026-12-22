@@ -1,6 +1,7 @@
 // Avatar with initials fallback on the neutral grey bed (web: --avatar-grey).
 // expo-image (not RN core Image): disk-caches remote photos so avatars don't
 // re-download and pop in on every screen visit — kind to limited data plans.
+import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
@@ -22,12 +23,15 @@ const asText = (name) =>
 const BRACKETED = /\([^)]*\)/g;
 const LEADING_PUNCT = /^[\s"'“”‘’()[\]{}.,;:!?@#&*_\-–—/\\]+/;
 
+// A Tamil letter carries its vowel sign as a separate code point; the two are one letter.
+const firstCharacter = (word) => word.match(/^\P{M}\p{M}*/u)?.[0];
+
 function initialsOf(name) {
   return asText(name)
     .replace(BRACKETED, ' ')
     .trim()
     .split(/\s+/)
-    .map((w) => w.replace(LEADING_PUNCT, '')[0])
+    .map((w) => firstCharacter(w.replace(LEADING_PUNCT, '')))
     .filter(Boolean)
     .slice(0, 2)
     .join('')
@@ -36,6 +40,8 @@ function initialsOf(name) {
 
 export default function Avatar({ name, uri, size = 44, style }) {
   const { t, fontScaleCaps } = useTheme();
+  const [failedUri, setFailedUri] = useState(null);
+  const showPhoto = Boolean(uri) && failedUri !== uri;
   const base = {
     width: size,
     height: size,
@@ -56,9 +62,11 @@ export default function Avatar({ name, uri, size = 44, style }) {
       accessibilityRole="image"
       style={[base, style]}
     >
-      {uri ? (
+      {showPhoto ? (
         <Image
           source={{ uri }}
+          testID="avatar-photo"
+          onError={() => setFailedUri(uri)}
           cachePolicy="memory-disk"
           contentFit="cover"
           style={{ width: size, height: size }}

@@ -19,6 +19,11 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import ActionChip from '../src/components/ui/ActionChip';
+import OfferHelpList from '../src/components/needs/OfferHelpList';
+import PostedHelpList from '../src/components/needs/PostedHelpList';
+
 // Owner call 2026-08-17 (normal density): the visual box floor is 36pt —
 // ordinary app chip height. The box must still be real (measured minHeight,
 // never hitSlop, because react-native-web drops hitSlop); native targets are
@@ -45,11 +50,6 @@ jest.mock('../src/api/client', () => ({
   setOnSessionExpired: jest.fn(),
   friendlyWriteError: (_e, fallback) => fallback,
 }));
-
-import api from '../src/api/client';
-import ActionChip from '../src/components/ui/ActionChip';
-import OfferHelpList from '../src/components/needs/OfferHelpList';
-import PostedHelpList from '../src/components/needs/PostedHelpList';
 
 const wrap = (ui) =>
   render(

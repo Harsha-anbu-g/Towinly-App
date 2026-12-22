@@ -10,6 +10,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import TrustScreen from '../app/trust/index';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: (effect) => require('react').useEffect(effect, [effect]),
@@ -34,9 +37,6 @@ jest.mock('../src/context/AuthContext', () => ({
   AuthProvider: ({ children }) => children,
   useAuth: () => ({ user: { role: mockRole, userId: 'u1', emailVerified: true }, booted: true }),
 }));
-
-import api from '../src/api/client';
-import TrustScreen from '../app/trust/index';
 
 const wrap = (ui) =>
   render(

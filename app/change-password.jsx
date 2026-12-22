@@ -21,12 +21,14 @@ import Card from '../src/components/ui/Card';
 import PasswordInput from '../src/components/ui/PasswordInput';
 import Screen from '../src/components/ui/Screen';
 import SkeletonCard from '../src/components/ui/Skeleton';
+import { useAuth } from '../src/context/AuthContext';
 import { useToast } from '../src/context/ToastContext';
 import { useTheme } from '../src/theme/ThemeContext';
 import { tr } from '../src/i18n';
 
 export default function ChangePassword() {
   const { t, spacing, text, fontFamily } = useTheme();
+  const { login } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
 
@@ -82,7 +84,8 @@ export default function ChangePassword() {
         await setPassword({ newPassword: next });
         showToast(tr('Password set. Next time you can sign in with your username and password, or with Google.'), 'success');
       } else {
-        await changePassword({ currentPassword: current, newPassword: next });
+        const session = await changePassword({ currentPassword: current, newPassword: next });
+        if (session?.token) await login(session.token);
         showToast(tr('Password changed. You can use your new password next time you sign in.'), 'success');
       }
       router.back();
@@ -152,7 +155,8 @@ export default function ChangePassword() {
           )}
           <PasswordInput
             ref={nextRef}
-            label={tr('New password (at least 8 characters)')}
+            label={tr('New password')}
+            helper={tr('At least 8 characters.')}
             value={next}
             onChangeText={onNext}
             error={fieldErrors.next}

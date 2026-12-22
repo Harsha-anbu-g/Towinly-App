@@ -25,6 +25,8 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { objectionableMessage } from '../src/lib/contentFilter';
 import { clearDrafts } from '../src/lib/chatDrafts';
 
+import api from '../src/api/client';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }),
   useFocusEffect: () => {},
@@ -44,8 +46,6 @@ jest.mock('../src/context/AuthContext', () => ({
   AuthProvider: ({ children }) => children,
   useAuth: () => ({ user: { role: 'ELDER', userId: 'me', emailVerified: true }, booted: true }),
 }));
-
-import api from '../src/api/client';
 
 const conn = {
   id: 'c1',

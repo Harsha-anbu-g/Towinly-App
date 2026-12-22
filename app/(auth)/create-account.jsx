@@ -35,7 +35,7 @@ import { useTheme } from '../../src/theme/ThemeContext';
 import { spacing } from '../../src/theme/tokens';
 import { tr } from '../../src/i18n';
 
-const STRENGTH_LABELS = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+const strengthLabels = () => ['', tr('Weak'), tr('Fair'), tr('Good'), tr('Strong')];
 
 // The Terms have always said Towinly is not for under-18s, and the privacy policy
 // has always said a date of birth is collected at signup. Neither was true until
@@ -424,7 +424,7 @@ export default function CreateAccount() {
               />
             ))}
             <Text style={{ fontSize: type.meta, color: t.ink3, marginLeft: spacing[2] }}>
-              {STRENGTH_LABELS[strength]}
+              {strengthLabels()[strength]}
             </Text>
           </View>
         ) : null}

@@ -2,7 +2,7 @@
 // origin, so one sign-in should mean one session — and, more importantly, one
 // LOG OUT should mean one log out. On a shared phone, "Log out" in the app
 // leaving the website signed in is an elder-safety fault, not a nicety.
-import { KEYS, SHARED_SESSION_TOKEN } from '../src/lib/storageKeys';
+import { GOOGLE_START, KEYS, SHARED_SESSION_TOKEN } from '../src/lib/storageKeys';
 
 const loadOn = (os) => {
   let mod;
@@ -49,6 +49,11 @@ describe('webSession on the web', () => {
     win = fakeWindow();
     global.window = win;
     session = loadOn('web');
+  });
+
+  test('leaves the note the website checks when Google sends the person back', () => {
+    session.markGoogleStart();
+    expect(Number(win._store.get(GOOGLE_START))).toBeGreaterThan(0);
   });
 
   test('reads the website token', () => {

@@ -13,6 +13,11 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import FamilyHomePanel from '../src/components/family/FamilyHomePanel';
+import MyHelpersPanel from '../src/components/trust/MyHelpersPanel';
+import PausedCard from '../src/components/trust/PausedCard';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: (effect) => require('react').useEffect(effect, [effect]),
@@ -40,11 +45,6 @@ jest.mock('../src/context/AuthContext', () => ({
 // Reduce motion pins FamilyShareToggle's knob to setValue (the app
 // convention) so HelperCard renders without pending Animated timers.
 jest.mock('../src/lib/useReducedMotion', () => ({ useReducedMotion: () => true }));
-
-import api from '../src/api/client';
-import FamilyHomePanel from '../src/components/family/FamilyHomePanel';
-import MyHelpersPanel from '../src/components/trust/MyHelpersPanel';
-import PausedCard from '../src/components/trust/PausedCard';
 
 const flatten = (style) =>
   (Array.isArray(style) ? style : [style])

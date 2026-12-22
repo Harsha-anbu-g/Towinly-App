@@ -14,6 +14,8 @@ import { ToastProvider } from '../src/context/ToastContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 import { type } from '../src/theme/tokens';
 
+import api from '../src/api/client';
+
 let mockRole = 'ELDER';
 
 jest.mock('expo-router', () => ({
@@ -44,8 +46,6 @@ jest.mock('../src/lib/blockList', () => ({
   getBlocked: jest.fn(async () => []),
   filterBlocked: (list) => list,
 }));
-
-import api from '../src/api/client';
 
 const conn = (over = {}) => ({
   id: 'c1',

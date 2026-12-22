@@ -8,6 +8,12 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import FamilyShareToggle from '../src/components/family/FamilyShareToggle';
+import MyEldersPanel from '../src/components/trust/MyEldersPanel';
+import HelperSeatDetail from '../src/components/trust/HelperSeatDetail';
+import MyHelpersPanel from '../src/components/trust/MyHelpersPanel';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: (effect) => require('react').useEffect(effect, [effect]),
@@ -36,12 +42,6 @@ jest.mock('../src/context/AuthContext', () => ({
 // outside act under Jest (same call as my-family.test.js); under reduce
 // motion the knob SNAPS via setValue — the app convention (FAM-407).
 jest.mock('../src/lib/useReducedMotion', () => ({ useReducedMotion: () => true }));
-
-import api from '../src/api/client';
-import FamilyShareToggle from '../src/components/family/FamilyShareToggle';
-import MyEldersPanel from '../src/components/trust/MyEldersPanel';
-import HelperSeatDetail from '../src/components/trust/HelperSeatDetail';
-import MyHelpersPanel from '../src/components/trust/MyHelpersPanel';
 
 const wrap = (ui) =>
   render(

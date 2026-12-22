@@ -3,9 +3,8 @@
 // entry, and by the form page (create-account.jsx), which names the chosen
 // role back to the person. One list so the two pages cannot drift.
 //
-// FAM-406 (2026-07-19): FAMILY is a public signup role (web parity). The
-// Google finish-setup screen stays ELDER/HELPER — the backend rejects FAMILY
-// on the OAuth path.
+// FAM-406 (2026-07-19): FAMILY is a public signup role (web parity), here and
+// on the Google finish-setup screen.
 
 // Read twice on the role page: as the visible question and as the header a
 // screen reader lands on. One constant so a reworded question cannot leave

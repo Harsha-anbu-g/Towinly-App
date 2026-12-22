@@ -28,6 +28,9 @@ import {
 } from '../src/lib/useSafetyActions';
 import { clearDrafts } from '../src/lib/chatDrafts';
 
+import api from '../src/api/client';
+import { blockUser } from '../src/lib/blockList';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }),
   useFocusEffect: () => {},
@@ -61,9 +64,6 @@ jest.mock('../src/lib/blockList', () => ({
   getBlocked: jest.fn(async () => []),
   isBlocked: () => false,
 }));
-
-import api from '../src/api/client';
-import { blockUser } from '../src/lib/blockList';
 
 const conn = {
   id: 'c1',

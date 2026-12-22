@@ -9,7 +9,7 @@ import { Search, X } from '../icons';
 import { useTheme } from '../../theme/ThemeContext';
 import { tr } from '../../i18n';
 
-export default function SearchField({ value, onChangeText, placeholder = 'Search', label = 'Search', style }) {
+export default function SearchField({ value, onChangeText, placeholder = tr('Search'), label = tr('Search'), style }) {
   const { t, spacing, radius, type, fontScaleCaps, pressRipple } = useTheme();
   return (
     <View

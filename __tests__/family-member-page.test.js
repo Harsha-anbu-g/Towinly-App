@@ -10,6 +10,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import FamilyMemberPage from '../app/family/member/[linkId]';
+
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 let mockLinkId = 'm1';
@@ -39,9 +42,6 @@ jest.mock('../src/context/AuthContext', () => ({
 }));
 
 jest.mock('../src/lib/useReducedMotion', () => ({ useReducedMotion: () => true }));
-
-import api from '../src/api/client';
-import FamilyMemberPage from '../app/family/member/[linkId]';
 
 const wrap = (ui) =>
   render(

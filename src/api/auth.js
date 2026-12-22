@@ -166,13 +166,14 @@ export async function setPassword({ newPassword }) {
 
 /**
  * Change the signed-in account's password. The backend checks the current
- * one before accepting the new one.
+ * one before accepting the new one, and ends every log-in the account has.
  * @param {object} input
  * @param {string} input.currentPassword  the password used today
  * @param {string} input.newPassword      at least 8 characters
- * @returns {Promise<void>} resolves once changed; rejects with the axios
- *   error (response.data.message carries the reason)
+ * @returns {Promise<{token: string}|undefined>} the new log-in for this device;
+ *   rejects with the axios error (response.data.message carries the reason)
  */
 export async function changePassword({ currentPassword, newPassword }) {
-  await api.post('/auth/change-password', { currentPassword, newPassword });
+  const res = await api.post('/auth/change-password', { currentPassword, newPassword });
+  return res?.data;
 }

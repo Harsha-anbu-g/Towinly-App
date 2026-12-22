@@ -42,8 +42,6 @@ export default {
     "*Vous ne le trouvez pas?* Regardez dans votre dossier *Pourriels* ou *Indésirables*. Le courriel de vérification de Towinly y arrive souvent. Si vous le trouvez, marquez-le « Pas un pourriel » pour que les prochains arrivent dans votre boîte de réception.",
   "*Trust* Score":
     "Score de *confiance*",
-  "*Trust* is earned, not given":
-    "La *confiance* se mérite, elle ne se donne pas",
   "*We read every message.* What you write here shapes what gets built next, so tell us what helped and what got in your way.":
     "*Nous lisons chaque message.* Ce que vous écrivez ici guide la suite, alors dites-nous ce qui vous a aidé et ce qui vous a gêné.",
   "+ Add a family member":
@@ -92,18 +90,12 @@ export default {
     "Un lieu où les aînés rencontrent des plus jeunes pour de la compagnie et de l'aide au quotidien, avec un score et une échelle de confiance qui protègent chaque lien.",
   "A quiet minute with the tortoise":
     "Une minute tranquille avec la tortue",
-  "A relative who stays close, sees how their elder's friendships grow, and helps when needed.":
-    "Un proche qui reste présent, voit grandir les amitiés de son aîné et aide au besoin.",
-  "A ride":
-    "Un transport",
   "A ride to the doctor on Tuesday":
     "Un transport chez le médecin mardi",
   "A video call. You meet face to face on a screen.":
     "Un appel vidéo. Vous vous voyez face à face, à l'écran.",
   "A will decides who gets your money, your home and your things. Nothing you write on this page changes who gets what. If you have a will, please tell whoever helped you make it that this page exists.":
     "Un testament décide qui reçoit votre argent, votre maison et vos biens. Rien de ce que vous écrivez ici ne change qui reçoit quoi. Si vous avez un testament, dites à la personne qui vous a aidé à le faire que cette page existe.",
-  "A younger person who gives time, company, and a hand with everyday things.":
-    "Une personne plus jeune qui offre du temps, de la compagnie et un coup de main au quotidien.",
   "About you":
     "À propos de vous",
   "Accept":
@@ -172,8 +164,6 @@ export default {
     "Vous avez déjà un compte?",
   "An elder can invite up to five family members to stay close and step in if they are ever needed.":
     "Un aîné peut inviter jusqu'à cinq membres de sa famille pour rester proches et intervenir au besoin.",
-  "An older person looking for friendship, company, or help with daily tasks.":
-    "Une personne âgée qui cherche de l'amitié, de la compagnie ou de l'aide au quotidien.",
   "Any way you like: 1953-05-14 or 14 May 1953. Only your age shows to others.":
     "Comme vous voulez : 1953-05-14 ou 14 mai 1953. Seul votre âge est visible par les autres.",
   "Anyone":
@@ -270,8 +260,6 @@ export default {
     "Les deux",
   "Both people must agree to every step. Nothing personal, like a phone number, is shared until trust has grown.":
     "Les deux personnes doivent accepter chaque étape. Rien de personnel, comme un numéro de téléphone, n'est partagé avant que la confiance ait grandi.",
-  "Both sides win":
-    "Tout le monde y gagne",
   "Bring it back":
     "Le remettre",
   "Browse needs near you":
@@ -476,8 +464,6 @@ export default {
     "Impossible d'enregistrer ce changement. Veuillez réessayer.",
   "Create Account":
     "Créer un compte",
-  "Create account":
-    "Créer un compte",
   "Create my account":
     "Créer mon compte",
   "Create your account":
@@ -570,10 +556,6 @@ export default {
     "Mettre fin à ce lien?",
   "End this friendship?":
     "Mettre fin à cette amitié?",
-  "Energy and company":
-    "De l'énergie et de la compagnie",
-  "Energy, time, and good company":
-    "De l'énergie, du temps et de la bonne compagnie",
   "Enter a valid email address":
     "Entrez une adresse courriel valide",
   "Enter a valid phone number (10 to 15 digits)":
@@ -602,14 +584,14 @@ export default {
     "Toutes les personnes ci-dessous s'affichent quand même.",
   "Everyone in your family gets the friendships you turn on here. On a shared friendship they can:":
     "Toute votre famille voit les amitiés que vous activez ici. Sur une amitié partagée, ils peuvent :",
-  "Everyone on Towinly is one of these three.":
-    "Chaque personne sur Towinly est l'une de ces trois.",
   "Exactly as they use it on Towinly":
     "Exactement comme sur Towinly",
   "Facebook link (optional)":
     "Lien Facebook (facultatif)",
   "Failed to post. Please try again.":
     "Échec de la publication. Veuillez réessayer.",
+  "Your SOS may already have been sent. Please call your emergency contact to be sure.":
+    "Votre SOS est peut-être déjà parti. Appelez votre contact d’urgence pour en être sûr.",
   "Failed to send SOS. Please call your contacts directly.":
     "L'envoi du SOS a échoué. Appelez directement vos contacts.",
   "Fair":
@@ -688,8 +670,6 @@ export default {
     "De {name}",
   "Full name":
     "Nom complet",
-  "Full profile with ID, phone, and photo, all checked.":
-    "Profil complet avec pièce d'identité, téléphone et photo, tous vérifiés.",
   "Full-Stack Engineer · Aspiring Entrepreneur · AI-Driven Developer":
     "Ingénieur full-stack · Futur entrepreneur · Développeur axé sur l'IA",
   "Fully Trusted":
@@ -754,8 +734,6 @@ export default {
     "Gardée jusqu'après votre départ",
   "Help decide":
     "Aider à décider",
-  "Help is hard to find alone for elder people":
-    "Seul, il est difficile pour un aîné de trouver de l'aide",
   "Help posted.":
     "Demande publiée.",
   "Help with things":
@@ -984,8 +962,6 @@ export default {
     "Mettre ceci sous clé",
   "Locking it away…":
     "Mise sous clé…",
-  "Log In":
-    "Se connecter",
   "Log in":
     "Se connecter",
   "Log in to your Towinly account.":
@@ -1062,8 +1038,6 @@ export default {
     "Messagerie",
   "Met in person":
     "Rencontrés en personne",
-  "Money, care, and life advice":
-    "De l'argent, des soins et des conseils de vie",
   "Canada":
     "Canada",
   "Move a friendship forward for you":
@@ -1114,8 +1088,6 @@ export default {
     "Nouveau message de {otherUserName}",
   "New message from {value}":
     "Nouveau message de {value}",
-  "New password (at least 8 characters)":
-    "Nouveau mot de passe (au moins 8 caractères)",
   "New password must be at least 8 characters.":
     "Le nouveau mot de passe doit contenir au moins 8 caractères.",
   "New passwords do not match.":
@@ -1248,8 +1220,6 @@ export default {
     "D'accord. Rien ne change.",
   "On":
     "Activé",
-  "On Towinly, an elder simply asks. Helpers nearby see the request and come to help with whatever is needed.":
-    "Sur Towinly, l'aîné n'a qu'à demander. Les aidants des environs voient la demande et viennent aider, quel que soit le besoin.",
   "On a break. Trust steps and messages are paused.":
     "En pause. Les étapes de confiance et les messages sont suspendus.",
   "On a friendship {elderName} shares, you can:":
@@ -1344,8 +1314,6 @@ export default {
     "Suspend les étapes de confiance et les messages avec cette personne jusqu'à ce que l'un de vous reprenne",
   "Peekaboo":
     "Coucou",
-  "Peekaboo. A quiet minute with the tortoise. Play":
-    "Coucou. Une minute tranquille avec la tortue. Jouer",
   "People in your family":
     "Les personnes de votre famille",
   "People to call if something happens":
@@ -1362,8 +1330,6 @@ export default {
     "Photo mise à jour.",
   "Pick at least three people you trust. They must already be on your family list, and each one has to say yes before they count.":
     "Choisissez au moins trois personnes de confiance. Elles doivent déjà être sur votre liste de famille, et chacune doit dire oui pour compter.",
-  "Play":
-    "Jouer",
   "Play again":
     "Rejouer",
   "Please add their name.":
@@ -1548,8 +1514,6 @@ export default {
     "Enregistrer cette lettre",
   "Save this story":
     "Enregistrer cette histoire",
-  "Save this to my computer":
-    "Enregistrer sur mon ordinateur",
   "Save your one-page copy":
     "Enregistrer votre copie d'une page",
   "Save your one-page copy to your computer, and keep it wherever your family would think to look. Do not let this app be your only copy.":
@@ -1663,7 +1627,7 @@ export default {
   "Showing {num}":
     "{num} affichés",
   "Showing {who} within":
-    "{who} à moins de",
+    "Afficher les {who} à moins de",
   "Shown to helpers before you connect.":
     "Montré aux aidants avant de vous connecter.",
   "Sign In":
@@ -1682,8 +1646,6 @@ export default {
     "Rejoindre Towinly",
   "Skip to Home":
     "Aller à l'accueil",
-  "Small daily things, like shopping, a ride, or someone to talk to, take energy that elders don't always have.":
-    "Les petites choses du quotidien, comme les courses, un transport ou quelqu'un à qui parler, demandent une énergie que les aînés n'ont pas toujours.",
   "So: any {agree} of {names}. That means {agree} of them can open it even if the other one says no.":
     "Donc : n'importe quels {agree} parmi {names}. Cela veut dire que {agree} d'entre eux peuvent l'ouvrir même si l'autre dit non.",
   "So: any {agree} of {names}. That means {agree} of them can open it even if the others say no.":
@@ -1694,8 +1656,6 @@ export default {
     "Réseaux",
   "Someone":
     "Quelqu'un",
-  "Someone to talk to":
-    "Quelqu'un à qui parler",
   "Something else":
     "Autre chose",
   "Something is wrong on our side. Please try again in a minute.":
@@ -1826,10 +1786,6 @@ export default {
     "L'aide que vous avez demandée",
   "The people you help":
     "Les personnes que vous aidez",
-  "The problem we solve":
-    "Le problème que nous réglons",
-  "The real problem is trust":
-    "Le vrai problème, c'est la confiance",
   "The step counts as {parent}'s. {firstName} sees that you took it for them.":
     "L'étape compte comme celle de {parent}. {firstName} voit que vous l'avez franchie pour lui ou elle.",
   "The things only you know.":
@@ -1930,12 +1886,8 @@ export default {
     "Il manque le code de ce lien de réinitialisation.",
   "This screen stopped working, and you did nothing wrong. Tap Try again.":
     "Cet écran a cessé de fonctionner, et vous n'avez rien fait de mal. Touchez Réessayer.",
-  "Three kinds of people":
-    "Trois types de personnes",
   "Time's up. No rush, try again whenever you like.":
     "Le temps est écoulé. Rien ne presse, réessayez quand vous voulez.",
-  "Time, money, and life lessons to share":
-    "Du temps, de l'argent et des leçons de vie à partager",
   "Title":
     "Titre",
   "To show distances again, open Settings on your phone, find Towinly, and turn Location on.":
@@ -1950,8 +1902,6 @@ export default {
     "Pour {value}",
   "Today":
     "Aujourd'hui",
-  "Today's elders use phones, shop online, and pay online. Tomorrow there will be many more. But the hardest parts of growing older haven't changed: feeling lonely, and not having enough energy for everyday things.":
-    "Les aînés d'aujourd'hui utilisent le téléphone, magasinent et paient en ligne. Demain, ils seront encore plus nombreux. Mais le plus dur de vieillir n'a pas changé : la solitude, et le manque d'énergie pour les tâches du quotidien.",
   "Too many attempts. Please try again later.":
     "Trop de tentatives. Veuillez réessayer plus tard.",
   "Tortoise shell game board":
@@ -1984,8 +1934,6 @@ export default {
     "Towinly est une communauté qui rassemble des personnes âgées et de jeunes aidants, pour que personne ne se sente seul et que l'aide au quotidien soit facile à trouver.",
   "Towinly is small and new, so replies come from a person rather than a call centre. We answer as quickly as we can. If your message is about someone putting you or your family at risk, say so at the top and we will look at it first.":
     "Towinly est petit et nouveau : les réponses viennent d'une personne, pas d'un centre d'appels. Nous répondons le plus vite possible. Si votre message concerne quelqu'un qui vous met en danger, vous ou votre famille, dites-le au début et nous le traiterons en premier.",
-  "Towinly is where they meet and share, and *both* win.":
-    "Towinly, c'est là où ils se rencontrent et partagent, et où *tous les deux* gagnent.",
   "Towinly needs photo access. You can allow it in Settings.":
     "Towinly a besoin d'accéder à vos photos. Vous pouvez l'autoriser dans Réglages.",
   "Towinly tortoise logo":
@@ -2046,8 +1994,8 @@ export default {
     "De confiance",
   "Trusted Elders":
     "Aînés de confiance",
-  "Trusted Friends":
-    "Amis de confiance",
+  "Trusted Helpers":
+    "Aidants de confiance",
   "Trusted elder":
     "Aîné de confiance",
   "Trusted friend":
@@ -2304,16 +2252,12 @@ export default {
     "Qui pourra l'ouvrir un jour?",
   "Who is this for?":
     "Pour qui est-ce?",
-  "Who it's for":
-    "Pour qui",
   "Who opened your Sealed box":
     "Qui a ouvert votre coffre scellé",
   "Who should see this?":
     "Qui devrait voir ceci?",
   "Who they are to you":
     "Qui est cette personne pour vous",
-  "Why Towinly":
-    "Pourquoi Towinly",
   "With each new person you climb the same seven steps, points earned as that friendship grows.":
     "Avec chaque nouvelle personne, vous gravissez les mêmes sept étapes, et gagnez des points à mesure que l'amitié grandit.",
   "Withdraw my offer":
@@ -2909,6 +2853,28 @@ export default {
   // Reunion (2026-10-26): an elder meets old classmates or colleagues again.
   "1968 to 1971":
     "1968 à 1971",
+  "New password":
+    "Nouveau mot de passe",
+  "At least 8 characters.":
+    "Au moins 8 caractères.",
+  "point":
+    "point",
+  "1 point":
+    "1 point",
+  "1 pt":
+    "1 pt",
+  "This reunion is not here any more.":
+    "Ces retrouvailles n'existent plus.",
+  "No ladders in progress. Find an elder nearby and say hello.":
+    "Aucune échelle en cours. Trouvez un aîné près de chez vous et dites bonjour.",
+  "Save a copy of this page":
+    "Enregistrer une copie de cette page",
+  "You find the people, one by one.":
+    "Vous retrouvez les gens, un par un.",
+  "A day, a place, a ride for everyone. The elder approves it.":
+    "Un jour, un lieu, un transport pour chacun. L'aîné l'approuve.",
+  "Everyone was home safe.":
+    "Tout le monde est rentré sain et sauf.",
   "A day, a place, a ride for everyone. You approve it.":
     "Un jour, un lieu, un transport pour chacun. Vous l'approuvez.",
   "A name, at least.":
@@ -3159,4 +3125,62 @@ export default {
     ". {total} sur {totalMax} points",
   "{trustScore} pts":
     "{trustScore} pts",
+  "A photo, a checked phone number, and an ID our team reviews.":
+    "Une photo, un numéro de téléphone vérifié et une pièce d'identité examinée par notre équipe.",
+  "First, who are you joining as?":
+    "D'abord, vous vous inscrivez en tant que quoi?",
+  "Try the demo":
+    "Essayer la démo",
+  "Yesterday":
+    "Hier",
+  "Search":
+    "Rechercher",
+  "Elders":
+    "Aînés",
+  "Helpers":
+    "Aidants",
+  "Groups":
+    "Groupes",
+  "elders":
+    "aînés",
+  "helpers":
+    "aidants",
+  "Remove {name}?":
+    "Retirer {name}?",
+  "They will no longer be alerted if you trigger an SOS or go inactive. You can add them again later.":
+    "Cette personne ne sera plus alertée si vous déclenchez un SOS ou devenez inactif. Vous pourrez l'ajouter de nouveau plus tard.",
+  "Remove Contact":
+    "Retirer le contact",
+  "Leave without saving?":
+    "Quitter sans enregistrer ?",
+  "What you have written here will be lost.":
+    "Ce que vous avez écrit ici sera perdu.",
+  "Leave":
+    "Quitter",
+  "Keep writing":
+    "Continuer à écrire",
+  "New":
+    "Nouveau",
+  "Relationship":
+    "Lien de parenté",
+  "Your message to {value} didn't send. It is kept in the chat.":
+    "Votre message à {value} n'est pas parti. Il est gardé dans la discussion.",
+  "missed":
+    "manqué",
+  "today":
+    "aujourd'hui",
+  "upcoming":
+    "à venir",
+  "unread":
+    "non lu",
+  "{count} unread":
+    "{count} non lus",
+  "now":
+    "à l'instant",
+  "{mins}m":
+    "{mins} min",
+  "{hours}h":
+    "{hours} h",
+  "{days}d":
+    "{days} j",
 };

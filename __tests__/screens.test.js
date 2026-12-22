@@ -7,6 +7,12 @@ import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { AuthProvider } from '../src/context/AuthContext';
 
+import api from '../src/api/client';
+import Login from '../app/(auth)/login';
+import CreateAccount from '../app/(auth)/create-account';
+import { openPasswordStep, pressContinue } from '../test-utils/signup';
+import ChatThread from '../app/chat/[connectionId]';
+
 let mockParams = { connectionId: 'c1' };
 
 jest.mock('expo-router', () => ({
@@ -29,12 +35,6 @@ jest.mock('../src/api/client', () => ({
 
 // The demo card exercises its own API path — not under test here.
 jest.mock('../src/components/DemoAccountsCard', () => () => null);
-
-import api from '../src/api/client';
-import Login from '../app/(auth)/login';
-import CreateAccount from '../app/(auth)/create-account';
-import { openPasswordStep, pressContinue } from '../test-utils/signup';
-import ChatThread from '../app/chat/[connectionId]';
 
 const wrap = (ui) =>
   render(
@@ -60,7 +60,7 @@ afterEach(() => {
 
 test('login: empty fields show the exact web messages and fire NO api call', async () => {
   const { getByRole, getByText } = await wrap(<Login />);
-  await fireEvent.press(getByRole('button', { name: 'Log In' }));
+  await fireEvent.press(getByRole('button', { name: 'Log in' }));
   getByText('Enter your username, Gmail, or phone number');
   // 8, matching the register rule (rulebook pass) — 6 described a password
   // that cannot exist on any account.

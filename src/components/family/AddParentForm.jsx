@@ -25,7 +25,7 @@ const COPY = {
   family: {
     get title() { return tr('Add a family member'); },
     get helper() { return tr('Type their exact Towinly username, email or phone. They must say yes before anything is shared.'); },
-    relationshipLabel: 'Relationship',
+    get relationshipLabel() { return tr('Relationship'); },
     get successToast() { return tr('Request sent. It becomes a family link when they accept.'); },
   },
 };

@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { tr } from '../../i18n';
 
-export default function TrustBadge({ score, label = tr('points'), style }) {
+export default function TrustBadge({ score, label = score === 1 ? tr('point') : tr('points'), style }) {
   const { t, spacing, radius, text, fontScaleCaps } = useTheme();
   return (
     <View

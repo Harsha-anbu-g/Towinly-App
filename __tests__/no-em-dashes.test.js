@@ -30,11 +30,16 @@ const walk = (dir, out = []) => {
   return out;
 };
 
-/** @returns {{file: string, line: number, character: string, text: string}[]} */
-const renderedHits = () => {
-  const hits = [];
+function* sources() {
   for (const file of SEARCHED.flatMap((d) => walk(path.join(ROOT, d)))) {
-    const code = fs.readFileSync(file, 'utf8');
+    yield { file, code: fs.readFileSync(file, 'utf8') };
+  }
+}
+
+/** @returns {{file: string, line: number, character: string, text: string}[]} */
+const renderedHits = (files = sources()) => {
+  const hits = [];
+  for (const { file, code } of files) {
     if (!Object.keys(BANNED).some((c) => code.includes(c))) continue;
     const ast = parser.parse(code, { sourceType: 'module', plugins: ['jsx'] });
     const check = (node, value) => {
@@ -76,25 +81,14 @@ describe('words a stranger reads', () => {
   });
 
   test('the scanner reads strings and not comments, so it can actually fail', () => {
-    // Arrange - the guard above is worthless if it silently scans nothing. This
-    // proves both halves against a file written for the purpose: the dash in a
-    // comment is ignored, the identical dash in a rendered string is caught.
-    const scratch = path.join(ROOT, 'src', '__emdash_probe__.js');
-    fs.writeFileSync(
-      scratch,
-      "// a comment with an — em dash in it\nexport const A = 'a string with an — em dash';\n"
-    );
-
-    try {
-      // Act
-      const hits = renderedHits().filter((h) => h.file.includes('__emdash_probe__'));
-
-      // Assert - exactly one hit, and it is the string, not the comment.
-      expect(hits).toHaveLength(1);
-      expect(hits[0].line).toBe(2);
-      expect(hits[0].character).toBe('em dash');
-    } finally {
-      fs.unlinkSync(scratch);
-    }
+    // Probe in memory so parallel runs never write into the app's source tree.
+    const dash = String.fromCharCode(0x2014);
+    const hits = renderedHits([{
+      file: 'probe.js',
+      code: "// comment " + dash + "\nexport const A = 'text " + dash + "';",
+    }]);
+    expect(hits).toHaveLength(1);
+    expect(hits[0].line).toBe(2);
+    expect(hits[0].character).toBe('em dash');
   });
 });

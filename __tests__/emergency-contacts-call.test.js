@@ -11,6 +11,7 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { ThemeProvider } from '../src/theme/ThemeContext';
+import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import api from '../src/api/client';
 import EmergencyContacts from '../app/emergency-contacts';
@@ -42,7 +43,9 @@ const wrap = () =>
         client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })}
       >
         <ToastProvider>
-          <EmergencyContacts />
+          <ConfirmProvider>
+            <EmergencyContacts />
+          </ConfirmProvider>
         </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>

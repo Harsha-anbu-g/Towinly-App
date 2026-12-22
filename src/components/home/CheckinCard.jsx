@@ -83,7 +83,7 @@ function WeekStrip({ week }) {
           key={i}
           accessible
           accessibilityLabel={`${d.label}: ${
-            d.done ? tr('checked in') : d.today ? 'today' : d.future ? 'upcoming' : 'missed'
+            d.done ? tr('checked in') : d.today ? tr('today') : d.future ? tr('upcoming') : tr('missed')
           }`}
           style={{ flex: 1, alignItems: 'center', gap: 4 }}
         >

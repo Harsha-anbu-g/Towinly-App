@@ -14,6 +14,9 @@
 // than the cap is stored whole. That is deliberate: keeping it whole is what
 // makes the early return reachable on the next call. Storage still cannot grow
 // without bound, because the batch is whatever one screen currently shows.
+import { capTokens, loadSeen, markSeen, unseenCount, _resetSeenForTests } from '../src/lib/seenIds';
+import { seenKey } from '../src/lib/storageKeys';
+
 jest.mock('../src/lib/storage', () => {
   const backing = new Map();
   return {
@@ -28,9 +31,6 @@ jest.mock('../src/lib/storage', () => {
     _backing: backing,
   };
 });
-
-import { capTokens, loadSeen, markSeen, unseenCount, _resetSeenForTests } from '../src/lib/seenIds';
-import { seenKey } from '../src/lib/storageKeys';
 
 // requireMock, not `import * as Store`: the `_backing` handle below lives only
 // on the mock, and a static namespace import makes eslint's import/namespace

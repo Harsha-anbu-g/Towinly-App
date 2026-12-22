@@ -11,6 +11,7 @@
 // by a reviewer. HARD-116.
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const STORE = path.join(ROOT, 'docs', 'store');
@@ -19,6 +20,16 @@ const docs = fs
   .readdirSync(STORE)
   .filter((f) => f.endsWith('.md'))
   .map((f) => ({ name: f, text: fs.readFileSync(path.join(STORE, f), 'utf8') }));
+
+const notCheckedOut = (rel) => {
+  if (rel.startsWith('docs/') && !rel.startsWith('docs/store/')) return true;
+  try {
+    execFileSync('git', ['check-ignore', '-q', rel], { cwd: ROOT });
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8'));
@@ -156,7 +167,7 @@ describe('citations survive the next edit', () => {
         // bare docs/ path resolves against either.
         const here = fs.existsSync(path.join(ROOT, rel));
         const above = fs.existsSync(path.join(ROOT, '..', rel));
-        if (!here && !above) missing.push(`${l.where}: ${m[1]}`);
+        if (!here && !above && !(process.env.CI && notCheckedOut(rel))) missing.push(`${l.where}: ${m[1]}`);
       }
     }
     expect(missing).toEqual([]);

@@ -27,17 +27,8 @@ test('each role lands on its own first screen', () => {
   expect(entryRouteFor({ user: { role: 'FAMILY' }, onboarded: true })).toBe('/(tabs)/home');
 });
 
-test('story is 7 chapters in the website order', () => {
-  // Family joined the walk upstream (web 15046a5): chapter 6 before Why.
-  expect(CHAPTERS.map((c) => c.label)).toEqual([
-    'Welcome',
-    "Who it's for",
-    'The problem we solve',
-    'The real problem is trust',
-    'One step at a time',
-    'Family stays close',
-    'Why Towinly',
-  ]);
+test('story is the four website parts, in order', () => {
+  expect(CHAPTERS.map((c) => c.key)).toEqual(['welcome', 'trust', 'rooting', 'family']);
 });
 
 test('rooting ladder is the 7 website stages, in order', () => {
@@ -54,9 +45,7 @@ test('rooting ladder is the 7 website stages, in order', () => {
 
 test('copy is verbatim from landingContent.jsx (spot checks)', () => {
   expect(COPY.welcome.lead).toBe('Connecting generations, building trust.');
-  expect(COPY.people.cards[0].body).toBe(
-    'An older person looking for friendship, company, or help with daily tasks.'
-  );
+  expect(COPY.trust.cards[0].body).toBe('A photo, a checked phone number, and an ID our team reviews.');
   expect(COPY.trust.note).toBe(
     'Each person you help can earn you a maximum of 15 points, so your score grows with every help you finish.'
   );
@@ -68,9 +57,4 @@ test('copy is verbatim from landingContent.jsx (spot checks)', () => {
   expect(COPY.rooting.note).toBe(
     'Both people must agree to every step. Nothing personal, like a phone number, is shared until trust has grown.'
   );
-  expect(COPY.why.exchange[1]).toEqual({
-    role: 'Helpers',
-    have: 'Energy, time, and good company',
-    need: 'Money, care, and life advice',
-  });
 });

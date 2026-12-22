@@ -6,7 +6,8 @@
 // superseded by that pick. Trust only renders once the score is known, so
 // there is no flash of "undefined".
 import { useRouter } from 'expo-router';
-import { Bell, ShieldCheck } from '../icons';
+import { Bell } from '../icons';
+import TrustShell from '../TrustShell';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { tr } from '../../i18n';
@@ -96,12 +97,12 @@ export default function NavRow({ trustScore, onAlerts, alertCount = 0, style }) 
             label={tr('{trustScore} trust points. Open your Trust Score page', { trustScore })}
             onPress={() => router.push('/trust')}
           >
-            <ShieldCheck size={22} color={t.trustGold} strokeWidth={1.8} />
+            <TrustShell size={22} color={t.trustGold} strokeWidth={1.8} />
             <Text
               maxFontSizeMultiplier={fontScaleCaps.chrome}
               style={{ fontSize: type.meta, fontWeight: '700', color: t.trustGold, fontVariant: ['tabular-nums'] }}
             >
-              {tr('{trustScore} pts', { trustScore })}
+              {trustScore === 1 ? tr('1 pt') : tr('{trustScore} pts', { trustScore })}
             </Text>
           </IconTarget>
         ) : null}

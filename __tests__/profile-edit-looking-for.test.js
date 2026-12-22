@@ -59,7 +59,7 @@ const ELDER_ME = {
 };
 
 async function wrap() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
   return await render(
     <ThemeProvider>
       <QueryClientProvider client={qc}>

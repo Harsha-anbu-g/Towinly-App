@@ -19,6 +19,11 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ token: 'tok-1' }),
 }));
 
+jest.mock('../src/context/AuthContext', () => ({
+  __esModule: true,
+  useAuth: () => ({ user: { userId: 'eld-1' }, login: jest.fn() }),
+}));
+
 jest.mock('../src/api/client', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
@@ -63,7 +68,7 @@ test('change-password: a keystroke leaves every field holding the same handler',
   // Arrange
   const labels = [
     'Current password',
-    'New password (at least 8 characters)',
+    'New password',
     'Re-enter new password',
   ];
   const r = await wrap(<ChangePassword />);
@@ -80,11 +85,11 @@ test('change-password: a keystroke leaves every field holding the same handler',
 
 test('reset-password: a keystroke leaves every field holding the same handler', async () => {
   // Arrange
-  const labels = ['New password (at least 8 characters)', 'Re-enter new password'];
+  const labels = ['New password', 'Re-enter new password'];
   const r = await wrap(<ResetPassword />);
 
   // Act
-  await fireEvent.changeText(r.getByLabelText('New password (at least 8 characters)'), 'longenough1');
+  await fireEvent.changeText(r.getByLabelText('New password'), 'longenough1');
 
   // Assert
   for (const label of labels) {

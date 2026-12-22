@@ -22,13 +22,13 @@ import {
   Moon,
   PhoneCall,
   Monitor,
-  ShieldCheck,
   Star,
   Users,
   UserX,
   UsersRound,
   Vibrate,
 } from '../../src/components/icons';
+import TrustShell from '../../src/components/TrustShell';
 import { deleteMyAccount, exportMyData } from '../../src/api/account';
 import { listMyReviews } from '../../src/api/reviews';
 import { listMyConnections } from '../../src/api/connections';
@@ -331,7 +331,7 @@ export default function ProfileScreen() {
             borderTopColor: t.hairline,
           }}
         >
-          <Stat value={trust ? Math.round(trust.totalScore) : undefined} label={tr('points')} gold />
+          <Stat value={trust ? Math.round(trust.totalScore) : undefined} label={trust && Math.round(trust.totalScore) === 1 ? tr('point') : tr('points')} gold />
           <Stat value={connectionsFailed ? undefined : friendsCount} label={tr('friends')} />
           <Stat
             value={streakFailed ? undefined : (streak?.currentStreak ?? undefined)}
@@ -350,7 +350,7 @@ export default function ProfileScreen() {
           // nav bar's trust button) in the gold reserved for trust; the score
           // itself already sits in the Trust stat above, so the row no longer
           // repeats the number as its icon (owner call 2026-08-28).
-          icon={() => <ShieldCheck size={18} color={t.trustGold} strokeWidth={1.8} />}
+          icon={() => <TrustShell size={18} color={t.trustGold} strokeWidth={1.8} />}
           label={
             <Text>
               {emphasize(tr('*Trust* Score'), { color: t.trustGold, fontWeight: '600' })}

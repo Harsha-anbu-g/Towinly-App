@@ -54,7 +54,7 @@ const serve = (reunion, organisers = []) => {
 const wrap = () =>
   render(
     <ThemeProvider>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } })}>
         <ToastProvider>
           <ConfirmProvider>
             <ReunionPage />

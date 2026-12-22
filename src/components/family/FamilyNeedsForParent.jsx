@@ -19,16 +19,16 @@ import { tr } from '../../i18n';
 
 // The same everyday words the parent sees on their own form.
 const CATEGORIES = [
-  ['COMPANIONSHIP', 'Company'],
-  ['TRANSPORTATION', 'Rides'],
-  ['ERRANDS', 'Shopping'],
-  ['CLEANING', 'Cleaning'],
-  ['OTHER', 'Other'],
+  { key: 'COMPANIONSHIP', get label() { return tr('Company'); } },
+  { key: 'TRANSPORTATION', get label() { return tr('Rides'); } },
+  { key: 'ERRANDS', get label() { return tr('Shopping'); } },
+  { key: 'CLEANING', get label() { return tr('Cleaning'); } },
+  { key: 'OTHER', get label() { return tr('Other'); } },
 ];
 
 const URGENCIES = [
-  ['NORMAL', 'Normal'],
-  ['URGENT', 'Urgent'],
+  { key: 'NORMAL', get label() { return tr('Normal'); } },
+  { key: 'URGENT', get label() { return tr('Urgent'); } },
 ];
 
 const EMPTY_FORM = { title: '', description: '', category: 'COMPANIONSHIP', urgency: 'NORMAL' };
@@ -291,7 +291,7 @@ export default function FamilyNeedsForParent({
               accessibilityLabel={tr('What kind of help?')}
               style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}
             >
-              {CATEGORIES.map(([key, label]) => (
+              {CATEGORIES.map(({ key, label }) => (
                 <ChoiceChip
                   key={key}
                   label={label}
@@ -311,7 +311,7 @@ export default function FamilyNeedsForParent({
               accessibilityLabel={tr('How soon does {parent} need it?', { parent })}
               style={{ flexDirection: 'row', gap: spacing[2] }}
             >
-              {URGENCIES.map(([key, label]) => (
+              {URGENCIES.map(({ key, label }) => (
                 <ChoiceChip
                   key={key}
                   label={label}

@@ -21,6 +21,8 @@ import SealedItemForm from './SealedItemForm';
  *   saving   — true while a save is in flight
  *   releaseContactEmail — passed to the cards for the frozen refusal only
  *   onAdd({ label, body, kindHint }) → Promise, resolving when saved
+ *   onTyped()  — something has been written in the form
+ *   onStopped() — the form was closed without saving
  *   onRemove(item)
  *   onReveal(item, password) → Promise<{ label, body }>
  */
@@ -29,6 +31,8 @@ export default function SealedItems({
   saving,
   releaseContactEmail,
   onAdd,
+  onTyped,
+  onStopped,
   onRemove,
   onReveal,
 }) {
@@ -85,7 +89,15 @@ export default function SealedItems({
       ))}
 
       {adding ? (
-        <SealedItemForm saving={saving} onSave={save} onCancel={() => setAdding(false)} />
+        <SealedItemForm
+          saving={saving}
+          onTyped={onTyped}
+          onSave={save}
+          onCancel={() => {
+            setAdding(false);
+            onStopped?.();
+          }}
+        />
       ) : (
         <Button
           title={SEALED_ITEMS.add}

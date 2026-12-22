@@ -6,7 +6,7 @@
 // must NOT log them out; calling code handles it.
 // Token access is injected (setTokenGetter) so this module stays UI-free and
 // unit-testable; AuthContext wires both hooks at mount.
-import axios from 'axios';
+import axios, { create } from 'axios';
 import { API_BASE_URL } from './config';
 import { attachIdempotencyKey, settleIdempotencyKey } from '../lib/idempotency';
 import { currentLanguage, tr } from '../i18n';
@@ -33,7 +33,7 @@ export const setOnResponseSeen = (fn) => {
 // "Sending…" with no fallback message when the network silently stalls.
 const REQUEST_TIMEOUT_MS = 15_000;
 
-const api = axios.create({ baseURL: API_BASE_URL, timeout: REQUEST_TIMEOUT_MS });
+const api = create({ baseURL: API_BASE_URL, timeout: REQUEST_TIMEOUT_MS });
 
 api.interceptors.request.use((config) => {
   const token = getToken();

@@ -3,6 +3,19 @@
 // device, and a tapped notification opening the screen it is about.
 import { Platform } from 'react-native';
 
+import api from '../src/api/client';
+import { KEYS } from '../src/lib/storageKeys';
+import {
+  answerColdStartTapAsync,
+  registerForPushAsync,
+  setupForegroundHandler,
+  unregisterPushAsync,
+  queryKeysForNotification,
+  routeForNotification,
+  wireNotificationRefresh,
+  wireNotificationTaps,
+} from '../src/lib/pushNotifications';
+
 const mockNotifications = {
   setNotificationHandler: jest.fn(),
   getPermissionsAsync: jest.fn(),
@@ -32,20 +45,7 @@ jest.mock('../src/lib/storage', () => {
     __store: store,
   };
 });
-
-import api from '../src/api/client';
 const Store = jest.requireMock('../src/lib/storage');
-import { KEYS } from '../src/lib/storageKeys';
-import {
-  answerColdStartTapAsync,
-  registerForPushAsync,
-  setupForegroundHandler,
-  unregisterPushAsync,
-  queryKeysForNotification,
-  routeForNotification,
-  wireNotificationRefresh,
-  wireNotificationTaps,
-} from '../src/lib/pushNotifications';
 
 beforeEach(() => {
   jest.clearAllMocks();

@@ -112,29 +112,29 @@ test('rows already seen on a past visit are still on the list', async () => {
 test('opening the screen clears nothing: every row stays new and the bell keeps its count', async () => {
   const r = await render(tree(<UpdatesScreen />));
 
-  await waitFor(() => expect(r.getByLabelText('New. Priya wants to be your friend')).toBeTruthy());
-  r.getByLabelText('New. You and Ethan are now friends');
+  await waitFor(() => expect(r.getByLabelText(/^New\. Priya wants to be your friend/)).toBeTruthy());
+  r.getByLabelText(/^New. You and Ethan are now friends/);
 
   // Give a focus-time mark-all every chance to fire, then check it never did.
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(unseenCount(KEY, TOKENS)).toBe(2);
   expect(Store.setItemAsync).not.toHaveBeenCalled();
   // Still announced as new, still washed.
-  expect(rowStyle(r.getByLabelText('New. Priya wants to be your friend')).backgroundColor).toBe(light.blueWash);
+  expect(rowStyle(r.getByLabelText(/^New\. Priya wants to be your friend/)).backgroundColor).toBe(light.blueWash);
 });
 
 test('tapping a row clears that row only: its wash goes, the count drops by one, the list holds', async () => {
   const r = await render(tree(<UpdatesScreen />));
-  await waitFor(() => expect(r.getByLabelText('New. Priya wants to be your friend')).toBeTruthy());
+  await waitFor(() => expect(r.getByLabelText(/^New\. Priya wants to be your friend/)).toBeTruthy());
 
-  await fireEvent.press(r.getByLabelText('New. Priya wants to be your friend'));
+  await fireEvent.press(r.getByLabelText(/^New\. Priya wants to be your friend/));
 
   // That row is read: no "New" prefix, no wash, one fewer behind the bell.
-  await waitFor(() => expect(r.queryByLabelText('New. Priya wants to be your friend')).toBeNull());
-  expect(rowStyle(r.getByLabelText('Priya wants to be your friend')).backgroundColor).toBe('transparent');
+  await waitFor(() => expect(r.queryByLabelText(/^New\. Priya wants to be your friend/)).toBeNull());
+  expect(rowStyle(r.getByLabelText(/^Priya wants to be your friend/)).backgroundColor).toBe('transparent');
   await waitFor(() => expect(unseenCount(KEY, TOKENS)).toBe(1));
   // The other row is untouched, and the tap still went where the row points.
-  r.getByLabelText('New. You and Ethan are now friends');
+  r.getByLabelText(/^New. You and Ethan are now friends/);
   expect(mockPush).toHaveBeenCalledWith('/friends');
   // Persisted with only the tapped token, so the next visit agrees.
   await waitFor(() => expect(Store.setItemAsync).toHaveBeenCalledWith(KEY, JSON.stringify(['conn:c1:PENDING'])));
@@ -149,9 +149,9 @@ test('the wash spans the whole row: the list is edge to edge and each row carrie
   // report 2026-08-28: "it is like half of the tab"). The page padding is
   // zero and the row pads itself instead.
   const r = await render(tree(<UpdatesScreen />));
-  await waitFor(() => expect(r.getByLabelText('New. Priya wants to be your friend')).toBeTruthy());
+  await waitFor(() => expect(r.getByLabelText(/^New\. Priya wants to be your friend/)).toBeTruthy());
 
-  const style = rowStyle(r.getByLabelText('New. Priya wants to be your friend'));
+  const style = rowStyle(r.getByLabelText(/^New\. Priya wants to be your friend/));
   expect(style.marginHorizontal).toBeUndefined();
   expect(style.paddingHorizontal).toBe(20);
 });

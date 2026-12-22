@@ -5,6 +5,7 @@
 // grammar mistake is not part of the parity contract).
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '../src/theme/ThemeContext';
+import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import api from '../src/api/client';
 import EmergencyContacts from '../app/emergency-contacts';
@@ -33,10 +34,12 @@ const wrap = () =>
   render(
     <ThemeProvider>
       <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })}
+        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } })}
       >
         <ToastProvider>
-          <EmergencyContacts />
+          <ConfirmProvider>
+            <EmergencyContacts />
+          </ConfirmProvider>
         </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>
@@ -135,7 +138,10 @@ describe('inactivity days on the contact list', () => {
     await waitFor(() => expect(r.getByLabelText('Remove Raj')).toBeTruthy());
 
     // Act - remove, then undo from the toast.
-    await fireEvent.press(r.getByLabelText('Remove Raj'));
+    fireEvent.press(r.getByLabelText('Remove Raj'));
+    await waitFor(() => expect(r.getByText('Remove Contact')).toBeTruthy());
+    expect(api.delete).not.toHaveBeenCalled();
+    await fireEvent.press(r.getByText('Remove Contact'));
     await waitFor(() => expect(r.getByText('Undo')).toBeTruthy());
     await fireEvent.press(r.getByText('Undo'));
 

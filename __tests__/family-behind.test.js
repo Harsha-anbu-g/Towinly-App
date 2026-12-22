@@ -12,6 +12,8 @@ import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
+import api from '../src/api/client';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn() }),
   useFocusEffect: () => {},
@@ -33,8 +35,6 @@ jest.mock('../src/lib/blockList', () => ({
   getBlocked: jest.fn(async () => []),
   filterBlocked: (list) => list,
 }));
-
-import api from '../src/api/client';
 
 const conn = (over = {}) => ({
   id: 'c1',

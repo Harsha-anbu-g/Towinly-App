@@ -14,6 +14,7 @@ import GlassLens, { hasLiquidGlass, isWebGlass } from './GlassLens';
 import { haptic } from '../../lib/haptics';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 import { useTheme } from '../../theme/ThemeContext';
+import { tr } from '../../i18n';
 
 const TRACK_PAD = 4; // the track's horizontal inset the lens must respect
 const LENS_INSET = 5; // top/bottom air inside the 40pt slot
@@ -95,7 +96,7 @@ export default function SegmentedControl({ segments, value, onChange, style }) {
               // 2026-08-28, Posted Help's "Waiting 3 1"). Keep the props —
               // owner calls on counts have flipped twice.
               seg.badge > 0
-                ? `${seg.label}, ${seg.count != null ? `${seg.count}, ` : ''}${seg.badge} ${seg.badgeNoun ?? 'unread'}`
+                ? `${seg.label}, ${seg.count != null ? `${seg.count}, ` : ''}${seg.badge} ${seg.badgeNoun ?? tr('unread')}`
                 : seg.count != null
                   ? `${seg.label}, ${seg.count}`
                   : seg.label
@@ -140,9 +141,10 @@ export default function SegmentedControl({ segments, value, onChange, style }) {
               }}
             >
               <Text
-                numberOfLines={1}
+                numberOfLines={2}
                 maxFontSizeMultiplier={fontScaleCaps.chrome}
                 style={{
+                  textAlign: 'center',
                   // meta, not caption — these are navigation labels (rulebook pass)
                   fontSize: type.meta,
                   fontWeight: '600',

@@ -66,7 +66,7 @@ function UpdateRow({ item, isNew, onOpen }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${isNew ? 'New. ' : ''}${item.title}`}
+      accessibilityLabel={[isNew ? tr('New') : '', item.title, item.body, item.at ? timeAgo(item.at) : ''].filter(Boolean).join('. ')}
       onPress={() => onOpen(item)}
       style={({ pressed }) => ({
         flexDirection: 'row',

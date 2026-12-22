@@ -20,7 +20,7 @@ import Screen from '../../src/components/ui/Screen';
 import SkeletonCard from '../../src/components/ui/Skeleton';
 import { useConfirm } from '../../src/context/ConfirmContext';
 import { useToast } from '../../src/context/ToastContext';
-import { STEP_EXPLAINS, STEP_NAMES, nextAction, stepIndex } from '../../src/lib/reunionSteps';
+import { STEP_NAMES, nextAction, stepExplain, stepIndex } from '../../src/lib/reunionSteps';
 import { writeErrorLine } from '../../src/lib/writeErrorLine';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
@@ -37,7 +37,7 @@ export default function ReunionPage() {
   const queryClient = useQueryClient();
   const [thankYou, setThankYou] = useState('');
 
-  const { data: reunion, isLoading, isError, refetch } = useQuery({
+  const { data: reunion, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['reunion', id],
     queryFn: () => getReunion(id),
     enabled: !!id,
@@ -50,7 +50,7 @@ export default function ReunionPage() {
     },
     onError: (err) => showToast(writeErrorLine(err, tr('Could not do that right now. Please try again.')), 'error'),
   };
-  const advance = useMutation({ mutationFn: () => advanceReunion(id), ...settle });
+  const advance = useMutation({ mutationFn: () => advanceReunion(id, reunion?.step), ...settle });
   const close = useMutation({ mutationFn: () => closeReunion({ reunionId: id, thankYou: thankYou.trim() }), ...settle });
   const stop = useMutation({ mutationFn: () => stopReunion(id), ...settle });
   const stepDown = useMutation({
@@ -66,7 +66,7 @@ export default function ReunionPage() {
   if (isLoading || !reunion) {
     return (
       <Screen back title={tr('Reunion')} onRefresh={refetch}>
-        {isError ? <LoadError what={tr('this reunion')} onRetry={refetch} /> : <SkeletonCard lines={4} />}
+        {isError ? <LoadError what={tr('this reunion')} gone={error?.response?.status === 404 ? tr('This reunion is not here any more.') : null} onRetry={refetch} /> : <SkeletonCard lines={4} />}
       </Screen>
     );
   }
@@ -126,7 +126,7 @@ export default function ReunionPage() {
         </Text>
         <ReunionLadder stepIndex={idx} done={done} style={{ marginTop: spacing[2] }} />
         <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 24, marginTop: spacing[3] }}>
-          {stopped ? tr('This reunion was stopped.') : tr(STEP_EXPLAINS[idx])}
+          {stopped ? tr('This reunion was stopped.') : stepExplain(idx, isElder)}
         </Text>
       </View>
 

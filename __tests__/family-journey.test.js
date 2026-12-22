@@ -19,6 +19,8 @@ import FamilyHomePanel from '../src/components/family/FamilyHomePanel';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
+import api from '../src/api/client';
+
 const mockPush = jest.fn();
 
 jest.mock('expo-router', () => ({
@@ -38,8 +40,6 @@ jest.mock('../src/api/client', () => ({
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({ user: { role: 'FAMILY', userId: 'fam-1', emailVerified: true }, booted: true }),
 }));
-
-import api from '../src/api/client';
 
 const LINKS = {
   activeLinks: [

@@ -3,11 +3,19 @@
 // strip (web StreakCard.jsx) and the age card, "X days you have lived" plus
 // "Y years, M months, D days old", computed from date of birth (web
 // Streaks.jsx computeAge). Wording pinned to the website exactly.
+import { localToday } from '../src/lib/localDate';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
+
+import api from '../src/api/client';
+import { checkInToday, getMyStreak } from '../src/api/streaks';
+import { getMyProfile } from '../src/api/profile';
+import { computeAge } from '../src/lib/streaks';
+import AgeCard from '../src/components/home/AgeCard';
+import CheckinCard from '../src/components/home/CheckinCard';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({
@@ -28,13 +36,6 @@ jest.mock('../src/api/client', () => ({
   setTokenGetter: jest.fn(),
   setOnSessionExpired: jest.fn(),
 }));
-
-import api from '../src/api/client';
-import { checkInToday, getMyStreak } from '../src/api/streaks';
-import { getMyProfile } from '../src/api/profile';
-import { computeAge } from '../src/lib/streaks';
-import AgeCard from '../src/components/home/AgeCard';
-import CheckinCard from '../src/components/home/CheckinCard';
 
 const wrap = (ui) =>
   render(
@@ -69,14 +70,14 @@ describe('streaks + profile API modules (Rule 6 named tools)', () => {
   test('getMyStreak reads /streaks/me', async () => {
     api.get.mockResolvedValueOnce({ data: { currentStreak: 2, longestStreak: 9 } });
     const streak = await getMyStreak();
-    expect(api.get).toHaveBeenCalledWith('/streaks/me');
+    expect(api.get).toHaveBeenCalledWith('/streaks/me', { params: { date: localToday() } });
     expect(streak).toEqual({ currentStreak: 2, longestStreak: 9 });
   });
 
   test('checkInToday posts /streaks/checkin', async () => {
     api.post.mockResolvedValueOnce({ data: { alreadyCheckedIn: true, currentStreak: 3 } });
     const streak = await checkInToday();
-    expect(api.post).toHaveBeenCalledWith('/streaks/checkin');
+    expect(api.post).toHaveBeenCalledWith('/streaks/checkin', null, { params: { date: localToday() } });
     expect(streak).toEqual({ alreadyCheckedIn: true, currentStreak: 3 });
   });
 

@@ -29,8 +29,6 @@ import { buildSheet, sheetAsText, sheetFileName } from '../../src/lib/passOnShee
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
 
-/** On a phone there is no "my computer" — the honest verb is keeping a copy. */
-const SAVE_LABEL = Platform.OS === 'web' ? SHEET.save : 'Save a copy of this page';
 
 export default function PassOnSheet() {
   const { t, text, type, fontFamily, spacing } = useTheme();
@@ -110,7 +108,7 @@ export default function PassOnSheet() {
             <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 22 }}>
               {lastSavedAt ? SHEET.lastSaved(onDayInFull(lastSavedAt)) : SHEET.neverSaved}
             </Text>
-            <Button title={tr(SAVE_LABEL)} onPress={save} style={{ marginTop: spacing[3] }} />
+            <Button title={tr('Save a copy of this page')} onPress={save} style={{ marginTop: spacing[3] }} />
           </Card>
 
           <Text

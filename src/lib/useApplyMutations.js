@@ -12,6 +12,7 @@ export function useApplyMutations() {
   const queryClient = useQueryClient();
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['needs-open'] });
+    queryClient.invalidateQueries({ queryKey: ['needs-nearby'] });
     queryClient.invalidateQueries({ queryKey: ['needs-applications'] });
   };
 

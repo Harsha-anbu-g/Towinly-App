@@ -13,6 +13,7 @@ import { registerServiceWorker } from '../src/lib/registerServiceWorker';
 import FontGate from '../src/components/FontGate';
 import OfflineBanner from '../src/components/OfflineBanner';
 import PushRegistrar from '../src/components/PushRegistrar';
+import SignedOutGuard from '../src/components/SignedOutGuard';
 import LiveRegion from '../src/components/ui/LiveRegion';
 import { ErrorFallback } from '../src/components/AppErrorBoundary';
 import SplashRelease from '../src/components/SplashRelease';
@@ -91,6 +92,7 @@ function ThemedShell() {
           region created at the same moment as its text is routinely missed. */}
       <LiveRegion />
       <OfflineBanner />
+      <SignedOutGuard />
       <Stack
         screenOptions={{
           headerShown: false,

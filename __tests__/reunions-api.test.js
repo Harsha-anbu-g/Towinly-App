@@ -117,10 +117,10 @@ test('setReunionPlan puts the five plan fields', async () => {
 
 test('advanceReunion, stopReunion and stepDownFromReunion post to their verbs', async () => {
   api.post.mockResolvedValue({ data: {} });
-  await advanceReunion('r1');
+  await advanceReunion('r1', 'GUESTS');
   await stopReunion('r1');
   await stepDownFromReunion('r1');
-  expect(api.post).toHaveBeenNthCalledWith(1, '/reunions/r1/advance');
+  expect(api.post).toHaveBeenNthCalledWith(1, '/reunions/r1/advance', null, { params: { from: 'GUESTS' } });
   expect(api.post).toHaveBeenNthCalledWith(2, '/reunions/r1/stop');
   expect(api.post).toHaveBeenNthCalledWith(3, '/reunions/r1/step-down');
 });

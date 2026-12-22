@@ -15,6 +15,8 @@ import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
+import api from '../src/api/client';
+
 let mockParams = {};
 let mockRedirects = [];
 
@@ -44,8 +46,6 @@ jest.mock('../src/api/client', () => ({
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({ user: { role: 'FAMILY', userId: 'me', emailVerified: true }, booted: true }),
 }));
-
-import api from '../src/api/client';
 
 const conn = {
   id: 'c1',
@@ -133,4 +133,16 @@ test('following the redirect opens the family updates thread, not the private on
   await waitFor(() =>
     expect(api.get).toHaveBeenCalledWith('/messages/c1?size=50&channel=FAMILY_UPDATES')
   );
+});
+
+test.each(['family', 'FAMILY_UPDATES'])('reading %s notes leaves private messages unread', async channel => {
+  mockParams = { connectionId: 'c1', channel };
+  const note = { id: 'note', senderId: 'another', content: 'A shared note', createdAt: new Date().toISOString() };
+  api.get.mockImplementation(async url => ({
+    data: url === '/connections' ? [conn] : { content: [note] },
+  }));
+  api.post.mockResolvedValue({});
+  const screen = await wrap(<ChatThread />);
+  await screen.findByText('A shared note');
+  expect(api.post).not.toHaveBeenCalledWith('/messages/c1/seen');
 });

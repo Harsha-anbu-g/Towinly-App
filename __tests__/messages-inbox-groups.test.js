@@ -12,6 +12,8 @@ import MessagesInbox from '../app/(tabs)/messages';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
+import api from '../src/api/client';
+
 const mockPush = jest.fn();
 let mockRole = 'HELPER';
 
@@ -37,8 +39,6 @@ jest.mock('../src/lib/blockList', () => ({
   getBlocked: jest.fn(async () => []),
   filterBlocked: (list) => list,
 }));
-
-import api from '../src/api/client';
 
 const conn = (over = {}) => ({
   id: 'c1',
@@ -187,7 +187,7 @@ test('a shared friendship surfaces its group updates thread under Groups', async
   r.getByText('Rosa & Priya'); // a parent's thread, readable as family
   r.getByText('You & Margaret'); // my own shared friendship's thread
 
-  await fireEvent.press(r.getByLabelText('Group: Rosa & Priya'));
+  await fireEvent.press(r.getByLabelText(/^Group: Rosa & Priya/));
   expect(mockPush).toHaveBeenCalledWith('/chat/c9?channel=family');
 });
 
@@ -244,4 +244,21 @@ test('a single row still shows how many messages that one person sent', async ()
 
   await r.findByText('Priya');
   r.getByText('2'); // the row's own badge, unchanged
+});
+
+test('a row reads out who, how many unread, the last words and when', async () => {
+  mockRole = 'ELDER';
+  stubGet([
+    conn({
+      id: 'h1',
+      otherUserName: 'Priya',
+      otherUserRole: 'HELPER',
+      unreadCount: 2,
+      lastMessagePreview: 'See you at four',
+      lastMessageAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+    }),
+  ]);
+  const r = await wrap(<MessagesInbox />);
+
+  await r.findByLabelText('Chat with Priya. 2 unread. See you at four. 5m');
 });

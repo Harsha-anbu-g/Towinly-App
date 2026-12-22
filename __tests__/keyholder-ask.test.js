@@ -5,12 +5,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render } from '@testing-library/react-native';
 import KeyholderAsk from '../src/components/passon/KeyholderAsk';
 import { ThemeProvider } from '../src/theme/ThemeContext';
+import api from '../src/api/client';
 
 jest.mock('../src/api/client', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(async () => ({ data: {} })) },
 }));
-import api from '../src/api/client';
 
 const wrap = (ui) =>
   render(

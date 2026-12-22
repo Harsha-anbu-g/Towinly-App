@@ -19,14 +19,20 @@ import Input from '../ui/Input';
  * Props:
  *   saving — disables the buttons while the save is in flight
  *   onSave({ label, body, kindHint })
+ *   onTyped() — the person has written something
  *   onCancel()
  */
-export default function SealedItemForm({ saving, onSave, onCancel }) {
+export default function SealedItemForm({ saving, onTyped, onSave, onCancel }) {
   const { t, text, spacing } = useTheme();
   const [label, setLabel] = useState('');
   const [body, setBody] = useState('');
   const [kindHint, setKindHint] = useState(null);
   const [problem, setProblem] = useState('');
+
+  const typing = (setWords) => (words) => {
+    onTyped?.();
+    setWords(words);
+  };
 
   function submit() {
     if (!label.trim()) return setProblem(SEALED_ITEMS.needsName);
@@ -47,7 +53,7 @@ export default function SealedItemForm({ saving, onSave, onCancel }) {
         <Input
           label={SEALED_ITEMS.namePrompt}
           value={label}
-          onChangeText={setLabel}
+          onChangeText={typing(setLabel)}
           placeholder={SEALED_ITEMS.namePlaceholder}
           maxLength={120}
         />
@@ -56,7 +62,7 @@ export default function SealedItemForm({ saving, onSave, onCancel }) {
       <Input
         label={SEALED_ITEMS.bodyPrompt}
         value={body}
-        onChangeText={setBody}
+        onChangeText={typing(setBody)}
         maxLength={20000}
         multiline
         inputStyle={{ minHeight: 150 }}

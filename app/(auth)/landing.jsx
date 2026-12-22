@@ -9,7 +9,6 @@ import {
   Armchair,
   BadgeCheck,
   Bell,
-  Car,
   Coffee,
   Eye,
   HandHeart,
@@ -17,7 +16,6 @@ import {
   MessageCircle,
   Phone,
   Share2,
-  ShoppingBag,
   Star,
   TrendingUp,
   Users,
@@ -41,21 +39,6 @@ import LanguagePicker from '../../src/components/LanguagePicker';
 // words: the names live in one file now (HARD-110). The last rung is the goal
 // marker and draws the tortoise instead of an icon.
 const STAGE_ICONS = [Link2, MessageCircle, Phone, Video, Share2, Coffee];
-
-function Chapter({ n, label }) {
-  const { t, type } = useTheme();
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, justifyContent: 'center', marginBottom: 20 }}>
-      <Text style={{ fontSize: 14, fontWeight: '600', color: t.inkSlate, fontVariant: ['tabular-nums'], letterSpacing: 0.5 }}>
-        {String(n).padStart(2, '0')}
-      </Text>
-      <View style={{ width: 26, height: 1, backgroundColor: t.border }} />
-      <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.inkFaint2, letterSpacing: 1.4, textTransform: 'uppercase' }}>
-        {label}
-      </Text>
-    </View>
-  );
-}
 
 function Title({ children }) {
   const { t, fontFamily } = useTheme();
@@ -123,15 +106,64 @@ function MiniCard({ title, badge, stars, Icon, children }) {
 }
 
 // One slide of the story. Index picks the layout; copy comes from COPY.
-function Slide({ index }) {
+const ROLE_DOORS = [
+  { role: 'ELDER', Icon: Armchair, label: () => tr('Elder') },
+  { role: 'HELPER', Icon: HandHeart, label: () => tr('Helper') },
+  { role: 'FAMILY', Icon: Users, label: () => tr('Family') },
+];
+
+function RoleDoors({ onRole, onDemo }) {
+  const { t, radius, type } = useTheme();
+  return (
+    <View style={{ alignSelf: 'stretch', marginTop: 24 }}>
+      <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, textAlign: 'center', marginBottom: 12 }}>
+        {tr('First, who are you joining as?')}
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+        {ROLE_DOORS.map(({ role, Icon, label }) => (
+          <Pressable
+            key={role}
+            accessibilityRole="button"
+            onPress={() => onRole(role)}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              minHeight: 48,
+              paddingHorizontal: 20,
+              borderRadius: radius.pill,
+              borderWidth: 1.5,
+              borderColor: t.blueSoft,
+              backgroundColor: t.canvas,
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <Icon size={18} strokeWidth={2} color={t.blueDeep} />
+            <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep }}>{label()}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onDemo}
+        style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', marginTop: 8, opacity: pressed ? 0.6 : 1 })}
+      >
+        <Text style={{ fontSize: type.body, color: t.inkSlate, textAlign: 'center' }}>
+          {tr('Just want to see how it works?')}{' '}
+          <Text style={{ fontWeight: '600', color: t.blueDeep }}>{tr('Try the demo')}</Text>
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function Slide({ index, onRole, onDemo }) {
   const { t, radius, type, fontFamily } = useTheme();
-  const c = CHAPTERS[index];
+  const key = CHAPTERS[index].key;
 
   return (
     <View style={{ paddingHorizontal: 28, paddingRight: 52, paddingVertical: 12 }}>
-      <Chapter n={c.n} label={c.label} />
-
-      {index === 0 && (
+      {key === 'welcome' && (
         <View style={{ alignItems: 'center' }}>
           <IntroBrandLockup size={58} wordStyle={{ fontSize: 26, fontWeight: '600', color: t.ink, letterSpacing: -0.6 }} />
           <Text style={{ fontFamily: fontFamily.display, fontSize: 34, color: t.ink, letterSpacing: -0.7, lineHeight: 38, textAlign: 'center', marginTop: 24, marginBottom: 16 }}>
@@ -142,47 +174,15 @@ function Slide({ index }) {
           </Text>
           <Text style={{ fontSize: type.body, color: t.ink2, lineHeight: 22, textAlign: 'center' }}>{COPY.welcome.body}</Text>
           {/* First thing a newcomer can do: pick the language the rest is told in. */}
+          <RoleDoors onRole={onRole} onDemo={onDemo} />
           <LanguagePicker variant="inline" style={{ marginTop: 20 }} />
         </View>
       )}
 
-      {index === 1 && (
-        <View>
-          <Title>{COPY.people.title}</Title>
-          <Lead>{COPY.people.lead}</Lead>
-          <View style={{ gap: 12 }}>
-            {COPY.people.cards.map((card, i) => (
-              <MiniCard key={card.title} title={card.title} Icon={[Armchair, HandHeart, Users][i]}>
-                {card.body}
-              </MiniCard>
-            ))}
-          </View>
-        </View>
-      )}
-
-      {index === 2 && (
-        <View>
-          <Title>{COPY.solves.title}</Title>
-          <Lead>{COPY.solves.lead}</Lead>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginBottom: 16 }}>
-            {COPY.solves.chips.map((chip) => tr(chip)).map((label, i) => {
-              const Icon = [ShoppingBag, Car, MessageCircle][i];
-              return (
-                <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 16 }}>
-                  <Icon size={15} strokeWidth={2} color={t.blueTeal} />
-                  <Text style={{ fontSize: type.body, fontWeight: '500', color: t.inkSlate }}>{label}</Text>
-                </View>
-              );
-            })}
-          </View>
-          <Text style={{ fontSize: type.body, color: t.ink2, lineHeight: 22, textAlign: 'center' }}>{COPY.solves.body}</Text>
-        </View>
-      )}
-
-      {index === 3 && (
+      {key === 'trust' && (
         <View>
           <Title>
-            {emphasize(tr('*Trust* is earned, not given'), { color: t.trustGold })}
+            <Text style={{ color: t.trustGold }}>{tr('Trust Score')}</Text>
           </Title>
           <Lead>{COPY.trust.lead}</Lead>
           <View style={{ gap: 8, marginBottom: 12 }}>
@@ -204,7 +204,7 @@ function Slide({ index }) {
         </View>
       )}
 
-      {index === 4 && (
+      {key === 'rooting' && (
         <View>
           <Title>
             {emphasize(tr('Rooting (*Trust* Ladder): how trust grows'), { color: t.trustGold })}
@@ -257,7 +257,7 @@ function Slide({ index }) {
       )}
 
       {/* Family stays close (web 15046a5): the elder is always in charge. */}
-      {index === 5 && (
+      {key === 'family' && (
         <View>
           <Title>{COPY.family.title}</Title>
           <Lead>{COPY.family.lead}</Lead>
@@ -272,37 +272,6 @@ function Slide({ index }) {
         </View>
       )}
 
-      {index === 6 && (
-        <View>
-          <Title>{COPY.why.title}</Title>
-          <Lead>{COPY.why.lead}</Lead>
-          <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: 14, overflow: 'hidden', marginBottom: 16 }}>
-            {COPY.why.exchange.map(({ role, have, need }, i) => {
-              const Icon = i === 0 ? Armchair : HandHeart;
-              return (
-                <View key={role} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: t.border }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: t.surface2, paddingVertical: 8 }}>
-                    <Icon size={15} strokeWidth={2.1} color={t.inkSlate} />
-                    <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{role}</Text>
-                  </View>
-                  {[
-                    ['Have', have],
-                    ['Need', need],
-                  ].map(([label, textValue]) => (
-                    <View key={label} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, paddingHorizontal: 16, borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.canvas }}>
-                      <Text style={{ fontSize: 11, fontWeight: '600', color: t.inkSlate, width: 44, paddingTop: 2 }}>{label}</Text>
-                      <Text style={{ fontSize: type.meta, color: t.ink2, lineHeight: 19, flex: 1 }}>{textValue}</Text>
-                    </View>
-                  ))}
-                </View>
-              );
-            })}
-          </View>
-          <Text style={{ fontFamily: fontFamily.display, fontSize: 19, color: t.ink, lineHeight: 26, textAlign: 'center' }}>
-            {emphasize(tr('Towinly is where they meet and share, and *both* win.'), { fontFamily: fontFamily.displayItalic })}
-          </Text>
-        </View>
-      )}
     </View>
   );
 }
@@ -442,7 +411,11 @@ export default function Landing() {
               bounces={false}
               nestedScrollEnabled
             >
-              <Slide index={i} />
+              <Slide
+                index={i}
+                onRole={(role) => go({ pathname: '/(auth)/create-account', params: { role } })}
+                onDemo={() => go('/(auth)/login')}
+              />
             </ScrollView>
             {i === last ? (
               <View style={{ paddingHorizontal: 28, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>

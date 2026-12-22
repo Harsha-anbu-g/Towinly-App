@@ -1,5 +1,6 @@
 // An SOS used to answer "sent" whether or not it reached anyone. The server now
 // reports who was reached, and these sentences must never claim more than that.
+import { onlineManager } from '@tanstack/react-query';
 import { sosFailedMessage, sosSentMessage } from '../src/lib/sosOutcome';
 
 describe('sosSentMessage', () => {
@@ -115,13 +116,26 @@ describe('sosFailedMessage', () => {
   test('lets no other answer replace the instruction to call', () => {
     expect(sosFailedMessage(refused({ message: 'Something went wrong.' }, 500))).toBe(CALL);
     expect(sosFailedMessage(refused({ message: 'Sign in to continue.' }, 403))).toBe(CALL);
-    expect(sosFailedMessage(refused('<html>Bad gateway</html>', 502))).toBe(CALL);
   });
 
   test('shows only a short plain sentence from the server, never anything else', () => {
     expect(sosFailedMessage(refused({ message: { nested: true } }, 429))).toBe(CALL);
     expect(sosFailedMessage(refused({ message: '   ' }, 429))).toBe(CALL);
     expect(sosFailedMessage(refused({ message: 'x'.repeat(5000) }, 429)).length).toBeLessThanOrEqual(200);
+  });
+
+  test('says it may be out when the answer was lost on the way', () => {
+    const MAYBE = 'Your SOS may already have been sent. Please call your emergency contact to be sure.';
+    expect(sosFailedMessage(refused('<html>Bad gateway</html>', 502))).toBe(MAYBE);
+    expect(sosFailedMessage(refused('', 504))).toBe(MAYBE);
+    expect(sosFailedMessage({ code: 'ECONNABORTED' })).toBe(MAYBE);
+    expect(sosFailedMessage({ code: 'ERR_NETWORK' })).toBe(MAYBE);
+  });
+
+  test('says it was not sent when the phone is offline', () => {
+    onlineManager.setOnline(false);
+    expect(sosFailedMessage({ code: 'ERR_NETWORK' })).toBe(CALL);
+    onlineManager.setOnline(true);
   });
 
   test('says to call the contacts when nothing came back at all', () => {

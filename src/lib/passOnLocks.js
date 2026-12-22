@@ -1,4 +1,5 @@
-import { tr } from '../i18n';
+import { dateLocale, tr } from '../i18n';
+import { parseServerDate } from './serverDate';
 /**
  * The words "What I pass on" uses, in one place.
  *
@@ -318,7 +319,6 @@ const noAddressOnTheSheet = () =>
 export const SHEET = {
   get pageTitle() { return tr('Your one-page copy'); },
   get pageLead() { return tr('This is the copy you keep outside Towinly. Save it, and put it wherever your family would think to look. Do not let this app be your only copy.'); },
-  get save() { return tr('Save this to my computer'); },
   get saved() { return tr('Saved. Now put it somewhere your family would look.'); },
   get failedToSave() { return tr('We could not save that file. Please try again.'); },
   get back() { return tr('Go back to my sealed box'); },
@@ -365,16 +365,16 @@ export const SHEET = {
 
 /** "6 August" — matches how the server says a date back to her. */
 export const onDay = (value) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  const date = parseServerDate(value);
+  if (!date) return '';
+  return date.toLocaleDateString(dateLocale('en-GB'), { day: 'numeric', month: 'long' });
 };
 
 /** "6 August 2026" — the saved copy only; a file in a drawer needs the year. */
 export const onDayInFull = (value) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = parseServerDate(value);
+  if (!date) return '';
+  return date.toLocaleDateString(dateLocale('en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
 /**

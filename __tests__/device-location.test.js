@@ -8,6 +8,16 @@
 //   - whatever the phone returns is rounded before it can reach the network
 //   - every failure resolves to a state, never a throw: this runs on a screen
 //     an elder opens to find a friend, and a crash there is the worst outcome
+import api from '../src/api/client';
+import {
+  STATUS,
+  currentStatus,
+  enableAndSave,
+  readCoarsePosition,
+  requestPermission,
+  savePosition,
+} from '../src/lib/deviceLocation';
+
 const mockLocation = {
   hasServicesEnabledAsync: jest.fn(async () => true),
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
@@ -29,16 +39,6 @@ jest.mock('../src/api/client', () => ({
   setTokenGetter: jest.fn(),
   setOnSessionExpired: jest.fn(),
 }));
-
-import api from '../src/api/client';
-import {
-  STATUS,
-  currentStatus,
-  enableAndSave,
-  readCoarsePosition,
-  requestPermission,
-  savePosition,
-} from '../src/lib/deviceLocation';
 
 beforeEach(() => {
   jest.clearAllMocks();

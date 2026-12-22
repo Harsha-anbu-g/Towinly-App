@@ -66,7 +66,7 @@ async function readDeviceList(userId) {
   }
 }
 
-const fromServer = (rows) => rows.map((row) => ({ id: row.userId, name: row.name ?? '' }));
+const fromServer = (rows) => rows.map((row) => ({ id: row.userId, name: row.name ?? '', sent: true }));
 
 // How long a phone with NOTHING cached waits for the server before answering
 // with its empty list. A fresh install gets its blocks on the first read when
@@ -74,8 +74,8 @@ const fromServer = (rows) => rows.map((row) => ({ id: row.userId, name: row.name
 const FRESH_PHONE_WAIT_MS = 800;
 
 /**
- * Asks the server for the list, sends up any ids this phone holds that the
- * server lacks, and writes the merged result into the cache. Resolves with the
+ * Asks the server for the list, sends up any block not known to have reached it
+ * (no `sent` mark), and writes the merged result into the cache. Resolves with the
  * merged list, or null when the server gave no usable answer. Never throws.
  */
 async function refreshFromServer(userId, device) {
@@ -83,9 +83,15 @@ async function refreshFromServer(userId, device) {
     const rows = await listBlockedPeople();
     if (!Array.isArray(rows)) return null; // not an answer, keep what we hold
     const serverIds = new Set(rows.map((row) => row.userId));
-    const missing = device.filter((person) => !serverIds.has(person.id)).map((person) => person.id);
+    const held = await readDeviceList(userId);
+    const missing = held.filter((person) => !person.sent && !serverIds.has(person.id)).map((person) => person.id);
     const all = missing.length ? await syncBlockedPeople(missing) : rows;
-    const merged = fromServer(Array.isArray(all) ? all : rows);
+    const answer = fromServer(Array.isArray(all) ? all : rows);
+    // The person may have blocked or unblocked someone while the answer was on its way.
+    const now = await readDeviceList(userId);
+    const justUnblocked = device.filter((person) => !isBlocked(now, person.id));
+    const justBlocked = now.filter((person) => !isBlocked(device, person.id) && !isBlocked(answer, person.id));
+    const merged = [...answer.filter((person) => !isBlocked(justUnblocked, person.id)), ...justBlocked];
     await persist(userId, merged);
     return merged;
   } catch {
@@ -100,9 +106,8 @@ async function refreshFromServer(userId, device) {
  * network is slow. The server is asked in the background and the cache updated
  * for the next read (react-query refetches on mount and focus). A phone with
  * nothing cached waits briefly for the server, so a reinstall gets its list on
- * the first read when the network is quick. Ids the phone holds that the
- * server lacks are sent up once, so a block set before the list moved to the
- * server is never lost.
+ * the first read when the network is quick. Blocks without a
+ * `sent` mark are sent up; a sent one the server lacks was unblocked elsewhere.
  * @param {string|undefined|null} userId the signed-in account
  * @returns {Promise<Array<{id: string, name: string}>>}
  */
@@ -129,6 +134,8 @@ export async function blockUser(userId, { id, name } = {}) {
   const next = list.some((person) => person.id === id) ? list : await persist(userId, [...list, { id, name: name ?? '' }]);
   try {
     await blockPerson(id);
+    const others = (await readDeviceList(userId)).filter((person) => person.id !== id);
+    return await persist(userId, [...others, { id, name: name ?? '', sent: true }]);
   } catch {
     // the phone holds the block; getBlocked sends it up once the server answers
   }

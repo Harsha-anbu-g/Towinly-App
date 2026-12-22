@@ -9,8 +9,8 @@
 // so the feed is assembled client-side from those queries, and the phone
 // remembers what has been read the same way the red tab badges do
 // (src/lib/seenIds, web b37420d). Builders are pure so tests can hold them.
-import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo } from 'react';
 import { listMyConnections } from '../api/connections';
 import { listMyHelpRequests, listMyApplications } from '../api/needs';
 import { listFamilyAlerts } from '../api/family';
@@ -18,7 +18,8 @@ import { listKeyholderAsksOfMe } from '../api/passon';
 import { listMyReviews } from '../api/reviews';
 import { useUnseenBadge, markSeen } from './seenIds';
 import { seenKey } from './storageKeys';
-import { tr } from '../i18n';
+import { parseServerDate } from './serverDate';
+import { dateLocale, tr } from '../i18n';
 
 /** The seen-state category the bell owns. Clears when Updates opens. */
 export const UPDATES_CATEGORY = 'updates';
@@ -26,19 +27,19 @@ export const UPDATES_CATEGORY = 'updates';
 /** How often the feed's queries refresh while a screen watches them. */
 const POLL_MS = 60_000;
 
-const at = (iso) => (iso ? new Date(iso).getTime() : 0);
+const at = (iso) => parseServerDate(iso)?.getTime() ?? 0;
 
 /** Relative timestamp, glanceable (same voice as the Messages inbox). */
 export const timeAgo = (ms) => {
   if (!ms) return '';
   const mins = Math.floor((Date.now() - ms) / 60000);
-  if (mins < 1) return 'now';
-  if (mins < 60) return `${mins}m`;
+  if (mins < 1) return tr('now');
+  if (mins < 60) return tr('{mins}m', { mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h`;
+  if (hours < 24) return tr('{hours}h', { hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d`;
-  return new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  if (days < 7) return tr('{days}d', { days });
+  return new Date(ms).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
 };
 
 // ---- Builders: API payload -> feed items -------------------------------
@@ -195,8 +196,22 @@ export function buildFeed({ connections, needsMine, applications, familyAlerts, 
 
 // ---- The hook: one shared source for the bell badge and the screen ------
 
-export function useUpdatesFeed(user) {
+const FEED_KEYS = new Set(['connections', 'needs-mine', 'needs-applications', 'family-alerts', 'passon-asked-of-me', 'reviews-mine']);
+
+export function useUpdatesFeed(user, { active = true } = {}) {
   const userId = user?.userId;
+  const queryClient = useQueryClient();
+  const refetchInterval = active ? POLL_MS : false;
+
+  useEffect(() => {
+    if (!active) return;
+    queryClient.refetchQueries({
+      type: 'active',
+      predicate: (query) => FEED_KEYS.has(query.queryKey[0])
+        && query.state.dataUpdatedAt > 0
+        && Date.now() - query.state.dataUpdatedAt >= POLL_MS,
+    });
+  }, [active, queryClient]);
   const isElderSeat = user?.role === 'ELDER' || user?.role === 'BOTH';
   const isHelperSeat = user?.role === 'HELPER' || user?.role === 'BOTH';
   const isFamily = user?.role === 'FAMILY';
@@ -206,19 +221,19 @@ export function useUpdatesFeed(user) {
   const connectionsQuery = useQuery({
     queryKey: ['connections'],
     queryFn: listMyConnections,
-    refetchInterval: POLL_MS,
+    refetchInterval,
     enabled: !!user,
   });
   const needsMineQuery = useQuery({
     queryKey: ['needs-mine'],
     queryFn: listMyHelpRequests,
-    refetchInterval: POLL_MS,
+    refetchInterval,
     enabled: !!user && isElderSeat,
   });
   const applicationsQuery = useQuery({
     queryKey: ['needs-applications'],
     queryFn: listMyApplications,
-    refetchInterval: POLL_MS,
+    refetchInterval,
     enabled: !!user && isHelperSeat,
   });
   const familyAlertsQuery = useQuery({
@@ -227,7 +242,7 @@ export function useUpdatesFeed(user) {
     // must put the same shape in the cache or one of them breaks. The
     // module already unwraps to the alerts array.
     queryFn: listFamilyAlerts,
-    refetchInterval: POLL_MS,
+    refetchInterval,
     enabled: !!user && isFamily,
   });
   const keyholderAsksQuery = useQuery({
@@ -237,13 +252,13 @@ export function useUpdatesFeed(user) {
       const rows = await listKeyholderAsksOfMe();
       return Array.isArray(rows) ? rows : [];
     },
-    refetchInterval: POLL_MS,
+    refetchInterval,
     enabled: !!user,
   });
   const reviewsQuery = useQuery({
     queryKey: ['reviews-mine'],
     queryFn: listMyReviews,
-    refetchInterval: POLL_MS,
+    refetchInterval,
     enabled: !!user && !isFamily,
   });
 

@@ -170,7 +170,7 @@ export default function UserProfile() {
     personId: id,
     personName: profile?.name,
     signedInUserId: user?.userId,
-    connectionActive: conn?.status === 'ACTIVE',
+    connectionActive: conn?.status === 'ACTIVE' || conn?.status === 'PAUSED',
     endConnection: () => endFriendship.mutateAsync({ quiet: true }),
   });
 

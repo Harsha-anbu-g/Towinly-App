@@ -190,7 +190,8 @@ export async function respondToKeyholderAsk({ askId, accept }) {
 
 /**
  * One elder's passed-on page as this visitor may read it — the server decides
- * visibility, this function only carries the answer.
+ * visibility, this function only carries the answer. The first visit is noted for
+ * good, and the writer sees the day it was read.
  * @param {string} ownerId the elder whose writing is being read
  * @returns {Promise<{ownerName: string, items: Array}>} rejects with an Error when ownerId is missing
  */

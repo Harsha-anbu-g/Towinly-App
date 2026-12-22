@@ -16,6 +16,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import OfferHelpList from '../src/components/needs/OfferHelpList';
+
 const MIN_TARGET = 44;
 
 const mockPush = jest.fn();
@@ -40,9 +43,6 @@ jest.mock('../src/api/client', () => ({
   setOnSessionExpired: jest.fn(),
   friendlyWriteError: (_e, fallback) => fallback,
 }));
-
-import api from '../src/api/client';
-import OfferHelpList from '../src/components/needs/OfferHelpList';
 
 const NEED = {
   id: 'n1',

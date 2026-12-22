@@ -42,7 +42,7 @@ function TimerRing({ timeLeft }) {
             cy={32}
             r={26}
             fill="none"
-            stroke={PEEKABOO_BODY}
+            stroke={t.greenDeep}
             strokeWidth={6}
             strokeDasharray={`${RING_C}`}
             strokeDashoffset={RING_C * (1 - timeLeft / TIME)}
@@ -53,7 +53,7 @@ function TimerRing({ timeLeft }) {
       <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' }}>
         <Text
           accessibilityLabel={tr('{timeLeft} seconds left', { timeLeft })}
-          style={{ fontSize: 17, fontWeight: '600', color: PEEKABOO_BODY, lineHeight: 18, fontVariant: ['tabular-nums'] }}
+          style={{ fontSize: 17, fontWeight: '600', color: t.greenDeep, lineHeight: 18, fontVariant: ['tabular-nums'] }}
         >
           {timeLeft}
         </Text>
@@ -211,7 +211,7 @@ export default function GameScreen() {
         <View style={{ flex: 1 }}>
           <Text
             accessibilityRole="header"
-            style={{ fontFamily: fontFamily.display, fontSize: 30, color: PEEKABOO_BODY, letterSpacing: -0.5 }}
+            style={{ fontFamily: fontFamily.display, fontSize: 30, color: t.greenDeep, letterSpacing: -0.5 }}
           >
             {tr('Peekaboo')}
           </Text>

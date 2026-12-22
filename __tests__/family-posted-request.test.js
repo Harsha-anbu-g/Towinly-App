@@ -14,6 +14,10 @@ import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { light } from '../src/theme/tokens';
 
+import api from '../src/api/client';
+import PostedHelpList from '../src/components/needs/PostedHelpList';
+import OfferHelpList from '../src/components/needs/OfferHelpList';
+
 let mockRole = 'ELDER';
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
@@ -35,10 +39,6 @@ jest.mock('../src/api/client', () => ({
   setOnSessionExpired: jest.fn(),
   friendlyWriteError: (_e, fallback) => fallback,
 }));
-
-import api from '../src/api/client';
-import PostedHelpList from '../src/components/needs/PostedHelpList';
-import OfferHelpList from '../src/components/needs/OfferHelpList';
 
 const wrap = (ui) =>
   render(

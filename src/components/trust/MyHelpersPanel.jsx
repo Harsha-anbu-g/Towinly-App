@@ -2,7 +2,7 @@
 // name only (owner call 2026-08-26, "like whatsapp"). Touching the name opens
 // the helper's own page (owner call 2026-09-25, HelperSeatDetail) with the
 // 7-node trust ladder, the family and the mutual-consent "Start the next
-// step"; Trusted Friends / Building Trust segments above. Extracted from the
+// step"; Trusted Helpers / Building Trust segments above. Extracted from the
 // old dashboard route so Home owns it; parent provides the scroll container.
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -147,7 +147,7 @@ export default function MyHelpersPanel() {
   // ACTIVE only) — surface it from the connections list so Resume stays
   // visible, in the SAME segment the person was in when paused: the pause
   // dialog promises "Nothing is lost", so a trusted friend must not vanish
-  // from Trusted Friends into the other tab.
+  // from Trusted Helpers into the other tab.
   const pausedAll = filterBlocked(
     (connections ?? []).filter((c) => c.status === 'PAUSED' && c.type !== 'PEER'),
     blocked,
@@ -171,12 +171,12 @@ export default function MyHelpersPanel() {
       <SegmentedControl
         segments={[
           // Building Trust leads (owner call 2026-08-17): it is the working
-          // list, where the next step lives; Trusted Friends is the trophy
+          // list, where the next step lives; Trusted Helpers is the trophy
           // shelf. The order now matches the default segment below.
           // No counts on these labels (owner call 2026-08-22: "it should not
           // show the number near the building trust, trusted friends").
           { key: 'building', label: tr('Building Trust') },
-          { key: 'trusted', label: tr('Trusted Friends') },
+          { key: 'trusted', label: tr('Trusted Helpers') },
         ]}
         value={seg}
         onChange={setSeg}

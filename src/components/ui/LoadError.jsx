@@ -10,9 +10,9 @@ import Button from './Button';
 import Card from './Card';
 import { tr } from '../../i18n';
 
-export default function LoadError({ what = 'this', onRetry, style, bare = false }) {
+export default function LoadError({ what = 'this', onRetry, style, bare = false, gone = null }) {
   const { t, spacing, text, fontScaleCaps } = useTheme();
-  const message = tr("We couldn't load {what} right now. Please check your connection and try again.", { what });
+  const message = gone ?? tr("We couldn't load {what} right now. Please check your connection and try again.", { what });
   // This card replaces a whole screen's worth of content. A sighted person sees
   // the swap; a screen-reader user was left on a page that had silently become
   // something else, with nothing said. accessibilityRole="alert" alone does not
@@ -31,7 +31,7 @@ export default function LoadError({ what = 'this', onRetry, style, bare = false 
           {message}
         </Text>
       </View>
-      {onRetry ? (
+      {onRetry && !gone ? (
         <Button
           title={tr('Try again')}
           variant="secondary"

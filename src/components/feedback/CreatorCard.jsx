@@ -14,8 +14,6 @@ import { tr } from '../../i18n';
 // reads; the founder's public profiles stay.
 const CONTACTS = [
   { icon: Mail, label: 'help@towinly.com', href: 'mailto:help@towinly.com' },
-  // Portfolio (web 53b20e8 2026-07-26): the founder's own domain.
-  { icon: Globe, label: 'harshavardhanag.com', href: 'https://harshavardhanag.com' },
   { icon: MapPin, get label() { return tr('Canada'); }, href: null },
   { icon: Briefcase, get label() { return tr('LinkedIn: harsha-anbu-gowri'); }, href: 'https://www.linkedin.com/in/harsha-anbu-gowri/' },
   { icon: Code2, get label() { return tr('GitHub: Harsha-anbu-g'); }, href: 'https://github.com/Harsha-anbu-g' },

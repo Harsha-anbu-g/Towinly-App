@@ -20,6 +20,17 @@
 // A note for whoever edits this file: render() and fireEvent() are async in
 // @testing-library/react-native 14. Every one needs an await, or the press
 // lands before the state change and the assertion reads an empty mock.
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import api from '../src/api/client';
+import ActionScreen from '../app/(tabs)/action';
+import PostedHelpList from '../src/components/needs/PostedHelpList';
+import { locationKey } from '../src/lib/storageKeys';
+import { light } from '../src/theme/tokens';
+import { ConfirmProvider } from '../src/context/ConfirmContext';
+import { ToastProvider } from '../src/context/ToastContext';
+import { ThemeProvider } from '../src/theme/ThemeContext';
+
 const mockLocation = {
   hasServicesEnabledAsync: jest.fn(async () => true),
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
@@ -69,17 +80,6 @@ jest.mock('../src/api/client', () => ({
   friendlyWriteError: (_e, fallback) => fallback,
 }));
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import api from '../src/api/client';
-import ActionScreen from '../app/(tabs)/action';
-import PostedHelpList from '../src/components/needs/PostedHelpList';
-import { locationKey } from '../src/lib/storageKeys';
-import { light } from '../src/theme/tokens';
-import { ConfirmProvider } from '../src/context/ConfirmContext';
-import { ToastProvider } from '../src/context/ToastContext';
-import { ThemeProvider } from '../src/theme/ThemeContext';
-
 const ASK_TITLE = 'Let helpers see how far away you are';
 const ONE_NEED = {
   content: [
@@ -99,7 +99,7 @@ const wrap = (ui) =>
     <ThemeProvider>
       {/* gcTime Infinity: the default 5 minute gc timer outlives the worker */}
       <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })}
+        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } })}
       >
         <ToastProvider>
           <ConfirmProvider>{ui}</ConfirmProvider>

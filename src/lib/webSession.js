@@ -15,7 +15,7 @@
 // On a phone every function here is a no-op — the keychain is the only store
 // and there is no second product sharing it.
 import { Platform } from 'react-native';
-import { KEYS, SHARED_SESSION_TOKEN } from './storageKeys';
+import { GOOGLE_START, KEYS, SHARED_SESSION_TOKEN } from './storageKeys';
 
 const isWeb = Platform.OS === 'web';
 
@@ -46,6 +46,16 @@ export function writeWebsiteToken(token) {
     window.localStorage.setItem(SHARED_SESSION_TOKEN, token);
   } catch {
     // storage blocked — the app session still holds for this tab
+  }
+}
+
+/** Tell the website's return page that this browser started the Google sign-in. */
+export function markGoogleStart() {
+  if (!isWeb) return;
+  try {
+    window.localStorage.setItem(GOOGLE_START, String(Date.now()));
+  } catch {
+    return;
   }
 }
 

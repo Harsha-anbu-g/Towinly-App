@@ -15,6 +15,8 @@ import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
+import api from '../src/api/client';
+
 const mockPush = jest.fn();
 let mockRole = 'ELDER';
 
@@ -40,8 +42,6 @@ jest.mock('../src/api/client', () => ({
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({ user: { role: mockRole, userId: 'me', emailVerified: true }, booted: true }),
 }));
-
-import api from '../src/api/client';
 
 const conn = (over = {}) => ({
   id: 'c1',

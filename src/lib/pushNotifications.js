@@ -210,7 +210,9 @@ export async function answerColdStartTapAsync(router) {
   if (!isNative()) return;
   try {
     const response = await notifications().getLastNotificationResponseAsync?.();
-    if (response) openResponse(router, response);
+    if (!response) return;
+    await notifications().clearLastNotificationResponseAsync?.();
+    openResponse(router, response);
   } catch {
     // No cold-start tap to answer is the common case, never an error.
   }

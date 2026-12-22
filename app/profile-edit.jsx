@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { friendlyWriteError } from '../src/api/client';
+import { writeErrorLine } from '../src/lib/writeErrorLine';
 import { submitIdPhoto } from '../src/api/auth';
 import {
   geocodePlace,
@@ -111,10 +112,11 @@ export default function ProfileEdit() {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  const isHelper = user?.role === 'HELPER';
   // Elder seat (ELDER or BOTH) — the only roles with a family circle to manage
   // (web ElderOnly guard on /family; FAM-403).
   const isElder = user?.role === 'ELDER' || user?.role === 'BOTH';
+  // Everyone else, family included, fills in the helper's side (website parity).
+  const isHelper = !isElder;
 
   const { data: me, isError: meFailed, refetch: refetchMe } = useQuery({
     queryKey: ['profile-me'],
@@ -141,7 +143,7 @@ export default function ProfileEdit() {
       setForm({
         name: me.name ?? '',
         bio: me.bio ?? '',
-        tags: (isHelper ? me.skillsOffered : me.interests)?.join(', ') ?? '',
+        tags: (isHelper ? me.skillsOffered ?? me.interests : me.interests)?.join(', ') ?? '',
         extraTags: isHelper ? (me.hobbies?.join(', ') ?? '') : '',
         lookingFor: me.lookingFor ?? DEFAULT_LOOKING_FOR,
         languages: me.languages?.join(', ') ?? '',
@@ -156,7 +158,7 @@ export default function ProfileEdit() {
       initialFormRef.current = {
         name: me.name ?? '',
         bio: me.bio ?? '',
-        tags: (isHelper ? me.skillsOffered : me.interests)?.join(', ') ?? '',
+        tags: (isHelper ? me.skillsOffered ?? me.interests : me.interests)?.join(', ') ?? '',
         extraTags: isHelper ? (me.hobbies?.join(', ') ?? '') : '',
         lookingFor: me.lookingFor ?? DEFAULT_LOOKING_FOR,
         languages: me.languages?.join(', ') ?? '',
@@ -377,7 +379,7 @@ export default function ProfileEdit() {
       // A DOB parse error or a blocked-word error is already shown inline next
       // to its own field; a toast on top would just repeat it.
       if (err?.isDobError || err?.isBioError) return;
-      showToast(friendlyWriteError(err, tr('Could not save right now. Please try again.')), 'error');
+      showToast(writeErrorLine(err, tr('Could not save right now. Please try again.')), 'error');
     },
   });
 

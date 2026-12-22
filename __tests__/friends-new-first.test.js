@@ -4,6 +4,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import FriendsScreen from '../app/friends/index';
+
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
@@ -42,7 +45,6 @@ const STATUS = {
   off: 'off',
   unsupported: 'unsupported',
 };
-const DAY = 24 * 60 * 60 * 1000;
 const mockPosition = {
   status: STATUS.allowed,
   saved: null, // set per test
@@ -57,11 +59,8 @@ jest.mock('../src/lib/deviceLocation', () => ({
   refreshSavedPosition: jest.fn(async () => false),
 }));
 
-import api from '../src/api/client';
-import FriendsScreen from '../app/friends/index';
-
 const wrap = (ui) => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
   return render(
     <QueryClientProvider client={client}>
       <ThemeProvider>
@@ -101,6 +100,20 @@ test('a new person is listed above an existing friend', async () => {
   await waitFor(() => expect(r.getByText('Bob New')).toBeTruthy());
   expect(r.getByText('Alice Old')).toBeTruthy();
   // getAllByText returns matches in render-tree order, top of the list first.
+  const names = r.getAllByText(/^(Bob New|Alice Old)$/).map((n) => [].concat(n.props.children).join(''));
+  expect(names).toEqual(['Bob New', 'Alice Old']);
+});
+
+test('a paused friend is marked Friends, never offered Add Friend', async () => {
+  const answer = api.get.getMockImplementation();
+  api.get.mockImplementation(async (path) =>
+    path === '/connections'
+      ? { data: [{ id: 'c1', otherUserId: 'u-old', status: 'PAUSED', initiatedByMe: true }] }
+      : answer(path)
+  );
+  const r = await wrap(<FriendsScreen />);
+  await waitFor(() => expect(r.getByText('Alice Old')).toBeTruthy());
+  await waitFor(() => expect(r.getAllByText('Friends').length).toBeGreaterThan(0));
   const names = r.getAllByText(/^(Bob New|Alice Old)$/).map((n) => [].concat(n.props.children).join(''));
   expect(names).toEqual(['Bob New', 'Alice Old']);
 });

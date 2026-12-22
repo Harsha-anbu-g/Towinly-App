@@ -8,6 +8,13 @@ import { type } from '../src/theme/tokens';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import CreatorCard from '../src/components/feedback/CreatorCard';
+import CheckinCard from '../src/components/home/CheckinCard';
+import MyEldersPanel from '../src/components/trust/MyEldersPanel';
+import FriendsScreen from '../app/friends/index';
+import UserProfile from '../app/user/[id]';
+
 let mockRole = 'HELPER';
 
 // One router object for the whole file, because that is what expo-router
@@ -52,13 +59,6 @@ jest.mock('../src/components/ui/Avatar', () => {
     return null;
   };
 });
-
-import api from '../src/api/client';
-import CreatorCard from '../src/components/feedback/CreatorCard';
-import CheckinCard from '../src/components/home/CheckinCard';
-import MyEldersPanel from '../src/components/trust/MyEldersPanel';
-import FriendsScreen from '../app/friends/index';
-import UserProfile from '../app/user/[id]';
 
 const wrap = (ui) =>
   render(

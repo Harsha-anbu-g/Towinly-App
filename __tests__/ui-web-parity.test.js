@@ -22,6 +22,9 @@ import SegmentedControl from '../src/components/ui/SegmentedControl';
 import FirstTimeCard from '../src/components/ui/FirstTimeCard';
 import { svgButtonA11y } from '../src/lib/svgA11y';
 
+import api from '../src/api/client';
+import ProfileScreen from '../app/(tabs)/profile';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: () => {},
@@ -49,9 +52,6 @@ jest.mock('../src/lib/storage', () => ({
   setItemAsync: jest.fn(async () => {}),
   deleteItemAsync: jest.fn(async () => {}),
 }));
-
-import api from '../src/api/client';
-import ProfileScreen from '../app/(tabs)/profile';
 
 // Owner call 2026-08-17 (normal density): the visual box floor is 36pt —
 // ordinary app chip height. The box must still be real (measured minHeight,

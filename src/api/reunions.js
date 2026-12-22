@@ -146,11 +146,12 @@ export async function setReunionPlan({ reunionId, plannedOn, venue, rides, food,
  * elder's alone, each with its condition (someone coming; a day and a place).
  * The day to the send-off is either side's.
  * @param {string} reunionId the reunion
+ * @param {string} [from] the step the person is looking at; if the reunion has already moved on, nothing changes
  * @returns {Promise<object>} the reunion on its next step; rejects with the axios error
  */
-export async function advanceReunion(reunionId) {
+export async function advanceReunion(reunionId, from) {
   needId(reunionId, 'reunionId', 'advanceReunion');
-  const res = await api.post(`/reunions/${reunionId}/advance`);
+  const res = await api.post(`/reunions/${reunionId}/advance`, null, { params: { from } });
   return res?.data;
 }
 

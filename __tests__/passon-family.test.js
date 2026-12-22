@@ -14,6 +14,12 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import PassOn from '../app/pass-on/index';
+import MyFamilyScreen from '../app/family/index';
+import MyBoxesCard from '../src/components/passon/MyBoxesCard';
+import FamilyAlertsFeed from '../src/components/family/FamilyAlertsFeed';
+
 // The open tab lives in the route params on the pass-on page, and pressing a
 // segment only calls setParams — so each test pins the tab it is about.
 let mockParams = {};
@@ -48,12 +54,6 @@ jest.mock('../src/context/AuthContext', () => ({
   AuthProvider: ({ children }) => children,
   useAuth: () => ({ user: { role: 'ELDER', userId: 'eld-1', emailVerified: true }, booted: true }),
 }));
-
-import api from '../src/api/client';
-import PassOn from '../app/pass-on/index';
-import MyFamilyScreen from '../app/family/index';
-import MyBoxesCard from '../src/components/passon/MyBoxesCard';
-import FamilyAlertsFeed from '../src/components/family/FamilyAlertsFeed';
 
 // gcTime: Infinity — the default gc timer is scheduled at unmount and keeps
 // the Jest worker alive until force-exit (the house pattern).

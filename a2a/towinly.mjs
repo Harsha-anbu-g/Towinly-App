@@ -1,10 +1,10 @@
 // The one thing this agent does with the backend: sign in as the configured
 // account and ask the helper. Same environment variables as the MCP server.
-import axios from 'axios';
+import { create } from 'axios';
 
 const LIVE = 'https://backend-production-cef3.up.railway.app/api';
 
-export function createTowinly({ env = process.env, http = axios.create({ timeout: 35_000 }) } = {}) {
+export function createTowinly({ env = process.env, http = create({ timeout: 35_000 }) } = {}) {
   const base = env.TOWINLY_API_BASE_URL || LIVE;
   let token = env.TOWINLY_TOKEN || null;
 

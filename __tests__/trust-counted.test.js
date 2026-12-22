@@ -12,6 +12,10 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import { KEYS, APP_WRITTEN_KEYS } from '../src/lib/storageKeys';
+import TrustScreen from '../app/trust/index';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: (effect) => require('react').useEffect(effect, [effect]),
@@ -46,10 +50,6 @@ jest.mock('../src/context/AuthContext', () => ({
   AuthProvider: ({ children }) => children,
   useAuth: () => ({ user: { role: mockRole, userId: 'u1', emailVerified: true }, booted: true }),
 }));
-
-import api from '../src/api/client';
-import { KEYS, APP_WRITTEN_KEYS } from '../src/lib/storageKeys';
-import TrustScreen from '../app/trust/index';
 
 const wrap = (ui) =>
   render(
@@ -206,8 +206,9 @@ describe('TrustRuleNote', () => {
     await waitFor(() => expect(seen.queryByText(NOTE_TITLE)).toBeNull());
   });
 
-  test('Home mounts the note from the score it already loads', () => {
-    const home = require('fs').readFileSync(require('path').join(__dirname, '../app/(tabs)/home.jsx'), 'utf8');
-    expect(home).toMatch(/<TrustRuleNote\s+customers=\{trust\?\.customers\}/);
+  test('the note lives on the Trust Score page, not on Home', () => {
+    const read = (f) => require('fs').readFileSync(require('path').join(__dirname, f), 'utf8');
+    expect(read('../app/(tabs)/home.jsx')).not.toMatch(/TrustRuleNote/);
+    expect(read('../app/trust/index.jsx')).toMatch(/<TrustRuleNote\s+customers=\{customers\}/);
   });
 });

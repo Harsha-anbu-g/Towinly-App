@@ -3,6 +3,9 @@
 # dependencies
 node_modules/
 
+# Local code analysis output
+/.ua/
+
 # Expo
 .expo/
 dist/

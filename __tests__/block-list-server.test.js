@@ -73,7 +73,7 @@ test('the server list arrives in the cache even when the phone answered first', 
   expect(first).toEqual([{ id: 'u-1', name: 'Pat' }]);
 
   await flush();
-  expect(JSON.parse(mockStore[KEY])).toEqual([{ id: 'u-1', name: 'Pat' }, { id: 'u-9', name: 'Ivy' }]);
+  expect(JSON.parse(mockStore[KEY])).toEqual([{ id: 'u-1', name: 'Pat', sent: true }, { id: 'u-9', name: 'Ivy', sent: true }]);
 });
 
 test('the server list wins and is cached on the phone', async () => {
@@ -82,8 +82,8 @@ test('the server list wins and is cached on the phone', async () => {
   const list = await getBlocked(ME);
 
   expect(api.get).toHaveBeenCalledWith('/blocks');
-  expect(list).toEqual([{ id: 'u-9', name: 'Ivy' }]);
-  expect(JSON.parse(mockStore[KEY])).toEqual([{ id: 'u-9', name: 'Ivy' }]);
+  expect(list).toEqual([{ id: 'u-9', name: 'Ivy', sent: true }]);
+  expect(JSON.parse(mockStore[KEY])).toEqual([{ id: 'u-9', name: 'Ivy', sent: true }]);
 });
 
 test('ids the phone held but the server lacks are uploaded once', async () => {
@@ -128,8 +128,8 @@ test('nobody signed in means no list and no request', async () => {
 test('blockUser protects on the phone first, then tells the server', async () => {
   const next = await blockUser(ME, { id: 'u-2', name: 'Sam' });
 
-  expect(next).toEqual([{ id: 'u-2', name: 'Sam' }]);
-  expect(JSON.parse(mockStore[KEY])).toEqual([{ id: 'u-2', name: 'Sam' }]);
+  expect(next).toEqual([{ id: 'u-2', name: 'Sam', sent: true }]);
+  expect(JSON.parse(mockStore[KEY])).toEqual([{ id: 'u-2', name: 'Sam', sent: true }]);
   expect(api.post).toHaveBeenCalledWith('/blocks', { blockedUserId: 'u-2' });
 });
 
@@ -158,4 +158,45 @@ test('unblockUser refuses when the server refuses, so a block never silently com
 
   await expect(unblockUser(ME, 'u-2')).rejects.toBeTruthy();
   expect(JSON.parse(mockStore[KEY])).toEqual([{ id: 'u-2', name: 'Sam' }]);
+});
+
+test('a person unblocked on another phone is not blocked again by this one', async () => {
+  mockStore[KEY] = JSON.stringify([{ id: 'u-1', name: 'Pat', sent: true }]);
+  api.get.mockResolvedValue({ data: [] });
+
+  await getBlocked(ME);
+  await flush();
+
+  expect(api.post).not.toHaveBeenCalled();
+  expect(JSON.parse(mockStore[KEY])).toEqual([]);
+});
+
+describe('someone blocked or unblocked while the list is still loading', () => {
+  const lateAnswer = () => {
+    let answer;
+    api.get.mockReturnValueOnce(new Promise((resolve) => { answer = (data) => resolve({ data }); }));
+    return (data) => answer(data);
+  };
+  const saved = () => JSON.parse(mockStore[KEY]).map((person) => person.id);
+
+  test.each([['reached', true], ['did not reach', false]])('keeps a new block that %s the server', async (_n, reached) => {
+    mockStore[KEY] = JSON.stringify([{ id: 'old', name: 'Old', sent: true }]);
+    const answer = lateAnswer();
+    await getBlocked(ME);
+    if (!reached) api.post.mockRejectedValue(offline());
+    await blockUser(ME, { id: 'bad', name: 'Bad' });
+    answer([{ userId: 'old', name: 'Old' }]);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(saved()).toEqual(['old', 'bad']);
+  });
+
+  test('does not bring back someone just unblocked', async () => {
+    mockStore[KEY] = JSON.stringify([{ id: 'old', name: 'Old', sent: true }]);
+    const answer = lateAnswer();
+    await getBlocked(ME);
+    await unblockUser(ME, 'old');
+    answer([{ userId: 'old', name: 'Old' }]);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(saved()).toEqual([]);
+  });
 });

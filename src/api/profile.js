@@ -29,8 +29,9 @@ export async function updateProfilePhoto({ file }) {
 
 /**
  * Save a helper's profile fields (name, age, bio, languages, occupation,
- * gender, social links, dateOfBirth, skillsOffered, hobbies). The body is
- * sent exactly as given — PUT /profile/helper replaces those fields.
+ * gender, social links, dateOfBirth, skillsOffered, hobbies). Family members
+ * use this one too. Send every field: PUT /profile/helper replaces them all,
+ * and a field left out is erased.
  * @param {object} fields  the helper profile fields to save
  * @returns {Promise<void>} resolves once saved; rejects with the axios error
  */
@@ -43,8 +44,8 @@ export async function updateHelperProfile(fields) {
 
 /**
  * Save an elder's profile fields (name, age, bio, languages, occupation,
- * gender, social links, dateOfBirth, interests, lookingFor). The body is
- * sent exactly as given — PUT /profile/elder replaces those fields.
+ * gender, social links, dateOfBirth, interests, lookingFor). Send every
+ * field: PUT /profile/elder replaces them all, and a field left out is erased.
  * @param {object} fields  the elder profile fields to save
  * @returns {Promise<void>} resolves once saved; rejects with the axios error
  */
@@ -59,7 +60,8 @@ export async function updateElderProfile(fields) {
  * Save the signed-in person's phone number. Only shared with a friend after
  * both people reach the phone trust stage.
  * @param {object} input
- * @param {string} input.phone  the phone number as typed
+ * @param {string} input.phone  the phone number as typed; best with its
+ *   country code, like +1 514 555 0123
  * @returns {Promise<void>} resolves once saved; rejects with the axios error
  */
 export async function updatePhoneNumber({ phone }) {
@@ -83,9 +85,8 @@ export async function geocodePlace({ query }) {
 
 /**
  * Save a position and/or town against the account (PUT /profile/location,
- * every field optional). Only the fields given are sent: the backend sets its
- * columns from whatever the body carries, so an absent coordinate leaves the
- * stored one alone while an explicit null would clear it. Coordinates must
+ * every field optional). Only the fields given are sent. A town on its own is
+ * saved and the stored position stays as it was. Coordinates must
  * already be coarsened (src/lib/coarseLocation) — this module never rounds.
  * @param {object} input
  * @param {number} [input.locationLat]  rounded latitude

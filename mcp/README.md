@@ -32,7 +32,7 @@ Then, in a new session: "List my open help requests."
 
 The server builds its tools from the doc comments in `src/api/`. Read `catalog.snapshot.json` for the full list, or ask the server (`tools/list`). Names are `towinly_` plus the function name in snake case: `postHelpRequest` becomes `towinly_post_help_request`.
 
-Every tool flagged destructive (21 of 108, from removing a request to stopping a reunion) needs `confirm: true` or it does nothing. Arguments named like ids accept id characters only.
+Every tool that changes something, sends something or exports your data needs `confirm: true` or it does nothing. So does opening someone's passed-on page, because the writer sees that you read it. Four are left out because they only talk to you or note what you already did: asking the assistant, noting the saved sheet, sending your own confirmation email again and confirming your email. Arguments named like ids accept id characters only.
 
 Eight functions are not tools because they belong on a phone or in a browser; `exclude.mjs` lists each with its reason.
 

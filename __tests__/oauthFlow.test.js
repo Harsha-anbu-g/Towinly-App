@@ -1,3 +1,5 @@
+import { beginOAuthFlow, consumeOAuthFlow } from '../src/lib/oauthFlow';
+
 jest.mock('expo-secure-store', () => {
   const store = new Map();
   return {
@@ -13,8 +15,6 @@ jest.mock('expo-crypto', () => ({
   CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
   CryptoEncoding: { BASE64: 'base64' },
 }));
-
-import { beginOAuthFlow, consumeOAuthFlow } from '../src/lib/oauthFlow';
 
 test('refuses an unsolicited callback (no pending flow) — login-CSRF closed', async () => {
   expect(await consumeOAuthFlow('attacker-state')).toBeNull();

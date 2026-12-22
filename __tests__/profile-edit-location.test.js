@@ -20,6 +20,16 @@
 // RENDER before reading an api mock: the request is recorded a tick before
 // React flushes it, and reading the mock first is a race that only fails under
 // load (LOC-204 lost three runs to it).
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import ProfileEdit from '../app/profile-edit';
+import api from '../src/api/client';
+import { locationKey } from '../src/lib/storageKeys';
+import { light } from '../src/theme/tokens';
+import { ConfirmProvider } from '../src/context/ConfirmContext';
+import { ToastProvider } from '../src/context/ToastContext';
+import { ThemeProvider } from '../src/theme/ThemeContext';
+
 const mockLocation = {
   hasServicesEnabledAsync: jest.fn(async () => true),
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
@@ -69,16 +79,6 @@ jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({ user: { role: 'ELDER', userId: 'me', emailVerified: true }, booted: true }),
 }));
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import ProfileEdit from '../app/profile-edit';
-import api from '../src/api/client';
-import { locationKey } from '../src/lib/storageKeys';
-import { light } from '../src/theme/tokens';
-import { ConfirmProvider } from '../src/context/ConfirmContext';
-import { ToastProvider } from '../src/context/ToastContext';
-import { ThemeProvider } from '../src/theme/ThemeContext';
-
 const ASK_TITLE = 'Use your phone instead of a typed town';
 
 /** The account before anybody touches it: a town typed at signup, nothing else. */
@@ -105,7 +105,7 @@ const wrap = () =>
     <ThemeProvider>
       {/* gcTime Infinity: the default 5 minute gc timer outlives the worker */}
       <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })}
+        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } })}
       >
         <ToastProvider>
           <ConfirmProvider>

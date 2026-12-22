@@ -10,6 +10,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import PostedHelpList from '../src/components/needs/PostedHelpList';
+
 // A useFocusEffect that behaves like the real one: runs the callback as an
 // effect on mount (the first focus), and lets the test replay every stored
 // callback to simulate the screen regaining focus.
@@ -45,9 +48,6 @@ jest.mock('../src/api/client', () => ({
   setTokenGetter: jest.fn(),
   setOnSessionExpired: jest.fn(),
 }));
-
-import api from '../src/api/client';
-import PostedHelpList from '../src/components/needs/PostedHelpList';
 
 const wrap = (ui) =>
   render(

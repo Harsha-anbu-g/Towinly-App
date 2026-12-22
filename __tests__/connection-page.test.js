@@ -8,6 +8,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import ConnectionPage from '../app/connection/[connectionId]';
+
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: mockBack, canGoBack: () => true }),
@@ -34,9 +37,6 @@ jest.mock('../src/context/AuthContext', () => ({
 }));
 
 jest.mock('../src/lib/useReducedMotion', () => ({ useReducedMotion: () => true }));
-
-import api from '../src/api/client';
-import ConnectionPage from '../app/connection/[connectionId]';
 
 const wrap = (ui) =>
   render(

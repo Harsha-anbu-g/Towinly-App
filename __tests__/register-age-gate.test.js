@@ -11,6 +11,10 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { AuthProvider } from '../src/context/AuthContext';
 
+import api from '../src/api/client';
+import CreateAccount from '../app/(auth)/create-account';
+import { pressContinue } from '../test-utils/signup';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   // The role is answered on the page before this one (2026-08-28 split).
@@ -28,10 +32,6 @@ jest.mock('../src/api/client', () => ({
   setTokenGetter: jest.fn(),
   setOnSessionExpired: jest.fn(),
 }));
-
-import api from '../src/api/client';
-import CreateAccount from '../app/(auth)/create-account';
-import { pressContinue } from '../test-utils/signup';
 
 const wrap = (ui) =>
   render(

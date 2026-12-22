@@ -102,7 +102,7 @@ const PersonRow = memo(function PersonRow({ person, trailing, onPress, divider =
         <Text numberOfLines={1} style={{ fontSize: type.meta, marginTop: 2 }}>
           {Number.isFinite(person.trustScore) && person.trustScore > 0 ? (
             <Text style={{ color: t.trustGold, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-              {tr('{trustScore} points', { trustScore: person.trustScore })}
+              {person.trustScore === 1 ? tr('1 point') : tr('{trustScore} points', { trustScore: person.trustScore })}
             </Text>
           ) : (
             <Text style={{ color: t.inkSlate }}>{tr('New here')}</Text>
@@ -165,7 +165,7 @@ const FindRow = memo(function FindRow({
             label={accepting ? tr('Accepting…') : tr('Accept')}
             onPress={busy ? undefined : () => onAcceptInvite(person)}
           />
-        ) : (
+        ) : status === 'unknown' ? null : (
           <TonalChip
             label={sending ? tr('Sending…') : tr('Connect')}
             // A sent request can't be withdrawn (backend has no cancel), so a
@@ -318,7 +318,7 @@ export default function FriendsScreen() {
 
   const isHelper = user?.role === 'HELPER';
   const path = isHelper ? '/discover/elders' : '/discover/helpers';
-  const who = isHelper ? 'elders' : 'helpers';
+  const who = isHelper ? tr('elders') : tr('helpers');
   // The second list: people with the same role, friends who just chat (PEER).
   const peerPath = isHelper ? '/discover/helpers' : '/discover/elders';
 
@@ -369,13 +369,14 @@ export default function FriendsScreen() {
   const requested = conns.filter((c) => c.status === 'PENDING' && c.initiatedByMe);
   const statusOf = useCallback(
     (userId) => {
+      if (!connections) return 'unknown';
       const c = conns.find((x) => x.otherUserId === userId);
       if (!c) return null;
-      if (c.status === 'ACTIVE') return 'friends';
+      if (c.status === 'ACTIVE' || c.status === 'PAUSED') return 'friends';
       if (c.status === 'PENDING') return c.initiatedByMe ? 'requested' : 'invited-me';
       return null;
     },
-    [conns]
+    [conns, connections]
   );
 
   // New people first: this page is for finding someone new, so people who are
@@ -589,6 +590,9 @@ export default function FriendsScreen() {
                     onEnable={enableLocation}
                     onDismiss={locStatus === STATUS.unknown ? hidePrimer : undefined}
                   />
+                ) : null}
+                {connsFailed && !connections ? (
+                  <LoadError what={tr('your friendships')} onRetry={refetchConns} style={{ marginBottom: 12 }} />
                 ) : null}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <MapPin size={14} color={t.inkSlate} strokeWidth={1.8} />

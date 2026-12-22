@@ -17,6 +17,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import HomeScreen from '../app/(tabs)/home';
+
 let mockUser = { role: 'ELDER', userId: 'me', emailVerified: true };
 
 jest.mock('expo-router', () => ({
@@ -59,9 +62,6 @@ jest.mock('../src/components/home/MenuSheet', () => () => null);
 // Reduce motion pins FamilyShareToggle's knob to setValue (the app convention)
 // so the helper cards render without pending Animated timers.
 jest.mock('../src/lib/useReducedMotion', () => ({ useReducedMotion: () => true }));
-
-import api from '../src/api/client';
-import HomeScreen from '../app/(tabs)/home';
 
 const stubGet = () =>
   api.get.mockImplementation(async (url) => {

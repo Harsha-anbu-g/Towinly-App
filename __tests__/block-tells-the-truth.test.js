@@ -74,7 +74,7 @@ const wrap = (ui) =>
   render(
     <ThemeProvider>
       <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })}
+        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } })}
       >
         <ToastProvider>
           <ConfirmProvider>{ui}</ConfirmProvider>

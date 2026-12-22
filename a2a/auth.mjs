@@ -1,5 +1,6 @@
 // The shared key every caller must present. Compared in constant time so the
 // length of a wrong guess leaks nothing.
+import { Buffer } from 'node:buffer';
 import { timingSafeEqual } from 'node:crypto';
 
 export function authorized(authorizationHeader, key) {

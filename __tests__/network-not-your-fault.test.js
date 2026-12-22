@@ -122,7 +122,7 @@ describe('friendlyAuthError', () => {
 const signIn = async (r) => {
   await fireEvent.changeText(r.getByLabelText('Username, Gmail, or phone'), 'elder');
   await fireEvent.changeText(r.getByLabelText('Password'), '12345678');
-  await fireEvent.press(r.getByRole('button', { name: 'Log In' }));
+  await fireEvent.press(r.getByRole('button', { name: 'Log in' }));
 };
 
 describe('log in', () => {
@@ -164,7 +164,7 @@ describe('log in', () => {
 // ---------- 2. reset the password ----------
 
 const resetTo = async (r, pw) => {
-  await fireEvent.changeText(r.getByLabelText('New password (at least 8 characters)'), pw);
+  await fireEvent.changeText(r.getByLabelText('New password'), pw);
   await fireEvent.changeText(r.getByLabelText('Re-enter new password'), pw);
   await fireEvent.press(r.getByRole('button', { name: 'Update password' }));
 };

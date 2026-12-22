@@ -26,6 +26,7 @@ import Input from '../src/components/ui/Input';
 import LoadError from '../src/components/ui/LoadError';
 import Screen from '../src/components/ui/Screen';
 import SkeletonCard from '../src/components/ui/Skeleton';
+import { useConfirm } from '../src/context/ConfirmContext';
 import { useToast } from '../src/context/ToastContext';
 import { useTheme } from '../src/theme/ThemeContext';
 import { spacing } from '../src/theme/tokens';
@@ -38,12 +39,13 @@ const FIELD_GAP_LG = { marginBottom: spacing[5] };
 export default function EmergencyContacts() {
   const { t, text, fontFamily } = useTheme();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
 
   // isError matters more here than anywhere: a dropped network must NEVER
   // tell someone they have no emergency contacts (rulebook: failed loads
   // never masquerade as empty).
-  const { data: contacts, isLoading, isError, refetch } = useQuery({
+  const { data: contacts, isLoading, refetch } = useQuery({
     queryKey: ['emergency-contacts'],
     queryFn: listEmergencyContacts,
   });
@@ -54,6 +56,7 @@ export default function EmergencyContacts() {
   // mid-render. Elders on public wifi are exactly who this app serves. Same
   // shape as app/(tabs)/_layout.jsx:210.
   const contactList = Array.isArray(contacts) ? contacts : [];
+  const isUnknown = !isLoading && !Array.isArray(contacts);
 
   // inactivityDays defaults to 5, like the website form.
   const [form, setForm] = useState({ name: '', phone: '', relationship: '', inactivityDays: '5' });
@@ -85,9 +88,9 @@ export default function EmergencyContacts() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['emergency-contacts'] });
 
   const add = useMutation({
-    mutationFn: addEmergencyContact,
-    onSuccess: () => {
-      setForm({ name: '', phone: '', relationship: '', inactivityDays: '5' });
+    mutationFn: ({ contact }) => addEmergencyContact(contact),
+    onSuccess: (_r, { fromForm }) => {
+      if (fromForm) setForm({ name: '', phone: '', relationship: '', inactivityDays: '5' });
       showToast(tr('Contact added.'), 'success');
       refresh();
     },
@@ -114,10 +117,12 @@ export default function EmergencyContacts() {
         actionLabel: tr('Undo'),
         onAction: () =>
           add.mutate({
-            name: contact.name,
-            phone: contact.phone,
-            relationship: contact.relationship || 'Contact',
-            inactivityDays: contact.inactivityDays ?? 5,
+            contact: {
+              name: contact.name,
+              phone: contact.phone,
+              relationship: contact.relationship || 'Contact',
+              inactivityDays: contact.inactivityDays ?? 5,
+            },
           }),
       });
       refresh();
@@ -125,6 +130,17 @@ export default function EmergencyContacts() {
     onError: (err) =>
       showToast(friendlyWriteError(err, tr('Could not remove the contact. Please try again.')), 'error'),
   });
+
+  const askToRemove = async (contact) => {
+    const ok = await confirm({
+      title: tr('Remove {name}?', { name: contact.name }),
+      message: tr('They will no longer be alerted if you trigger an SOS or go inactive. You can add them again later.'),
+      cancelLabel: tr('Keep'),
+      confirmLabel: tr('Remove Contact'),
+      destructive: true,
+    });
+    if (ok) remove.mutate(contact);
+  };
 
   const submit = () => {
     setFormError('');
@@ -145,10 +161,13 @@ export default function EmergencyContacts() {
       return;
     }
     add.mutate({
-      name: form.name.trim(),
-      phone: digits,
-      relationship: form.relationship.trim() || 'Contact',
-      inactivityDays: days,
+      fromForm: true,
+      contact: {
+        name: form.name.trim(),
+        phone: digits,
+        relationship: form.relationship.trim() || 'Contact',
+        inactivityDays: days,
+      },
     });
   };
   useEffect(() => {
@@ -174,7 +193,7 @@ export default function EmergencyContacts() {
           style={{ fontFamily: fontFamily.display, fontSize: text.lg, color: t.ink }}
         >
           {tr('My contacts')}
-          {!isLoading && !isError ? (
+          {!isLoading && !isUnknown ? (
             <Text style={{ fontSize: text.base, color: t.ink3 }}>
               {'  '}({contactList.length}/3)
             </Text>
@@ -182,7 +201,7 @@ export default function EmergencyContacts() {
         </Text>
         {isLoading ? (
           <SkeletonCard lines={2} />
-        ) : isError ? (
+        ) : isUnknown ? (
           <LoadError what={tr('your emergency contacts')} onRetry={refetch} style={{ marginTop: spacing[3] }} />
         ) : contactList.length === 0 ? (
           <Text style={{ marginTop: spacing[3], fontSize: text.base, lineHeight: 26, color: t.inkSlate }}>
@@ -243,7 +262,7 @@ export default function EmergencyContacts() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={tr('Remove {name}', { name: c.name })}
-                onPress={() => remove.mutate(c)}
+                onPress={() => askToRemove(c)}
                 hitSlop={8}
                 style={({ pressed }) => ({
                   minWidth: 44,

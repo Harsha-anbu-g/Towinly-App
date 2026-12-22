@@ -12,13 +12,14 @@
 // `needs` from /needs/mine (elder) or /needs/applications (helper, seat:
 // 'helper' — the same line on My Elders, owner call 2026-08-26 "do the same
 // for the helper").
+import { parseServerDate } from './serverDate';
 import { tr } from '../i18n';
 
 /** The day the ladder started, the way a person would say it ("25 Aug 2026"). */
 export function formatSince(iso) {
   if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
+  const d = parseServerDate(iso);
+  if (!d) return null;
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 

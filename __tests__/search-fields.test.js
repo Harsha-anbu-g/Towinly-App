@@ -10,6 +10,12 @@ import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { filterByQuery, matchesQuery } from '../src/lib/searchFilter';
 
+import api from '../src/api/client';
+import Messages from '../app/(tabs)/messages';
+import PostedHelpList from '../src/components/needs/PostedHelpList';
+import MyHelpersPanel from '../src/components/trust/MyHelpersPanel';
+import MyEldersPanel from '../src/components/trust/MyEldersPanel';
+
 const mockPush = jest.fn();
 let mockRole = 'ELDER';
 
@@ -46,12 +52,6 @@ jest.mock('../src/context/AuthContext', () => ({
 }));
 
 jest.mock('../src/lib/useReducedMotion', () => ({ useReducedMotion: () => true }));
-
-import api from '../src/api/client';
-import Messages from '../app/(tabs)/messages';
-import PostedHelpList from '../src/components/needs/PostedHelpList';
-import MyHelpersPanel from '../src/components/trust/MyHelpersPanel';
-import MyEldersPanel from '../src/components/trust/MyEldersPanel';
 
 const wrap = (ui) =>
   render(

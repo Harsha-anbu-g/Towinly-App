@@ -334,7 +334,7 @@ export default function TrustScreen() {
   // sum out loud so the cards below visibly add up; only when it really matches.
   const fromFriends = customers.reduce((sum, c) => sum + (c.total ?? 0), 0);
   const ownPoints = (breakdown?.profile?.earned ?? 0) + (breakdown?.family?.earned ?? 0);
-  const showSum = fromFriends > 0 && fromFriends + ownPoints === score;
+  const showSum = score > 1 && fromFriends > 0 && fromFriends + ownPoints === score;
 
   return (
     <Screen back onRefresh={refetch}>
@@ -344,7 +344,7 @@ export default function TrustScreen() {
       >
         {emphasize(tr('Your *Trust* Score'), { color: t.trustGold })}
       </Text>
-      <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 18, marginTop: 2 }}>
+      <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: 4 }}>
         {isFamily
           ? // Honest, profile-only framing — never the elder scoring rules.
             tr('Your score comes from your profile. Fill it in to earn your first points.')
@@ -367,7 +367,7 @@ export default function TrustScreen() {
           family seat is excluded because it is the one seat that CAN leave a
           review in the app. */}
       {!isFamily ? (
-        <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 18, marginTop: 8 }}>
+        <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: 8 }}>
           {tr('The 5 review points come from a review the other person writes.')}
         </Text>
       ) : null}
@@ -421,7 +421,7 @@ export default function TrustScreen() {
                     marginTop: 2,
                   }}
                 >
-                  {tr('points')}
+                  {score === 1 ? tr('point') : tr('points')}
                 </Text>
               </View>
               <View style={{ flex: 1 }}>
@@ -472,12 +472,15 @@ export default function TrustScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
                 <View style={{ flexDirection: 'row' }}>
                   {countedCustomers.slice(0, 3).map((c, i) => (
-                    <View key={c.connectionId} style={{ marginLeft: i === 0 ? 0 : -8 }}>
-                      <Avatar name={c.customerName} uri={c.customerPhotoUrl} size={26} />
+                    <View
+                      key={c.connectionId}
+                      style={{ marginLeft: i === 0 ? 0 : -6, borderWidth: 2, borderColor: t.canvas, borderRadius: 18 }}
+                    >
+                      <Avatar name={c.customerName} uri={c.customerPhotoUrl} size={32} />
                     </View>
                   ))}
                 </View>
-                <Text style={{ fontSize: type.caption, color: t.inkSlate }}>
+                <Text style={{ fontSize: type.body, color: t.inkSlate, flexShrink: 1 }}>
                   {countedCustomers.length} {countedCustomers.length === 1 ? tr('person') : tr('people')}{' '}{tr('helped you reach this')}
                 </Text>
               </View>

@@ -13,6 +13,7 @@ import Input from '../../src/components/ui/Input';
 import Screen from '../../src/components/ui/Screen';
 import TextLink from '../../src/components/ui/TextLink';
 import { useAuth } from '../../src/context/AuthContext';
+import { SIGNUP_ROLES } from '../../src/data/signupRoles';
 import { SIGN_IN_DEVICE_ERROR } from '../../src/lib/copy';
 import { sanitizeUsername, USERNAME_RE } from '../../src/lib/password';
 import { clearPendingOnboarding, getPendingOnboarding } from '../../src/lib/pendingOnboarding';
@@ -22,11 +23,6 @@ import { tr } from '../../src/i18n';
 
 // Heading and group label read from one string, so they cannot drift apart.
 const ROLE_PROMPT = 'I am joining as';
-
-const ROLES = [
-  { value: 'ELDER', get label() { return tr('Elder'); }, get desc() { return tr('Looking for friends or help'); } },
-  { value: 'HELPER', get label() { return tr('Helper'); }, get desc() { return tr('Want to help others'); } },
-];
 
 export default function FinishSetup() {
   const { t, spacing, radius, text, type, fontFamily } = useTheme();
@@ -170,14 +166,14 @@ export default function FinishSetup() {
         <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, marginBottom: spacing[3] }}>
           {tr(ROLE_PROMPT)}
         </Text>
-        {/* The two cards were loose Pressables with no group around them, so a
-            screen reader read two radios belonging to nothing. */}
+        {/* The cards were loose Pressables with no group around them, so a
+            screen reader read radios belonging to nothing. */}
         <View
           accessibilityRole="radiogroup"
           accessibilityLabel={tr(ROLE_PROMPT)}
-          style={{ flexDirection: 'row', gap: spacing[2], marginBottom: spacing[5] }}
+          style={{ gap: spacing[2], marginBottom: spacing[5] }}
         >
-          {ROLES.map(({ value, label, desc }) => {
+          {SIGNUP_ROLES.map(({ value, label, desc }) => {
             const active = role === value;
             return (
               <Pressable
@@ -188,7 +184,6 @@ export default function FinishSetup() {
                 accessibilityLabel={`${label}. ${desc}`}
                 onPress={() => setRole(value)}
                 style={({ pressed }) => ({
-                  flex: 1,
                   minHeight: 64,
                   padding: spacing[3],
                   // Same shape and border language as register.jsx's picker:

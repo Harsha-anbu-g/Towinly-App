@@ -64,14 +64,13 @@ const wrap = (ui) =>
 
 afterEach(() => jest.clearAllMocks());
 
-test('emergency contacts shows its empty state when the wifi portal answers with a page', async () => {
+test('emergency contacts says it could not load when the wifi portal answers with a page', async () => {
   api.get.mockImplementation(async () => ({ data: CAPTIVE_PORTAL_BODY }));
 
   const r = await wrap(<EmergencyContacts />);
 
-  await waitFor(() =>
-    expect(r.getByText('Nobody yet. Add a family member or a trusted neighbor below.')).toBeTruthy()
-  );
+  await waitFor(() => expect(r.getByText('Try again')).toBeTruthy());
+  expect(r.queryByText(/Nobody yet/)).toBeNull();
   // The heading is still there, which means the render pass finished rather
   // than throwing partway down the card.
   expect(r.getByText(/My contacts/)).toBeTruthy();

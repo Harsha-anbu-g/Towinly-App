@@ -7,6 +7,7 @@
 // Everything here fails closed. An answer that cannot be read is never reported
 // as sent, and the instruction to pick up the phone is never replaced by words
 // from somewhere else.
+import { onlineManager } from '@tanstack/react-query';
 import { tr } from '../i18n';
 
 // Long enough to read three short sentences twice. The default toast is gone
@@ -20,6 +21,16 @@ const MAX_SERVER_WORDS = 200;
 const CALL_YOUR_CONTACTS = () => tr('Failed to send SOS. Please call your contacts directly.');
 const NOBODY_ON_FILE = () =>
   tr('You have no emergency contacts yet, so no one was alerted. Please call your local emergency number.');
+
+const MAYBE_SENT = () =>
+  tr('Your SOS may already have been sent. Please call your emergency contact to be sure.');
+
+// The alert left this phone and no answer of ours came back, so it may be out.
+function noOneKnows(error) {
+  if (error?.response) return error.response.status === 502 || error.response.status === 504;
+  if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') return true;
+  return error?.code === 'ERR_NETWORK' && onlineManager.isOnline();
+}
 
 // A count is a whole number, zero or more, exactly as our server writes it.
 const count = (value) => (Number.isInteger(value) && value >= 0 ? value : null);
@@ -86,5 +97,6 @@ export function sosFailedMessage(error) {
   if (response?.status === 429 && typeof words === 'string' && words.trim()) {
     return words.trim().slice(0, MAX_SERVER_WORDS);
   }
+  if (noOneKnows(error)) return MAYBE_SENT();
   return CALL_YOUR_CONTACTS();
 }

@@ -15,6 +15,13 @@ import { ToastProvider } from '../src/context/ToastContext';
 import { AuthProvider } from '../src/context/AuthContext';
 import { dark, light } from '../src/theme/tokens';
 
+import api from '../src/api/client';
+import Login from '../app/(auth)/login';
+import Register from '../app/(auth)/register';
+import CreateAccount from '../app/(auth)/create-account';
+import { openPasswordStep } from '../test-utils/signup';
+import VerifyEmail from '../app/(auth)/verify-email';
+
 const mockReplace = jest.fn();
 let mockParams = {};
 
@@ -37,13 +44,6 @@ jest.mock('../src/api/client', () => ({
 
 // The demo card runs its own login path — not what these tests are about.
 jest.mock('../src/components/DemoAccountsCard', () => () => null);
-
-import api from '../src/api/client';
-import Login from '../app/(auth)/login';
-import Register from '../app/(auth)/register';
-import CreateAccount from '../app/(auth)/create-account';
-import { openPasswordStep } from '../test-utils/signup';
-import VerifyEmail from '../app/(auth)/verify-email';
 
 const wrap = (ui) =>
   render(
@@ -185,7 +185,7 @@ describe('DEEP-29: a token this device cannot use says so', () => {
   const fillLogin = async (r) => {
     await fireEvent.changeText(r.getByLabelText('Username, Gmail, or phone'), 'margaret');
     await fireEvent.changeText(r.getByLabelText('Password'), 'longenough1');
-    await fireEvent.press(r.getByRole('button', { name: 'Log In' }));
+    await fireEvent.press(r.getByRole('button', { name: 'Log in' }));
   };
 
   test('a rejected token shows a message instead of bouncing back to Login empty-handed', async () => {

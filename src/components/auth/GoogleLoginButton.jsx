@@ -22,6 +22,7 @@ import {
   GOOGLE_G_YELLOW,
 } from '../../theme/parity';
 import { useTheme } from '../../theme/ThemeContext';
+import { markGoogleStart } from '../../lib/webSession';
 import { tr } from '../../i18n';
 
 export const GOOGLE_OAUTH_URL = `${API_BASE_URL.replace(/\/api$/, '')}/oauth2/authorization/google`;
@@ -51,7 +52,10 @@ export default function GoogleLoginButton({
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={label}
-        onPress={() => window.location.assign(GOOGLE_OAUTH_URL)}
+        onPress={() => {
+          markGoogleStart();
+          window.location.assign(GOOGLE_OAUTH_URL);
+        }}
         style={({ pressed }) => ({
           flexDirection: 'row',
           alignItems: 'center',

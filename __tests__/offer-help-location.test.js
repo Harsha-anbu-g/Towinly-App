@@ -23,6 +23,16 @@
 // A note for whoever edits this file: render() and fireEvent() are async in
 // @testing-library/react-native 14. Every one needs an await, or the press
 // lands before the state change and the assertion reads an empty mock.
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import api from '../src/api/client';
+import OfferHelpList from '../src/components/needs/OfferHelpList';
+import { locationKey } from '../src/lib/storageKeys';
+import { light } from '../src/theme/tokens';
+import { ConfirmProvider } from '../src/context/ConfirmContext';
+import { ToastProvider } from '../src/context/ToastContext';
+import { ThemeProvider } from '../src/theme/ThemeContext';
+
 const mockLocation = {
   hasServicesEnabledAsync: jest.fn(async () => true),
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
@@ -71,16 +81,6 @@ jest.mock('../src/api/client', () => ({
   setOnSessionExpired: jest.fn(),
   friendlyWriteError: (_e, fallback) => fallback,
 }));
-
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import api from '../src/api/client';
-import OfferHelpList from '../src/components/needs/OfferHelpList';
-import { locationKey } from '../src/lib/storageKeys';
-import { light } from '../src/theme/tokens';
-import { ConfirmProvider } from '../src/context/ConfirmContext';
-import { ToastProvider } from '../src/context/ToastContext';
-import { ThemeProvider } from '../src/theme/ThemeContext';
 
 const ASK_TITLE = 'See how far away each request is';
 const TITLE = 'A ride to the clinic on Thursday';

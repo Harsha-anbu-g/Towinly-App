@@ -30,7 +30,9 @@ import { useAuth } from '../../src/context/AuthContext';
 import { filterBlocked, getBlocked } from '../../src/lib/blockList';
 import { centerActionFor } from '../../src/lib/roles';
 import { filterByQuery } from '../../src/lib/searchFilter';
+import { timeAgo } from '../../src/lib/updatesFeed';
 import { useTheme } from '../../src/theme/ThemeContext';
+import { parseServerDate } from '../../src/lib/serverDate';
 import { tr } from '../../src/i18n';
 
 // How often the open inbox asks for new rows. Cheap on the server (three
@@ -46,7 +48,13 @@ const groupOf = (c) => {
   return 'helpers';
 };
 
-const GROUP_LABELS = { family: 'Family', elders: 'Elders', helpers: 'Helpers', friends: 'Friends', groups: 'Groups' };
+const GROUP_LABELS = {
+  get family() { return tr('Family'); },
+  get elders() { return tr('Elders'); },
+  get helpers() { return tr('Helpers'); },
+  get friends() { return tr('Friends'); },
+  get groups() { return tr('Groups'); },
+};
 
 // Every heading this account can ever fill stays on screen even while empty,
 // in a fixed order — one-to-one chats first, then Groups, then Family (web
@@ -89,18 +97,7 @@ const EMPTY_TAB_COPY = {
   },
 };
 
-// Relative timestamp for inbox rows — glanceable, never a full date string.
-const timeAgo = (iso) => {
-  if (!iso) return '';
-  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-  if (mins < 1) return 'now';
-  if (mins < 60) return `${mins}m`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d`;
-  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-};
+const sentAgo = (iso) => timeAgo(parseServerDate(iso)?.getTime());
 
 // Rows are memoized so a list-level render (tab switch, refresh tick) does
 // not re-render every row the inbox holds (UX-705).
@@ -110,7 +107,7 @@ const GroupThreadRow = memo(function GroupThreadRow({ id, title }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={tr('Group: {title}', { title })}
+      accessibilityLabel={`${tr('Group: {title}', { title })}. ${tr('Group chat. Everyone sharing it reads along')}`}
       onPress={() => router.push(`/chat/${id}?channel=family`)}
       style={({ pressed }) => ({
         flexDirection: 'row',
@@ -152,7 +149,12 @@ const ConversationRow = memo(function ConversationRow({ conn }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={tr('Chat with {otherUserName}', { otherUserName: conn.otherUserName })}
+      accessibilityLabel={[
+        tr('Chat with {otherUserName}', { otherUserName: conn.otherUserName }),
+        conn.unreadCount > 0 ? tr('{count} unread', { count: conn.unreadCount }) : '',
+        conn.lastMessagePreview || conn.otherUserContext,
+        sentAgo(conn.lastMessageAt),
+      ].filter(Boolean).join('. ')}
       onPress={() => router.push(`/chat/${conn.id}`)}
       style={({ pressed }) => ({
         flexDirection: 'row',
@@ -190,7 +192,7 @@ const ConversationRow = memo(function ConversationRow({ conn }) {
                 fontVariant: ['tabular-nums'],
               }}
             >
-              {timeAgo(conn.lastMessageAt)}
+              {sentAgo(conn.lastMessageAt)}
             </Text>
           ) : null}
         </View>

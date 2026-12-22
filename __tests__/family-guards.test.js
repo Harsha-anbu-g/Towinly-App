@@ -8,6 +8,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import ActionScreen from '../app/(tabs)/action';
+import MyFamilyScreen from '../app/family/index';
+
 // Capture where <Redirect> points — the guard contract IS the href.
 let mockRedirectHref = null;
 jest.mock('expo-router', () => ({
@@ -49,9 +52,6 @@ jest.mock('react-native-safe-area-context', () => {
     SafeAreaView: ({ children, ...props }) => React.createElement(View, props, children),
   };
 });
-
-import ActionScreen from '../app/(tabs)/action';
-import MyFamilyScreen from '../app/family/index';
 
 const wrap = (ui) =>
   render(

@@ -16,6 +16,16 @@
 // no background task, no AppState listener wired to location. An app for
 // elderly people has no business knowing where they are while it is shut. The
 // source scan at the bottom holds that for code nobody has written yet.
+import fs from 'fs';
+import path from 'path';
+import { render, renderHook, waitFor } from '@testing-library/react-native';
+import api from '../src/api/client';
+import LocationPrimer from '../src/components/location/LocationPrimer';
+import { STATUS } from '../src/lib/deviceLocation';
+import { locationKey } from '../src/lib/storageKeys';
+import useDevicePosition, { STALE_AFTER_MS } from '../src/lib/useDevicePosition';
+import { ThemeProvider } from '../src/theme/ThemeContext';
+
 const mockLocation = {
   hasServicesEnabledAsync: jest.fn(async () => true),
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: false })),
@@ -51,16 +61,6 @@ jest.mock('../src/api/client', () => ({
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({ user: { userId: 'me', role: 'ELDER' }, booted: true }),
 }));
-
-import fs from 'fs';
-import path from 'path';
-import { render, renderHook, waitFor } from '@testing-library/react-native';
-import api from '../src/api/client';
-import LocationPrimer from '../src/components/location/LocationPrimer';
-import { STATUS } from '../src/lib/deviceLocation';
-import { locationKey } from '../src/lib/storageKeys';
-import useDevicePosition, { STALE_AFTER_MS } from '../src/lib/useDevicePosition';
-import { ThemeProvider } from '../src/theme/ThemeContext';
 
 const HOUR = 60 * 60 * 1000;
 /** The old cell, and the one the phone would read now. */

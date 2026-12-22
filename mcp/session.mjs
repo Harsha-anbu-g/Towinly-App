@@ -29,16 +29,23 @@ export function createSession({ client, logIn, env = process.env }) {
     token = res.token;
   }
 
+  /** A new log-in, such as after a password change, is used from here on and never shown to the assistant. */
+  function keepLogIn(result) {
+    if (typeof result?.token !== 'string') return result;
+    token = result.token;
+    return undefined;
+  }
+
   /** Run one api call signed in; on a 401, sign in again and retry it once. */
   async function run(fn) {
     await ensureSignedIn();
     try {
-      return await fn();
+      return keepLogIn(await fn());
     } catch (error) {
       if (error?.response?.status !== 401 || !canSignIn) throw error;
       token = null;
       await ensureSignedIn();
-      return await fn();
+      return keepLogIn(await fn());
     }
   }
 

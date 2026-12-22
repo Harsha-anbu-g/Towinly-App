@@ -9,6 +9,9 @@ import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 
+import api from '../src/api/client';
+import MyFamilyScreen from '../app/family/index';
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: (effect) => require('react').useEffect(effect, [effect]),
@@ -39,9 +42,6 @@ jest.mock('react-native-safe-area-context', () => {
     SafeAreaView: ({ children, ...props }) => React.createElement(View, props, children),
   };
 });
-
-import api from '../src/api/client';
-import MyFamilyScreen from '../app/family/index';
 
 const wrap = (ui) =>
   render(

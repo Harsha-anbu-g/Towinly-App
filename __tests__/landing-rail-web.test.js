@@ -1,11 +1,11 @@
-// Landing journey rail: the tortoise, dots, and 0N/07 counter must follow
+// Landing journey rail: the tortoise, dots, and 0N/04 counter must follow
 // the pager on EVERY platform, each by its own signal. Native emits momentum
 // events, and the counter waits for them: it ticks once per ARRIVED page,
 // because scroll-driven Math.round flipped the number at the half-way point
 // of a drag and could jitter around the boundary (owner bug report,
 // 2026-08-16). react-native-web never fires momentum events (ScrollViewBase
 // only dispatches onScroll), so the web keeps advancing from plain scroll,
-// the fix for the rail frozen on 01/07 at towinly.com/app/landing.
+// the fix for the rail frozen on 01/04 at towinly.com/app/landing.
 import { fireEvent, render } from '@testing-library/react-native';
 import { Dimensions, Platform } from 'react-native';
 import Landing from '../app/(auth)/landing';
@@ -47,7 +47,7 @@ async function renderLanding() {
 
 test('the rail starts at chapter one', async () => {
   const r = await renderLanding();
-  expect(r.getByText('01/07')).toBeTruthy();
+  expect(r.getByText('01/04')).toBeTruthy();
 });
 
 test('web: a plain scroll advances the rail (no momentum events exist there)', async () => {
@@ -55,7 +55,7 @@ test('web: a plain scroll advances the rail (no momentum events exist there)', a
   try {
     const r = await renderLanding();
     await fireEvent.scroll(r.pager, { nativeEvent: { contentOffset: { y: slideH } } });
-    expect(r.getByText('02/07')).toBeTruthy();
+    expect(r.getByText('02/04')).toBeTruthy();
   } finally {
     Platform.OS = 'ios';
   }
@@ -66,11 +66,11 @@ test('native: a mid-drag scroll leaves the counter alone until the page settles'
   // drag and could jitter when a slow drag hovered near the boundary.
   const r = await renderLanding();
   await fireEvent.scroll(r.pager, { nativeEvent: { contentOffset: { y: slideH } } });
-  expect(r.getByText('01/07')).toBeTruthy();
+  expect(r.getByText('01/04')).toBeTruthy();
   await fireEvent(r.pager, 'momentumScrollEnd', {
     nativeEvent: { contentOffset: { y: slideH } },
   });
-  expect(r.getByText('02/07')).toBeTruthy();
+  expect(r.getByText('02/04')).toBeTruthy();
 });
 
 test('a momentum settle advances the rail (native pager)', async () => {
@@ -78,5 +78,5 @@ test('a momentum settle advances the rail (native pager)', async () => {
   await fireEvent(r.pager, 'momentumScrollEnd', {
     nativeEvent: { contentOffset: { y: slideH * 2 } },
   });
-  expect(r.getByText('03/07')).toBeTruthy();
+  expect(r.getByText('03/04')).toBeTruthy();
 });
