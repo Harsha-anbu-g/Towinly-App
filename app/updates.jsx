@@ -75,7 +75,7 @@ function UpdateRow({ item, isNew, onOpen }) {
         paddingVertical: 12,
         // The list is edge to edge (Screen padding 0); each row carries the
         // page gutter itself, so the wash behind it reaches both screen edges.
-        paddingHorizontal: spacing[5],
+        paddingHorizontal: spacing[4],
         backgroundColor: pressed ? t.surfaceFill : isNew ? t.blueWash : 'transparent',
       })}
     >
@@ -166,7 +166,7 @@ export default function UpdatesScreen() {
 
   // The page gutter belongs to the rows (see the header comment), so the
   // three no-list states put it back themselves.
-  const gutter = { padding: spacing[5] };
+  const gutter = { padding: spacing[4] };
 
   return (
     <Screen back title={tr('Updates')} scroll={false} contentStyle={{ padding: 0 }}>
@@ -197,7 +197,7 @@ export default function UpdatesScreen() {
             // Some sources answered and some did not. The rows that arrived
             // still show; the gap is named above them rather than hidden.
             isError ? (
-              <View style={{ paddingHorizontal: spacing[5] }}>
+              <View style={{ paddingHorizontal: spacing[4] }}>
                 <LoadError what={tr('all of your updates')} onRetry={reload} bare />
               </View>
             ) : null

@@ -42,7 +42,7 @@ function FieldLabel({ children }) {
 // The heading is the centre button's own label (roles.js), so the screen and
 // the button a member tapped to reach it always read the same (HARD-110).
 function PostNeedForm({ title }) {
-  const { t, fontFamily } = useTheme();
+  const { t, type, fontFamily } = useTheme();
   const { showToast } = useToast();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
@@ -130,7 +130,7 @@ function PostNeedForm({ title }) {
           // 12 below, the same air Home puts between its heading and the
           // search field; the subtitle that used to carry this gap is gone
           // (owner call 2026-08-28: no lines under the tab headings).
-          style={{ fontFamily: fontFamily.display, fontSize: 28, color: t.ink, letterSpacing: -0.5, marginBottom: 12 }}
+          style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5, marginBottom: 12 }}
         >
           {title}
         </Text>
@@ -253,14 +253,14 @@ export default function ActionScreen() {
 
   return action.key === 'find' ? (
     // 4b/4c: Offer Help owns its header + segments + radius row
-    <Screen scroll={false} contentStyle={{ padding: 0, paddingTop: 12 }}>
+    <Screen scroll={false} contentStyle={{ padding: 0, paddingTop: 16 }}>
       <OfferHelpList />
     </Screen>
   ) : (
     // 3e owns its header (serif title + subtitle) and pins its primary.
     // `back`: the form is opened from the Help tab's Ask Help button since
     // the 2026-11-15 redesign, so it needs a visible way out (HCI rule 3).
-    <Screen back scroll={false} keyboard contentStyle={{ padding: 0, paddingTop: 12 }}>
+    <Screen back scroll={false} keyboard contentStyle={{ padding: 0, paddingTop: 16 }}>
       <PostNeedForm title={action.label} />
     </Screen>
   );

@@ -60,7 +60,7 @@ export default function FirstTimeCard({ flag, title, body, linkTitle, onLink, st
       >
         {body}
       </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 12 }}>
         {onLink ? <Button title={linkTitle} variant="text" size="small" onPress={onLink} /> : null}
         <Button title={tr('Got it')} variant="secondary" size="small" onPress={dismiss} />
       </View>

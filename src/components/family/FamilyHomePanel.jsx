@@ -112,7 +112,7 @@ export default function FamilyHomePanel({ addingParent, onAddingParentChange }) 
           hero card), at the elder hub's size. */}
       <Text
         accessibilityRole="header"
-        style={{ fontFamily: fontFamily.display, fontSize: 22, color: t.ink, letterSpacing: -0.5 }}
+        style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
       >
         {tr('My Parents')}
       </Text>

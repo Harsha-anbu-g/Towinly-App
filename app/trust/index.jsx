@@ -340,7 +340,7 @@ export default function TrustScreen() {
     <Screen back onRefresh={refetch}>
       <Text
         accessibilityRole="header"
-        style={{ fontFamily: fontFamily.display, fontSize: 22, color: t.ink, letterSpacing: -0.5 }}
+        style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
       >
         {emphasize(tr('Your *Trust* Score'), { color: t.trustGold })}
       </Text>

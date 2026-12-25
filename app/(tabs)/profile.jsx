@@ -271,7 +271,7 @@ export default function ProfileScreen() {
     <Screen fab onRefresh={reload}>
       <Text
         accessibilityRole="header"
-        style={{ fontFamily: fontFamily.display, fontSize: 28, color: t.ink, letterSpacing: -0.5 }}
+        style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
       >
         {tr('Profile')}
       </Text>

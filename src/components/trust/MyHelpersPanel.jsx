@@ -162,7 +162,7 @@ export default function MyHelpersPanel() {
     <View>
       <Text
         accessibilityRole="header"
-        style={{ fontFamily: fontFamily.display, fontSize: 22, color: t.ink, letterSpacing: -0.5 }}
+        style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
       >
         {tr('My Helpers')}
       </Text>

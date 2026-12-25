@@ -112,11 +112,12 @@ export default function CreatorCard() {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
           gap: 12,
           opacity: pressed ? 0.8 : 1,
         })}
       >
-        <View>
+        <View style={{ flexShrink: 1 }}>
           <Text style={{ fontSize: type.caption, color: t.inkSlate }}>{tr('Want to know more?')}</Text>
           <Text
             style={{

@@ -153,5 +153,5 @@ test('the wash spans the whole row: the list is edge to edge and each row carrie
 
   const style = rowStyle(r.getByLabelText(/^New\. Priya wants to be your friend/));
   expect(style.marginHorizontal).toBeUndefined();
-  expect(style.paddingHorizontal).toBe(20);
+  expect(style.paddingHorizontal).toBe(16);
 });

@@ -10,7 +10,7 @@ import { tr } from '../../i18n';
 export default function RatingRow({ label, value, onChange }) {
   const { t, type } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', minHeight: 44 }}>
       <Text style={{ fontSize: type.body, color: t.ink }}>{label}</Text>
       {/* One rating, so one group and one checked star. `value >= n` is the
           fill rule and stays a drawing rule: announcing it would say three of

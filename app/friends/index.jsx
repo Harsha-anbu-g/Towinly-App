@@ -548,7 +548,7 @@ export default function FriendsScreen() {
       <View style={{ flex: 1, paddingHorizontal: spacing[4] }}>
         <Text
           accessibilityRole="header"
-          style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5, marginTop: 4 }}
+          style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5, marginTop: 16 }}
         >
           {tr('Add Friends')}
         </Text>

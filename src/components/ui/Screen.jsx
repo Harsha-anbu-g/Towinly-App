@@ -69,7 +69,7 @@ export default function Screen({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          paddingHorizontal: spacing[5],
+          paddingHorizontal: spacing[4],
           paddingVertical: spacing[3],
           minHeight: 56,
           // One header treatment everywhere (UX-707): page colour with the
@@ -127,7 +127,7 @@ export default function Screen({
       ref={scrollRef}
       testID="screen-scroll"
       contentContainerStyle={[
-        { padding: spacing[5], paddingBottom: fab ? askAiClearance(insets) : spacing[12] },
+        { padding: spacing[4], paddingBottom: fab ? askAiClearance(insets) : spacing[12] },
         contentStyle,
       ]}
       keyboardShouldPersistTaps="handled"
@@ -138,7 +138,7 @@ export default function Screen({
       {children}
     </ScrollView>
   ) : (
-    <View style={[{ flex: 1, padding: spacing[5] }, contentStyle]}>{children}</View>
+    <View style={[{ flex: 1, padding: spacing[4] }, contentStyle]}>{children}</View>
   );
 
   return (
@@ -149,7 +149,7 @@ export default function Screen({
         <View
           testID="screen-footer"
           style={{
-            paddingHorizontal: spacing[5],
+            paddingHorizontal: spacing[4],
             paddingTop: spacing[2],
             paddingBottom: Math.max(insets.bottom, spacing[3]),
             backgroundColor: t.surface,

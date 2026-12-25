@@ -102,7 +102,7 @@ export default function Feedback() {
     <Screen back scroll={false} keyboard contentStyle={{ padding: 0 }}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[3], paddingBottom: spacing[6] }}
+        contentContainerStyle={{ padding: spacing[4], paddingBottom: spacing[6] }}
       >
         {/* What this form is for. Deliberately says nothing about beta or prototype
             status: Apple guideline 2.2 keeps betas on TestFlight, and the old wording
@@ -126,7 +126,7 @@ export default function Feedback() {
 
         <Text
           accessibilityRole="header"
-          style={{ fontFamily: fontFamily.display, fontSize: 26, color: t.ink, letterSpacing: -0.5, marginTop: 20 }}
+          style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5, marginTop: 20 }}
         >
           {tr('Share Your Feedback')}
         </Text>

@@ -408,7 +408,7 @@ export default function MessagesInbox() {
         ItemSeparatorComponent={RowSeparator}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         // The Ask AI pill floats over this tab; the last row must clear it.
-        contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[3], paddingBottom: askAiClearance(insets) }}
+        contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[4], paddingBottom: askAiClearance(insets) }}
         ListHeaderComponent={
           <View>
             <Text

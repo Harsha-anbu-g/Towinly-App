@@ -287,6 +287,7 @@ export default function TabsLayout() {
       screenLayout={sceneWithBottomEdge}
       screenOptions={{
         headerShown: false,
+        tabBarLabelPosition: 'below-icon',
         // Green, not blue (redesign 2026-11-15): the tab you are on is where
         // you are, not something to press. Blue stays for actions.
         tabBarActiveTintColor: t.trustGold,

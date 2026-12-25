@@ -471,7 +471,7 @@ export default function ProfileEdit() {
         contentContainerStyle={{ paddingHorizontal: spacing[4], paddingBottom: spacing[6] }}
       >
         {/* 3i: 72px avatar + hairline Change photo */}
-        <View style={{ alignItems: 'center', marginTop: spacing[2], marginBottom: spacing[5] }}>
+        <View style={{ alignItems: 'center', marginTop: spacing[4], marginBottom: spacing[5] }}>
           <Avatar name={me?.name} uri={me?.photoUrl} size={72} />
           <Pressable
             accessibilityRole="button"

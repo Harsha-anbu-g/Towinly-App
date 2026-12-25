@@ -211,7 +211,7 @@ export default function GameScreen() {
         <View style={{ flex: 1 }}>
           <Text
             accessibilityRole="header"
-            style={{ fontFamily: fontFamily.display, fontSize: 30, color: t.greenDeep, letterSpacing: -0.5 }}
+            style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.greenDeep, letterSpacing: -0.5 }}
           >
             {tr('Peekaboo')}
           </Text>

@@ -189,7 +189,7 @@ export default function FamilyParentScreen() {
             <View style={{ flex: 1 }}>
               <Text
                 accessibilityRole="header"
-                style={{ fontFamily: fontFamily.display, fontSize: 26, color: t.ink, letterSpacing: -0.5 }}
+                style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
               >
                 {elderName}
               </Text>
