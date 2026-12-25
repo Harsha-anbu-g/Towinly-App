@@ -87,8 +87,8 @@ export default {
     "உங்களுக்கு ஒரு கடிதம்",
   "A one-time ID check earns profile trust points. A person reviews it; your ID is never shown to others.":
     "ஒருமுறை அடையாளச் சரிபார்ப்பு சுயவிவர நம்பிக்கைப் புள்ளிகளைத் தரும். ஒருவர் அதைச் சரிபார்ப்பார்; உங்கள் அடையாள அட்டை மற்றவர்களுக்கு ஒருபோதும் காட்டப்படாது.",
-  "A place where elders connect with younger people for company and daily help, with a trust score and trust ladder that keeps every connection safe.":
-    "மூத்தவர்கள் துணைக்கும் அன்றாட உதவிக்கும் இளையவர்களுடன் இணையும் இடம். நம்பிக்கை மதிப்பெண்ணும் நம்பிக்கை ஏணியும் ஒவ்வொரு இணைப்பையும் பாதுகாப்பாக வைக்கின்றன.",
+  "A place where elders connect with younger people for company and daily help, with a *trust score* and *trust ladder* that keeps every connection safe.":
+    "மூத்தவர்கள் துணைக்கும் அன்றாட உதவிக்கும் இளையவர்களுடன் இணையும் இடம். *நம்பிக்கை மதிப்பெண்ணும்* *நம்பிக்கை ஏணியும்* ஒவ்வொரு இணைப்பையும் பாதுகாப்பாக வைக்கின்றன.",
   "A quiet minute with the tortoise":
     "ஆமையுடன் ஒரு அமைதியான நிமிடம்",
   "A ride to the doctor on Tuesday":
@@ -887,12 +887,8 @@ export default {
     "ஒரு நிமிடம்.",
   "Just a moment…":
     "ஒரு நிமிடம்…",
-  "Just looking? Try a sample account":
-    "சும்மா பார்க்கிறீர்களா? மாதிரிக் கணக்கை முயலுங்கள்",
   "Just want to see how it works?":
     "இது எப்படி வேலை செய்கிறது என்று பார்க்க வேண்டுமா?",
-  "Just want to see how it works? Look around with a sample account.":
-    "இது எப்படி வேலை செய்கிறது என்று பார்க்க வேண்டுமா? மாதிரிக் கணக்குடன் சுற்றிப் பாருங்கள்.",
   "Keep":
     "வைத்திரு",
   "Keep a copy somewhere else":

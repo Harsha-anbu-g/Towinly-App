@@ -25,11 +25,14 @@ import { useRef, useState } from 'react';
 import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TortoiseMark, { IntroBrandLockup } from '../../src/components/TortoiseMark';
+import TrustShell from '../../src/components/TrustShell';
+import LogoStage from '../../src/components/logo3d/LogoStage';
 import Button from '../../src/components/ui/Button';
 import { COPY, CHAPTERS, STAGES } from '../../src/data/landingSlides';
 import { markOnboarded } from '../../src/lib/onboarding';
 import { useReducedMotion } from '../../src/lib/useReducedMotion';
 import { DURATION, EASE } from '../../src/theme/motion';
+import { fontScaleCaps } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
 import emphasize from '../../src/i18n/emphasize';
@@ -157,22 +160,51 @@ function RoleDoors({ onRole, onDemo }) {
   );
 }
 
-function Slide({ index, onRole, onDemo }) {
+const ROOMY = 740;
+const ROOMY_LONG_WORDS = 830;
+const NARROW = 390;
+const BAR_NEEDS_FOR_DEMO = { en: 340, fr: 345, ta: 385 };
+const BAR_NEEDS_FOR_NAME = 480;
+
+const INTRO_LINKS = ['trust', 'rooting'];
+
+function Slide({ index, page, roomy, onRole, onDemo, onJump }) {
   const { t, radius, type, fontFamily } = useTheme();
   const key = CHAPTERS[index].key;
+  const steps = useRef(STAGES.map(() => new Animated.Value(0))).current;
+  const climb = () => Animated.sequence([
+    Animated.delay(200),
+    Animated.stagger(300, steps.map((step) => Animated.timing(step, {
+      toValue: 1,
+      duration: DURATION.slow,
+      easing: EASE.out,
+      useNativeDriver: true,
+    }))),
+  ]).start();
 
   return (
     <View style={{ paddingHorizontal: 28, paddingRight: 52, paddingVertical: 12 }}>
       {key === 'welcome' && (
         <View style={{ alignItems: 'center' }}>
-          <IntroBrandLockup size={58} wordStyle={{ fontSize: 26, fontWeight: '600', color: t.ink, letterSpacing: -0.6 }} />
+          <IntroBrandLockup
+            size={roomy ? 96 : 58}
+            playing={page === index}
+            wordStyle={{ fontSize: roomy ? 34 : 26, fontWeight: '600', color: t.ink, letterSpacing: -0.6 }}
+          />
           <Text style={{ fontFamily: fontFamily.display, fontSize: 34, color: t.ink, letterSpacing: -0.7, lineHeight: 38, textAlign: 'center', marginTop: 24, marginBottom: 16 }}>
             {emphasize(tr('It takes *two* To Win.'), { fontFamily: fontFamily.displayItalic })}
           </Text>
           <Text style={{ fontSize: 16, fontWeight: '500', color: t.inkSlate, textAlign: 'center', marginBottom: 12 }}>
             {emphasize(tr('Connecting generations, building *trust*.'), { color: t.trustGold, fontWeight: '600' })}
           </Text>
-          <Text style={{ fontSize: type.body, color: t.ink2, lineHeight: 22, textAlign: 'center' }}>{COPY.welcome.body}</Text>
+          <Text style={{ fontSize: type.body, color: t.ink2, lineHeight: 22, textAlign: 'center' }}>
+            {emphasize(COPY.welcome.body, (i) => ({
+              accessibilityRole: 'link',
+              onPress: () => onJump(INTRO_LINKS[i]),
+              onKeyDown: (e) => { if (e.key === 'Enter') onJump(INTRO_LINKS[i]); },
+              style: { color: t.trustGold, fontWeight: '600', textDecorationLine: 'underline' },
+            }))}
+          </Text>
           {/* First thing a newcomer can do: pick the language the rest is told in. */}
           <RoleDoors onRole={onRole} onDemo={onDemo} />
           <LanguagePicker variant="inline" style={{ marginTop: 20 }} />
@@ -181,9 +213,12 @@ function Slide({ index, onRole, onDemo }) {
 
       {key === 'trust' && (
         <View>
-          <Title>
-            <Text style={{ color: t.trustGold }}>{tr('Trust Score')}</Text>
-          </Title>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12 }}>
+            <TrustShell size={26} strokeWidth={1.6} color={t.trustGold} />
+            <Text style={{ flexShrink: 1, fontFamily: fontFamily.display, fontSize: 27, color: t.trustGold, letterSpacing: -0.5, lineHeight: 32 }}>
+              {tr('Trust Score')}
+            </Text>
+          </View>
           <Lead>{COPY.trust.lead}</Lead>
           <View style={{ gap: 8, marginBottom: 12 }}>
             <MiniCard title={COPY.trust.cards[0].title} badge={COPY.trust.cards[0].badge} Icon={BadgeCheck}>
@@ -206,6 +241,13 @@ function Slide({ index, onRole, onDemo }) {
 
       {key === 'rooting' && (
         <View>
+          {roomy ? (
+            <View style={{ alignItems: 'center', marginBottom: 12 }}>
+              <LogoStage act="trust" size={96} ready={page > 0} playing={page === index} onPlay={climb}>
+                <TortoiseMark size={96} />
+              </LogoStage>
+            </View>
+          ) : null}
           <Title>
             {emphasize(tr('Rooting (*Trust* Ladder): how trust grows'), { color: t.trustGold })}
           </Title>
@@ -217,8 +259,9 @@ function Slide({ index, onRole, onDemo }) {
               return (
                 <View key={s} style={{ flexDirection: 'row', gap: 12 }}>
                   <View style={{ width: 34, alignItems: 'center' }}>
-                    <View
+                    <Animated.View
                       style={{
+                        transform: [{ scale: steps[i].interpolate({ inputRange: [0, 0.45, 1], outputRange: [1, 1.14, 1] }) }],
                         width: isGoal ? 34 : 28,
                         height: isGoal ? 34 : 28,
                         borderRadius: radius.pill,
@@ -230,10 +273,10 @@ function Slide({ index, onRole, onDemo }) {
                       }}
                     >
                       {isGoal ? <TortoiseMark size={20} /> : <Icon size={13} strokeWidth={2.2} color={t.inkSlate} />}
-                    </View>
+                    </Animated.View>
                     {!isGoal ? <View style={{ flex: 1, width: 1.5, minHeight: 8, backgroundColor: t.trustGold }} /> : null}
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: isGoal ? 0 : 9, minHeight: isGoal ? 34 : 28 }}>
+                  <View style={{ flexShrink: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2, paddingBottom: isGoal ? 0 : 9, minHeight: isGoal ? 34 : 28 }}>
                     <Text
                       style={
                         isGoal
@@ -277,10 +320,10 @@ function Slide({ index, onRole, onDemo }) {
 }
 
 export default function Landing() {
-  const { t, type } = useTheme();
+  const { t, type, lang } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   // The finger drives the feet: raw scroll offset, mapped below into the
@@ -290,9 +333,14 @@ export default function Landing() {
   // Which way the head points: 1 = down (walking on with the story),
   // 0 = up (walking back, or arrived at the end, the mark's natural pose).
   const facing = useRef(new Animated.Value(1)).current;
+  const pager = useRef(null);
 
   const topBar = insets.top + 44;
   const slideH = height - topBar;
+  const roomy = slideH / fontScale >= (lang !== 'en' && width < NARROW ? ROOMY_LONG_WORDS : ROOMY);
+  const barRoom = width / fontScale;
+  const tightBar = lang !== 'en' && barRoom < BAR_NEEDS_FOR_NAME;
+  const barSlop = tightBar ? { top: 8, bottom: 8, left: 2, right: 2 } : { top: 8, bottom: 8, left: 8, right: 8 };
   const last = CHAPTERS.length - 1;
   const walk = scrollY.interpolate({
     inputRange: [0, Math.max(1, slideH * last)],
@@ -311,8 +359,15 @@ export default function Landing() {
   // onMomentumScrollEnd; react-native-web never emits momentum events (its
   // ScrollViewBase only dispatches onScroll), so the web keeps calling it
   // from the scroll listener like before.
-  const onPage = (e) => {
-    const i = Math.min(last, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / slideH)));
+  const onPage = (e) => settle(Math.min(last, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / slideH))));
+
+  const jumpTo = (key) => {
+    const i = CHAPTERS.findIndex((c) => c.key === key);
+    pager.current?.scrollToOffset({ offset: slideH * i, animated: !reduced });
+    if (Platform.OS !== 'web') settle(i);
+  };
+
+  const settle = (i) => {
     if (i === index) return;
     // Turn the head to face the way it walks: down when the story moves on,
     // up when the person walks back, and up on arrival at the end (the
@@ -347,11 +402,13 @@ export default function Landing() {
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <TortoiseMark size={24} />
-          <Text style={{ fontSize: type.wordmark, fontWeight: '600', color: t.greenDeep, letterSpacing: -0.4 }}>{tr('Towinly')}</Text>
+          {tightBar ? null : (
+            <Text style={{ fontSize: type.wordmark, fontWeight: '600', color: t.greenDeep, letterSpacing: -0.4 }}>{tr('Towinly')}</Text>
+          )}
         </View>
         {/* gap 24, not 16: the two 8pt side slops eat 16 between them, and
             these are different destinations — 8dp of inert space has to survive. */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: tightBar ? 12 : 24 }}>
           {/* Join (rulebook: a 7-step walk always offers the way out for a
               NEW person — Log in alone routed them to the wrong door). It was
               labelled "Skip", which hid that this is the door to sign up. */}
@@ -359,7 +416,7 @@ export default function Landing() {
             accessibilityRole="button"
             accessibilityLabel={tr('Join Towinly')}
             onPress={() => go('/(auth)/register')}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            hitSlop={barSlop}
             style={({ pressed }) => ({
               opacity: pressed ? 0.6 : 1,
               // A real 44pt box. These two are the only ways out of the
@@ -372,11 +429,22 @@ export default function Landing() {
           >
             <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep }}>{tr('Join')}</Text>
           </Pressable>
+          {barRoom >= BAR_NEEDS_FOR_DEMO[lang] ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr('Demo')}
+              onPress={() => go('/(auth)/login')}
+              hitSlop={barSlop}
+              style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 })}
+            >
+              <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep }}>{tr('Demo')}</Text>
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={tr('Log in')}
             onPress={() => go('/(auth)/login')}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            hitSlop={barSlop}
             style={({ pressed }) => ({
               opacity: pressed ? 0.6 : 1,
               // A real 44pt box. These two are the only ways out of the
@@ -395,6 +463,7 @@ export default function Landing() {
       {/* Animated.FlatList: the native-driver scroll stream (scrollY) only
           attaches to an Animated component. */}
       <Animated.FlatList
+        ref={pager}
         testID="landing-pager"
         data={CHAPTERS}
         keyExtractor={(c) => String(c.n)}
@@ -413,8 +482,11 @@ export default function Landing() {
             >
               <Slide
                 index={i}
+                page={index}
+                roomy={roomy}
                 onRole={(role) => go({ pathname: '/(auth)/create-account', params: { role } })}
                 onDemo={() => go('/(auth)/login')}
+                onJump={jumpTo}
               />
             </ScrollView>
             {i === last ? (
@@ -496,9 +568,12 @@ export default function Landing() {
           <TortoiseMark size={26} />
         </Animated.View>
         <Text
+          maxFontSizeMultiplier={fontScaleCaps.body}
           style={{
             position: 'absolute',
-            bottom: -24,
+            bottom: -30,
+            width: 58,
+            textAlign: 'center',
             fontSize: type.caption,
             fontWeight: '600',
             color: t.inkSlate,

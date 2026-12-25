@@ -48,3 +48,25 @@ test('Try the demo opens log-in, where the sample accounts are', async () => {
   await fireEvent.press(r.getByRole('button', { name: /Try the demo/ }));
   await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(auth)/login'));
 });
+
+test('the top bar has a Demo button beside Log in', async () => {
+  const r = await renderLanding();
+  await fireEvent.press(r.getByRole('button', { name: 'Demo' }));
+  await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(auth)/login'));
+});
+
+test.each([
+  ['trust score', '02/04'],
+  ['trust ladder', '03/04'],
+])('a tap on "%s" in the intro opens its page', async (word, counter) => {
+  const r = await renderLanding();
+  expect(r.getByText('01/04')).toBeTruthy();
+  await fireEvent.press(r.getByRole('link', { name: word }));
+  expect(r.getByText(counter)).toBeTruthy();
+});
+
+test('the Enter key opens the page too, for people using a keyboard', async () => {
+  const r = await renderLanding();
+  await fireEvent(r.getByRole('link', { name: 'trust score' }), 'keyDown', { key: 'Enter' });
+  expect(r.getByText('02/04')).toBeTruthy();
+});

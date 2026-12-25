@@ -12,7 +12,7 @@ export default function emphasize(sentence, style) {
     .split('*')
     .map((part, i) =>
       i % 2 === 1 ? (
-        <Text key={i} style={style}>
+        <Text key={i} {...(typeof style === 'function' ? style((i - 1) / 2) : { style })}>
           {part}
         </Text>
       ) : (

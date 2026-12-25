@@ -25,6 +25,7 @@ import { motion } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeContext';
 import { TORTOISE_CELL_GREEN } from '../theme/parity';
 import { CELLS, DRAW, STROKE, VIEWBOX } from './tortoiseMarkPaths';
+import LogoStage from './logo3d/LogoStage';
 import { tr } from '../i18n';
 
 const APath = Animated.createAnimatedComponent(Path);
@@ -82,10 +83,10 @@ function CellPath({ d, cx, cy, index, running }) {
     );
   }, [running, index, p]);
   // never scale(0) — nothing appears from nothing (web rule: 0.9 → 1)
-  const animatedProps = useAnimatedProps(() => ({
-    opacity: p.value,
-    scale: 0.9 + 0.1 * p.value,
-  }));
+  const animatedProps = useAnimatedProps(() => {
+    const scale = 0.9 + 0.1 * p.value;
+    return { opacity: p.value, scale, matrix: [scale, 0, 0, scale, cx * (1 - scale), cy * (1 - scale)] };
+  });
   return <APath d={d} origin={`${cx}, ${cy}`} animatedProps={animatedProps} />;
 }
 
@@ -149,11 +150,12 @@ export default function TortoiseMark({ size = 82, intro = false, running = false
  * pushing it aside. The slide distance is half of (gap + wordmark width) —
  * measured, so it stays exact at any rendered text width.
  */
-export function IntroBrandLockup({ size = 82, gap = 6, wordStyle }) {
+export function IntroBrandLockup({ size = 82, gap = 6, wordStyle, playing = true }) {
   const { t } = useTheme();
   const reducedMotion = useReducedMotion();
   const [wordWidth, setWordWidth] = useState(0);
   const [running, setRunning] = useState(false);
+  const [settled, setSettled] = useState(false);
   const play = !reducedMotion;
 
   const shift = wordWidth ? (gap + wordWidth) / 2 : 0;
@@ -177,6 +179,12 @@ export function IntroBrandLockup({ size = 82, gap = 6, wordStyle }) {
     setRunning(true);
   }, [play, wordWidth, running, shift, markX, wordX]);
 
+  useEffect(() => {
+    if (!running) return undefined;
+    const drawn = setTimeout(() => setSettled(true), RECENTER_DELAY + RECENTER_DURATION);
+    return () => clearTimeout(drawn);
+  }, [running]);
+
   const markStyle = useAnimatedStyle(() => ({ transform: [{ translateX: markX.value }] }));
   const wordInnerStyle = useAnimatedStyle(() => ({ transform: [{ translateX: wordX.value }] }));
 
@@ -191,7 +199,9 @@ export function IntroBrandLockup({ size = 82, gap = 6, wordStyle }) {
   if (!play) {
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap }}>
-        <TortoiseMark size={size} title={tr('Towinly tortoise logo')} />
+        <LogoStage act="lift" size={size} label={tr('Towinly tortoise logo')}>
+          <TortoiseMark size={size} />
+        </LogoStage>
         <Text style={word}>{tr('Towinly')}</Text>
       </View>
     );
@@ -201,7 +211,9 @@ export function IntroBrandLockup({ size = 82, gap = 6, wordStyle }) {
     // invisible until measured so the primed offsets never flash unshifted
     <View style={{ flexDirection: 'row', alignItems: 'center', gap, opacity: running ? 1 : 0 }}>
       <Animated.View style={markStyle}>
-        <TortoiseMark size={size} intro running={running} title={tr('Towinly tortoise logo')} />
+        <LogoStage act="lift" size={size} ready={settled} playing={playing} label={tr('Towinly tortoise logo')}>
+          <TortoiseMark size={size} intro running={running} />
+        </LogoStage>
       </Animated.View>
       {/* the wipe: overflow hidden + a translated inner (transform, GPU) */}
       <View style={{ overflow: 'hidden' }}>

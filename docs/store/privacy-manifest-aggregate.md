@@ -173,6 +173,11 @@ required to ship one, and a library with no manifest is Apple's signal that it
 uses no required-reason API. The absence is not a blocker. It is also not
 proof. If ITMS-91053 arrives naming one of these, this list is where to start.
 
+`expo-gl`, added on 2026-12-22 to draw the 3D tortoise, ships no manifest
+either. Its iOS and shared source was searched that day for the required-reason
+APIs (user defaults, file timestamps, boot time, disk space, active keyboards)
+and calls none of them. It asks for no permission on iOS or Android.
+
 One near miss worth writing down so nobody re-checks it: Apple's list includes
 `Reachability`, and `@react-native-community/netinfo` looks like a match. It is
 not. netinfo ships its own `RNCConnectionStateWatcher.m` over Apple's

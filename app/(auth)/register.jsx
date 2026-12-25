@@ -14,6 +14,8 @@ import { Armchair, ChevronRight, HandHeart, Users } from '../../src/components/i
 import TortoiseMark from '../../src/components/TortoiseMark';
 import Screen from '../../src/components/ui/Screen';
 import TextLink from '../../src/components/ui/TextLink';
+import DemoAccountsCard from '../../src/components/DemoAccountsCard';
+import { showDemoAccounts } from '../../src/lib/appEnv';
 import { SIGNUP_ROLE_PROMPT, SIGNUP_ROLES } from '../../src/data/signupRoles';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { spacing } from '../../src/theme/tokens';
@@ -120,6 +122,7 @@ export default function Register() {
           <Text style={{ fontSize: type.body, color: t.ink3 }}>{tr('Already have an account?')}{' '}</Text>
           <TextLink label={tr('Log in')} onPress={() => router.push('/(auth)/login')} />
         </View>
+        {showDemoAccounts() ? <DemoAccountsCard collapsed /> : null}
       </View>
     </Screen>
   );

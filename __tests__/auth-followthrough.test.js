@@ -186,12 +186,11 @@ describe('DEEP-29: the demo seats stop on a token this device cannot use', () =>
 
   test('a rejected token says so on the login screen instead of navigating', async () => {
     api.post.mockResolvedValue(REJECTED);
-    const onError = jest.fn();
 
-    const r = await wrap(<DemoAccountsCard onError={onError} />);
+    const r = await wrap(<DemoAccountsCard />);
     await fireEvent.press(r.getByRole('button', { name: 'Try as an Elder' }));
 
-    await waitFor(() => expect(onError).toHaveBeenCalledWith(expect.stringMatching(/date and time/)));
+    await waitFor(() => expect(r.getByRole('alert')).toHaveTextContent(/date and time/));
     expect(mockReplace).not.toHaveBeenCalled();
   });
 

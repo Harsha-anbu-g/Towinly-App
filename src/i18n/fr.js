@@ -86,8 +86,8 @@ export default {
     "Une lettre pour vous",
   "A one-time ID check earns profile trust points. A person reviews it; your ID is never shown to others.":
     "Une vérification d'identité unique vous donne des points de confiance. Une personne la vérifie; votre pièce d'identité n'est jamais montrée aux autres.",
-  "A place where elders connect with younger people for company and daily help, with a trust score and trust ladder that keeps every connection safe.":
-    "Un lieu où les aînés rencontrent des plus jeunes pour de la compagnie et de l'aide au quotidien, avec un score et une échelle de confiance qui protègent chaque lien.",
+  "A place where elders connect with younger people for company and daily help, with a *trust score* and *trust ladder* that keeps every connection safe.":
+    "Un lieu où les aînés rencontrent des plus jeunes pour de la compagnie et de l'aide au quotidien, avec un *score* et une *échelle de confiance* qui protègent chaque lien.",
   "A quiet minute with the tortoise":
     "Une minute tranquille avec la tortue",
   "A ride to the doctor on Tuesday":
@@ -886,12 +886,8 @@ export default {
     "Un instant.",
   "Just a moment…":
     "Un instant…",
-  "Just looking? Try a sample account":
-    "Juste curieux? Essayez un compte de démonstration",
   "Just want to see how it works?":
     "Vous voulez juste voir comment ça marche?",
-  "Just want to see how it works? Look around with a sample account.":
-    "Vous voulez juste voir comment ça marche? Visitez avec un compte de démonstration.",
   "Keep":
     "Garder",
   "Keep a copy somewhere else":

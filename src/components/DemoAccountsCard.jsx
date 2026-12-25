@@ -7,7 +7,8 @@ import { Pressable, Text, View } from 'react-native';
 import { logIn } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
-import TextLink from './ui/TextLink';
+import Button from './ui/Button';
+import { announce } from '../lib/announce';
 import { SIGN_IN_DEVICE_ERROR, yearsOld } from '../lib/copy';
 import { tr } from '../i18n';
 
@@ -20,22 +21,21 @@ const DEMO = {
   FAMILY: { identifier: 'demo.sarah@towin.app', password: 'DemoSarah!2026', get label() { return tr('Try as Family'); }, get sub() { return tr("Sarah, Margaret's daughter"); } },
 };
 
-// `collapsed` folds the three seats behind one line of text. Login leaves them
-// open — one tap with no typing is the whole point of the demo seats there
-// (owner call 2026-08-16). Register is the opposite case: someone on that page
-// has already decided to sign up, so three more buttons under a form that
-// already carries five fields is just noise (owner call 2026-08-19, "too many
-// buttons and no free white space").
-export default function DemoAccountsCard({ onError, collapsed = false }) {
+export default function DemoAccountsCard({ collapsed = false }) {
   const { t, spacing, radius, type } = useTheme();
   const { login } = useAuth();
   const router = useRouter();
   const [guestLoading, setGuestLoading] = useState('');
   const [open, setOpen] = useState(!collapsed);
+  const [error, setError] = useState('');
+  const report = (message) => {
+    setError(message);
+    if (message) announce(message);
+  };
 
   const handleGuest = async (role) => {
     setGuestLoading(role);
-    onError?.('');
+    report('');
     try {
       const { identifier, password } = DEMO[role];
       const data = await logIn({ identifier, password });
@@ -43,12 +43,12 @@ export default function DemoAccountsCard({ onError, collapsed = false }) {
       // already expired against a clock set far ahead). Navigating anyway put
       // the person back on Login with nothing said. Same handling as login.jsx.
       if (!(await login(data.token))) {
-        onError?.(tr(SIGN_IN_DEVICE_ERROR));
+        report(tr(SIGN_IN_DEVICE_ERROR));
         return;
       }
       router.replace('/'); // index routes by role/verification state
     } catch (err) {
-      onError?.(
+      report(
         err?.response?.status === 429
           ? err.response.data?.message || tr('Too many attempts. Please try again later.')
           : tr('Could not start demo session. Please try again.')
@@ -78,23 +78,21 @@ export default function DemoAccountsCard({ onError, collapsed = false }) {
         alignItems: 'center',
         justifyContent: 'center',
         paddingVertical: spacing[2],
+        paddingHorizontal: spacing[2],
         opacity: pressed || (guestLoading && guestLoading !== role) ? 0.6 : 1,
       })}
     >
-      <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep }}>
+      <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep, textAlign: 'center' }}>
         {guestLoading === role ? tr('Opening…') : DEMO[role].label}
       </Text>
-      <Text style={{ fontSize: type.caption, color: t.inkSlate, marginTop: 1 }}>{DEMO[role].sub}</Text>
+      <Text style={{ fontSize: type.caption, color: t.inkSlate, marginTop: 1, textAlign: 'center' }}>{DEMO[role].sub}</Text>
     </Pressable>
   );
 
-  // Folded: one line, no divider, no chrome. The divider and the explaining
-  // sentence are part of what made the page feel full, so they wait behind the
-  // tap too — the label carries the offer on its own.
   if (!open) {
     return (
-      <View style={{ marginTop: spacing[8] }}>
-        <TextLink label={tr('Just looking? Try a sample account')} onPress={() => setOpen(true)} />
+      <View style={{ marginTop: spacing[5] }}>
+        <Button title={tr('Try the demo')} variant="secondary" onPress={() => setOpen(true)} />
       </View>
     );
   }
@@ -111,9 +109,15 @@ export default function DemoAccountsCard({ onError, collapsed = false }) {
       </View>
 
       <Text style={{ fontSize: type.meta, color: t.inkSlate, textAlign: 'center', marginTop: spacing[4], marginBottom: spacing[3] }}>
-        {tr('Just want to see how it works? Look around with a sample account.')}
+        {tr('Just want to see how it works?')}{' '}
+        <Text style={{ fontWeight: '600', color: t.ink }}>{tr('Try the demo')}</Text>
       </Text>
 
+      {error ? (
+        <Text accessibilityRole="alert" style={{ fontSize: type.body, color: t.redError, textAlign: 'center', marginBottom: spacing[3] }}>
+          {error}
+        </Text>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: spacing[2] }}>
         {renderChip('ELDER', { flex: 1 })}
         {renderChip('HELPER', { flex: 1 })}

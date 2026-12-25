@@ -548,7 +548,7 @@ export default function CreateAccount() {
 
         {/* Demo accounts live quietly under the form, not above it — hidden in
             store builds so the shared credentials never ship (audit). */}
-        {showDemoAccounts() ? <DemoAccountsCard onError={setError} collapsed /> : null}
+        {showDemoAccounts() ? <DemoAccountsCard collapsed /> : null}
           </>
         ) : null}
       </View>

@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react-native';
+import * as Reanimated from 'react-native-reanimated';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 import TortoiseMark from '../src/components/TortoiseMark';
 import { CELLS, DRAW, STROKE, VIEWBOX } from '../src/components/tortoiseMarkPaths';
@@ -24,4 +25,18 @@ test('geometry: 7 drawn parts + 7 cells, measured lengths, artwork window', () =
 test('static mark renders with an accessible title', async () => {
   const { getByLabelText } = await wrap(<TortoiseMark title="Towinly tortoise logo" />);
   expect(getByLabelText('Towinly tortoise logo')).toBeOnTheScreen();
+});
+
+test('shell cells grow around their own middle, in the form phones can animate', async () => {
+  const animated = jest.spyOn(Reanimated, 'useAnimatedProps');
+  await wrap(<TortoiseMark intro running />);
+  const cells = animated.mock.calls.map(([props]) => props()).filter((props) => 'opacity' in props);
+  animated.mockRestore();
+  expect(cells).toHaveLength(CELLS.length);
+  CELLS.forEach(([, cx, cy], i) => {
+    const [a, b, c, d, e, f] = cells[i].matrix;
+    expect([a, d]).toEqual([cells[i].scale, cells[i].scale]);
+    expect(a * cx + c * cy + e).toBeCloseTo(cx);
+    expect(b * cx + d * cy + f).toBeCloseTo(cy);
+  });
 });

@@ -256,7 +256,7 @@ export default function Login() {
 
         {/* Demo accounts live quietly under the form, not above it — hidden in
             store builds so the shared credentials never ship (audit). */}
-        {showDemoAccounts() ? <DemoAccountsCard onError={setError} /> : null}
+        {showDemoAccounts() ? <DemoAccountsCard /> : null}
       </View>
     </Screen>
   );

@@ -23,7 +23,7 @@ export const COPY = {
   welcome: {
     // Tagline "It takes two To Win." renders in the screen with "two" italic.
     get lead() { return tr('Connecting generations, building trust.'); },
-    get body() { return tr('A place where elders connect with younger people for company and daily help, with a trust score and trust ladder that keeps every connection safe.'); },
+    get body() { return tr('A place where elders connect with younger people for company and daily help, with a *trust score* and *trust ladder* that keeps every connection safe.'); },
   },
   trust: {
     // Title renders as gold "Trust" + " is earned, not given"

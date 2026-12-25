@@ -7,7 +7,7 @@
 // only dispatches onScroll), so the web keeps advancing from plain scroll,
 // the fix for the rail frozen on 01/04 at towinly.com/app/landing.
 import { fireEvent, render } from '@testing-library/react-native';
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 import Landing from '../app/(auth)/landing';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 
@@ -48,6 +48,12 @@ async function renderLanding() {
 test('the rail starts at chapter one', async () => {
   const r = await renderLanding();
   expect(r.getByText('01/04')).toBeTruthy();
+});
+
+test('the counter has room to stay on one line on a phone', async () => {
+  const r = await renderLanding();
+  const { width, fontSize } = StyleSheet.flatten(r.getByText('01/04').props.style);
+  expect(width).toBeGreaterThan(fontSize * 4);
 });
 
 test('web: a plain scroll advances the rail (no momentum events exist there)', async () => {
