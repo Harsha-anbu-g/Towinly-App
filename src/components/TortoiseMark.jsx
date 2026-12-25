@@ -1,16 +1,16 @@
 // The Towinly tortoise, as vector geometry — port of the web's TortoiseMark +
 // IntroBrandLockup (Towinly/frontend/src/components/TortoiseMark.jsx and the
-// intro-draw beats in index.css). The mark draws itself in: shell first, the
-// head rises, legs arrive in pairs, the seven shell cells pop, then the mark
-// slides left as "Towinly" wipes in and pushes it aside.
+// intro-draw beats in index.css). The mark draws itself in where it stands:
+// shell first, then the head, the legs in pairs and the seven shell cells;
+// "Towinly" fades in under it. Nothing slides, turns or scales.
 //
 // Web timing, kept verbatim (a logo animating itself in is a brand beat, not a
 // UI response — the deliberate exception to the <300ms rule, same as the web):
 //   0.0–1.2s shell · 1.2–1.5s head · 1.5–2.0s legs · 2.0–2.6s cells (70ms
-//   stagger) · 2.65s recenter + wordmark wipe (460ms).
+//   stagger) · 2.65s wordmark (460ms).
 // Reduced-motion users get the finished lockup, static — same as the web.
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 import Animated, {
   Easing,
@@ -49,8 +49,8 @@ const BEATS = {
 const CELL_DELAY = 2000; // then +70ms per cell (30–80ms stagger window)
 const CELL_STAGGER = 70;
 const CELL_DURATION = 200;
-const RECENTER_DELAY = 2650;
-const RECENTER_DURATION = 460;
+const WORD_DELAY = 2650;
+const WORD_DURATION = 460;
 
 function DrawPath({ d, length, beat, running, mitre }) {
   // Primed hidden (full dash offset); the beat draws it to 0.
@@ -73,7 +73,7 @@ function DrawPath({ d, length, beat, running, mitre }) {
   );
 }
 
-function CellPath({ d, cx, cy, index, running }) {
+function CellPath({ d, index, running }) {
   const p = useSharedValue(0);
   useEffect(() => {
     if (!running) return;
@@ -82,12 +82,8 @@ function CellPath({ d, cx, cy, index, running }) {
       withTiming(1, { duration: CELL_DURATION, easing: EASE_ARRIVE })
     );
   }, [running, index, p]);
-  // never scale(0) — nothing appears from nothing (web rule: 0.9 → 1)
-  const animatedProps = useAnimatedProps(() => {
-    const scale = 0.9 + 0.1 * p.value;
-    return { opacity: p.value, scale, matrix: [scale, 0, 0, scale, cx * (1 - scale), cy * (1 - scale)] };
-  });
-  return <APath d={d} origin={`${cx}, ${cy}`} animatedProps={animatedProps} />;
+  const animatedProps = useAnimatedProps(() => ({ opacity: p.value }));
+  return <APath d={d} animatedProps={animatedProps} />;
 }
 
 export default function TortoiseMark({ size = 82, intro = false, running = false, title }) {
@@ -129,9 +125,9 @@ export default function TortoiseMark({ size = 82, intro = false, running = false
         )}
         {/* Shell cells sit a shade lighter than the outline (artwork parity) */}
         <G stroke={TORTOISE_CELL_GREEN}>
-          {CELLS.map(([id, cx, cy, d], i) =>
+          {CELLS.map(([id, , , d], i) =>
             intro ? (
-              <CellPath key={id} d={d} cx={cx} cy={cy} index={i} running={running} />
+              <CellPath key={id} d={d} index={i} running={running} />
             ) : (
               <Path key={id} d={d} />
             )
@@ -143,87 +139,41 @@ export default function TortoiseMark({ size = 82, intro = false, running = false
 }
 
 /**
- * The mark and the "Towinly" wordmark as one unit, playing the intro on every
- * mount (no once-per-session gate — the web plays it on every landing view).
- * While it draws, the tortoise sits centred over the whole lockup; when
- * "Towinly" arrives it slides back left into place, so the wordmark reads as
- * pushing it aside. The slide distance is half of (gap + wordmark width) —
- * measured, so it stays exact at any rendered text width.
+ * The mark with "Towinly" under it, both on one centre line, playing the intro
+ * on every mount (no once-per-session gate — the web plays it on every landing
+ * view). The tortoise draws itself in where it stands, then the name fades in.
  */
-export function IntroBrandLockup({ size = 82, gap = 6, wordStyle, playing = true }) {
+export function IntroBrandLockup({ size = 82, gap = 4, wordStyle, playing = true }) {
   const { t } = useTheme();
-  const reducedMotion = useReducedMotion();
-  const [wordWidth, setWordWidth] = useState(0);
+  const play = !useReducedMotion();
   const [running, setRunning] = useState(false);
-  const [settled, setSettled] = useState(false);
-  const play = !reducedMotion;
-
-  const shift = wordWidth ? (gap + wordWidth) / 2 : 0;
-  const markX = useSharedValue(0);
-  const wordX = useSharedValue(0);
-
-  // Hold the primed state until the wordmark is measured (one frame), then
-  // fire the beats — the mobile equivalent of the web's held first paint.
-  useEffect(() => {
-    if (!play || !wordWidth || running) return;
-    markX.value = shift;
-    wordX.value = -(wordWidth + 2); // web: translateX(-101%)
-    markX.value = withDelay(
-      RECENTER_DELAY,
-      withTiming(0, { duration: RECENTER_DURATION, easing: EASE_ARRIVE })
-    );
-    wordX.value = withDelay(
-      RECENTER_DELAY,
-      withTiming(0, { duration: RECENTER_DURATION, easing: EASE_ARRIVE })
-    );
-    setRunning(true);
-  }, [play, wordWidth, running, shift, markX, wordX]);
+  const [settled, setSettled] = useState(!play);
+  const shown = useSharedValue(play ? 0 : 1);
 
   useEffect(() => {
-    if (!running) return undefined;
-    const drawn = setTimeout(() => setSettled(true), RECENTER_DELAY + RECENTER_DURATION);
+    if (!play || !running) return undefined;
+    shown.value = withDelay(WORD_DELAY, withTiming(1, { duration: WORD_DURATION, easing: EASE_ARRIVE }));
+    const drawn = setTimeout(() => setSettled(true), WORD_DELAY + WORD_DURATION);
     return () => clearTimeout(drawn);
-  }, [running]);
+  }, [play, running, shown]);
 
-  const markStyle = useAnimatedStyle(() => ({ transform: [{ translateX: markX.value }] }));
-  const wordInnerStyle = useAnimatedStyle(() => ({ transform: [{ translateX: wordX.value }] }));
-
+  const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
   const word = {
-    fontSize: 36,
+    fontSize: 26,
     fontWeight: '600',
     color: t.ink,
-    letterSpacing: -0.8,
+    letterSpacing: -0.5,
     ...wordStyle,
   };
 
-  if (!play) {
-    return (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap }}>
-        <LogoStage act="lift" size={size} label={tr('Towinly tortoise logo')}>
-          <TortoiseMark size={size} />
-        </LogoStage>
-        <Text style={word}>{tr('Towinly')}</Text>
-      </View>
-    );
-  }
-
   return (
-    // invisible until measured so the primed offsets never flash unshifted
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap, opacity: running ? 1 : 0 }}>
-      <Animated.View style={markStyle}>
-        <LogoStage act="lift" size={size} ready={settled} playing={playing} label={tr('Towinly tortoise logo')}>
-          <TortoiseMark size={size} intro running={running} />
-        </LogoStage>
-      </Animated.View>
-      {/* the wipe: overflow hidden + a translated inner (transform, GPU) */}
-      <View style={{ overflow: 'hidden' }}>
-        <Animated.Text
-          style={[word, wordInnerStyle]}
-          onLayout={(e) => setWordWidth(e.nativeEvent.layout.width)}
-        >
-          {tr('Towinly')}
-        </Animated.Text>
-      </View>
+    <View style={{ alignItems: 'center', gap }}>
+      <LogoStage act="lift" size={size} ready={settled} playing={playing} label={tr('Towinly tortoise logo')}>
+        <TortoiseMark size={size} intro={play} running={running} />
+      </LogoStage>
+      <Animated.Text style={[word, fade]} onLayout={() => setRunning(true)}>
+        {tr('Towinly')}
+      </Animated.Text>
     </View>
   );
 }

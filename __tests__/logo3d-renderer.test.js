@@ -22,10 +22,18 @@ describe('3D logo renderer', () => {
     expect(DATA.length).toBeLessThan(110_000);
   });
 
+  test('draws every point straight on, where the flat logo has it, so it can never tilt', () => {
+    const { gl } = fakeGl();
+    gl.shaderSource = jest.fn();
+    createRenderer(gl, INK);
+    const shaders = gl.shaderSource.mock.calls.map(([, text]) => text).join('');
+    expect(shaders.match(/gl_Position = .*/g)).toEqual([expect.stringContaining('= vec4(aPos.xy * uView, ')]);
+  });
+
   test('draws the whole logo in one call per frame', () => {
     const { gl, count } = fakeGl();
     const draw = createRenderer(gl, INK);
-    draw(ACTS.lift.at(900), { width: 300, height: 300, scale: 0.7 });
+    draw(ACTS.lift.at(900), { width: 300, height: 300 });
     expect(count.drawn).toBe(1);
   });
 

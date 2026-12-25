@@ -230,13 +230,12 @@ describe('3D logo in the app', () => {
     const frames = glasses.count.drawn;
     await pass(2000);
     expect(glasses.count.drawn).toBe(frames);
-    expect(glasses.uniforms.uTuck).toEqual([0, 0]);
     expect(glasses.uniforms.uRise.every((height) => height === 0)).toBe(true);
     expect(onPlay).not.toHaveBeenCalled();
     await r.rerender(stage({ act: 'trust', playing: true, onPlay }));
     await pass(ACTS.trust.length + 400);
     expect(onPlay).toHaveBeenCalledTimes(1);
-    expect(glasses.uniforms.uTuck).toEqual([0, 0]);
+    expect(glasses.uniforms.uRise.every((height) => height === 1)).toBe(true);
   });
 
   test('does not open a 3D surface before it is asked to', async () => {
@@ -256,74 +255,20 @@ describe('3D logo in the app', () => {
   });
 });
 
-describe('touching the 3D logo', () => {
-  const finger = (pageX, ts, pageY = 100) => ({
-    nativeEvent: { touches: [{ pageX, pageY }], pageX, pageY, timestamp: ts },
-    touchHistory: {
-      numberActiveTouches: 1,
-      indexOfSingleActiveTouch: 0,
-      mostRecentTimeStamp: ts,
-      touchBank: [{
-        touchActive: true,
-        startPageX: 100, startPageY: 100, startTimeStamp: 1,
-        currentPageX: pageX, currentPageY: pageY, currentTimeStamp: ts,
-        previousPageX: 100, previousPageY: 100, previousTimeStamp: ts - 1,
-      }],
-    },
+describe('a logo that never moves', () => {
+  test('fills the exact box of the drawn logo', async () => {
+    const r = await show();
+    expect(mockSurface.size).toBe(96);
+    const host = r.getByTestId('logo3d-lift', { includeHiddenElements: true });
+    expect(StyleSheet.flatten(host.props.style)).toEqual({ width: 96, height: 96 });
   });
 
-  async function settled(props) {
-    const r = await show(props);
-    const glasses = fakeGl();
-    await open(glasses);
+  test('does not listen for a finger, so it cannot turn, tip or hide', async () => {
+    const r = await show();
+    await open(fakeGl());
     await pass(ACTS.lift.length + 400);
-    return { host: r.getByTestId('logo3d-lift', { includeHiddenElements: true }), glasses };
-  }
-
-  test('hides on a tap, however slow the press, and peeks back out by itself', async () => {
-    const { host, glasses } = await settled();
-    await act(async () => { host.props.onResponderGrant(finger(100, 1)); });
-    await pass(900);
-    await act(async () => { host.props.onResponderRelease(finger(102, 901)); });
-    await pass(400);
-    expect(glasses.uniforms.uTuck).toEqual([1, 1]);
-    await pass(2500);
-    expect(glasses.uniforms.uTuck).toEqual([0, 0]);
-  });
-
-  test('turns with a sideways drag and swings back when let go', async () => {
-    const { host, glasses } = await settled();
-    const rest = glasses.uniforms.uTurn[0];
-    await act(async () => {
-      host.props.onResponderGrant(finger(100, 1));
-      host.props.onResponderMove(finger(180, 20));
-    });
-    await pass(1500);
-    expect(glasses.uniforms.uTurn[0]).toBeGreaterThan(rest + 0.3);
-    await act(async () => { host.props.onResponderRelease(finger(180, 40)); });
-    await pass(4000);
-    expect(glasses.uniforms.uTurn[0]).toBeCloseTo(rest, 4);
-    expect(glasses.uniforms.uTuck).toEqual([0, 0]);
-  });
-
-  test('lets the page take over an up or down swipe, and settles', async () => {
-    const { host, glasses } = await settled();
-    const rest = glasses.uniforms.uTurn[0];
-    await act(async () => {
-      host.props.onResponderGrant(finger(100, 1));
-      host.props.onResponderMove(finger(112, 20, 150));
-    });
-    expect(host.props.onResponderTerminationRequest(finger(112, 21, 160))).toBe(true);
-    await act(async () => { host.props.onResponderTerminate(finger(112, 22, 160)); });
-    await pass(4000);
-    expect(glasses.uniforms.uTurn[0]).toBeCloseTo(rest, 4);
-    expect(glasses.uniforms.uTuck).toEqual([0, 0]);
-  });
-
-  test('does not react to touch for people who ask for less motion', async () => {
-    mockStill = true;
-    const { host } = await settled();
-    expect(host.props.onResponderGrant).toBeUndefined();
+    const host = r.getByTestId('logo3d-lift', { includeHiddenElements: true });
+    expect(Object.keys(host.props).filter((name) => /responder/i.test(name))).toEqual([]);
   });
 });
 
@@ -337,6 +282,16 @@ describe('the welcome lockup', () => {
     expect(mockSurface).not.toBeNull();
     await open(fakeGl());
     expect(r.getByLabelText('Towinly tortoise logo')).toBeOnTheScreen();
+  });
+
+  test('stands the name under the tortoise, so neither has to slide aside', async () => {
+    const r = await render(wrap(<IntroBrandLockup size={96} />));
+    const name = r.getByText('Towinly', { includeHiddenElements: true });
+    const tortoise = r.getByTestId('logo3d-lift', { includeHiddenElements: true });
+    expect(name.parent === tortoise.parent).toBe(true);
+    const lockup = StyleSheet.flatten(name.parent.props.style);
+    expect([lockup.flexDirection, lockup.alignItems]).toEqual([undefined, 'center']);
+    expect(StyleSheet.flatten(name.props.style).transform).toBeUndefined();
   });
 
   test('is in 3D from the start for people who ask for less motion', async () => {

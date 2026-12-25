@@ -153,7 +153,7 @@ function RoleDoors({ onRole, onDemo }) {
       >
         <Text style={{ fontSize: type.body, color: t.inkSlate, textAlign: 'center' }}>
           {tr('Just want to see how it works?')}{' '}
-          <Text style={{ fontWeight: '600', color: t.blueDeep }}>{tr('Try the demo')}</Text>
+          <Text style={{ fontWeight: '600', color: t.blueDeep }}>{tr('Try the demo').replace(/ /g, '\u00a0')}</Text>
         </Text>
       </Pressable>
     </View>
@@ -187,11 +187,12 @@ function Slide({ index, page, roomy, onRole, onDemo, onJump }) {
       {key === 'welcome' && (
         <View style={{ alignItems: 'center' }}>
           <IntroBrandLockup
-            size={roomy ? 96 : 58}
+            size={roomy ? 80 : 48}
+            gap={roomy ? 4 : 2}
             playing={page === index}
-            wordStyle={{ fontSize: roomy ? 34 : 26, fontWeight: '600', color: t.ink, letterSpacing: -0.6 }}
+            wordStyle={{ fontSize: roomy ? 26 : 18 }}
           />
-          <Text style={{ fontFamily: fontFamily.display, fontSize: 34, color: t.ink, letterSpacing: -0.7, lineHeight: 38, textAlign: 'center', marginTop: 24, marginBottom: 16 }}>
+          <Text style={{ fontFamily: fontFamily.display, fontSize: 34, color: t.ink, letterSpacing: -0.7, lineHeight: 38, textAlign: 'center', marginTop: roomy ? 16 : 10, marginBottom: 16 }}>
             {emphasize(tr('It takes *two* To Win.'), { fontFamily: fontFamily.displayItalic })}
           </Text>
           <Text style={{ fontSize: 16, fontWeight: '500', color: t.inkSlate, textAlign: 'center', marginBottom: 12 }}>

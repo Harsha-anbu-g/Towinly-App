@@ -27,16 +27,12 @@ test('static mark renders with an accessible title', async () => {
   expect(getByLabelText('Towinly tortoise logo')).toBeOnTheScreen();
 });
 
-test('shell cells grow around their own middle, in the form phones can animate', async () => {
+test('every part appears where it stands: nothing grows, slides or turns', async () => {
   const animated = jest.spyOn(Reanimated, 'useAnimatedProps');
   await wrap(<TortoiseMark intro running />);
-  const cells = animated.mock.calls.map(([props]) => props()).filter((props) => 'opacity' in props);
+  const moves = animated.mock.calls.map(([props]) => Object.keys(props()).join());
   animated.mockRestore();
-  expect(cells).toHaveLength(CELLS.length);
-  CELLS.forEach(([, cx, cy], i) => {
-    const [a, b, c, d, e, f] = cells[i].matrix;
-    expect([a, d]).toEqual([cells[i].scale, cells[i].scale]);
-    expect(a * cx + c * cy + e).toBeCloseTo(cx);
-    expect(b * cx + d * cy + f).toBeCloseTo(cy);
-  });
+  expect(moves.filter((name) => name === 'strokeDashoffset')).toHaveLength(DRAW.length);
+  expect(moves.filter((name) => name === 'opacity')).toHaveLength(CELLS.length);
+  expect(moves).toHaveLength(DRAW.length + CELLS.length);
 });

@@ -1,6 +1,5 @@
 import { ACTS, createMotion } from './motion';
 
-export const REACH = 1.4;
 const SMOOTH = 34;
 const UNTIL_SEEN = 80;
 
@@ -15,7 +14,7 @@ export function createStage({ act, still, paintWith, onSolid, onPlay }) {
   let calm = still;
 
   const show = (frame) => {
-    paint(frame, { width: gl.drawingBufferWidth, height: gl.drawingBufferHeight, scale: 1 / REACH });
+    paint(frame, { width: gl.drawingBufferWidth, height: gl.drawingBufferHeight });
     gl.endFrameEXP?.();
   };
   const timed = () => {
@@ -79,18 +78,6 @@ export function createStage({ act, still, paintWith, onSolid, onPlay }) {
     },
     redraw() {
       if (paint) show(motion.pose());
-    },
-    hide() {
-      motion.hide();
-      wake();
-    },
-    turn(turns) {
-      motion.spin(turns);
-      wake();
-    },
-    release() {
-      motion.home();
-      wake();
     },
   };
 }

@@ -34,7 +34,7 @@ afterEach(() => __setLanguageForTests('en'));
 describe('the 3D tortoise on the welcome story', () => {
   test('gives a tall phone a larger welcome logo and a tortoise above the ladder', async () => {
     const r = await open(phone(390, 844));
-    expect(widthOf(r, 'logo3d-lift')).toBe(96);
+    expect(widthOf(r, 'logo3d-lift')).toBe(80);
     expect(widthOf(r, 'logo3d-trust')).toBe(96);
   });
 
@@ -43,16 +43,16 @@ describe('the 3D tortoise on the welcome story', () => {
     ['very large text', phone(390, 844, 1.4)],
   ])('keeps the room for the words with %s', async (_what, window) => {
     const r = await open(window);
-    expect(widthOf(r, 'logo3d-lift')).toBe(58);
+    expect(widthOf(r, 'logo3d-lift')).toBe(48);
     expect(r.queryByTestId('logo3d-trust', hidden)).toBeNull();
   });
 
   test.each([
-    ['en', 360, 96],
-    ['fr', 360, 58],
-    ['ta', 360, 58],
-    ['fr', 390, 96],
-    ['ta', 390, 96],
+    ['en', 360, 80],
+    ['fr', 360, 48],
+    ['ta', 360, 48],
+    ['fr', 390, 80],
+    ['ta', 390, 80],
   ])('leaves room for longer words: %s on a phone %i wide gets a logo of %i', async (lang, width, size) => {
     __setLanguageForTests(lang);
     const r = await open(phone(width, 800));
