@@ -246,3 +246,19 @@ describe('DEEP-36: a paused trusted elder stays in Trusted Elders', () => {
     r.unmount();
   });
 });
+
+test('one tap on "I\'m here today" is enough, though the answer says it was not done before', async () => {
+  mockRole = 'ELDER';
+  api.get.mockImplementation(async (url) => {
+    if (url === '/streaks/me') return { data: { currentStreak: 0, alreadyCheckedIn: false } };
+    return { data: [] };
+  });
+  api.post.mockResolvedValue({ data: { currentStreak: 1, alreadyCheckedIn: false } });
+
+  const r = await wrap(<CheckinCard />);
+  await waitFor(() => expect(r.getByText("I'm here today")).toBeTruthy());
+  await fireEvent.press(r.getByText("I'm here today"));
+
+  await waitFor(() => expect(r.queryByText("I'm here today")).toBeNull());
+  r.unmount();
+});

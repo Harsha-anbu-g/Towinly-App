@@ -161,7 +161,7 @@ export default function CheckinCard() {
   const checkin = useMutation({
     mutationFn: checkInToday,
     onSuccess: (data) => {
-      queryClient.setQueryData(['streak-me'], data);
+      queryClient.setQueryData(['streak-me'], { ...data, alreadyCheckedIn: true });
       setJustCheckedIn(true);
       if (!reducedMotion) {
         pop.setValue(0.92);
