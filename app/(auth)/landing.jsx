@@ -249,6 +249,9 @@ function Slide({ index, page, roomy, onRole, onDemo, onJump }) {
               </LogoStage>
             </View>
           ) : null}
+          <Text style={{ fontFamily: fontFamily.display, fontSize: 18, color: t.inkSlate, lineHeight: 24, textAlign: 'center', marginBottom: 4 }}>
+            {COPY.rooting.motto}
+          </Text>
           <Title>
             {emphasize(tr('Rooting (*Trust* Ladder): how trust grows'), { color: t.trustGold })}
           </Title>

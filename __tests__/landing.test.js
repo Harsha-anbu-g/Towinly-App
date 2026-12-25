@@ -54,6 +54,7 @@ test('copy is verbatim from landingContent.jsx (spot checks)', () => {
     score: '15',
     caption: 'points per connection',
   });
+  expect(COPY.rooting.motto).toBe('Slow is smooth and smooth is fast.');
   expect(COPY.rooting.note).toBe(
     'Both people must agree to every step. Nothing personal, like a phone number, is shared until trust has grown.'
   );

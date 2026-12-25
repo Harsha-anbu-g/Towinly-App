@@ -49,6 +49,13 @@ test('Try the demo opens log-in, where the sample accounts are', async () => {
   await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(auth)/login'));
 });
 
+test('the Trust Ladder screen opens with the slow and smooth line', async () => {
+  const r = await renderLanding();
+  const words = JSON.stringify(r.toJSON());
+  expect(words.indexOf('Slow is smooth and smooth is fast.')).toBeGreaterThan(-1);
+  expect(words.indexOf('Slow is smooth and smooth is fast.')).toBeLessThan(words.indexOf('Rooting ('));
+});
+
 test('the top bar has a Demo button beside Log in', async () => {
   const r = await renderLanding();
   await fireEvent.press(r.getByRole('button', { name: 'Demo' }));

@@ -1642,6 +1642,8 @@ export default {
     "Rejoindre Towinly",
   "Skip to Home":
     "Aller à l'accueil",
+  "Slow is smooth and smooth is fast.":
+    "Lentement, c'est en douceur, et en douceur, c'est rapide.",
   "So: any {agree} of {names}. That means {agree} of them can open it even if the other one says no.":
     "Donc : n'importe quels {agree} parmi {names}. Cela veut dire que {agree} d'entre eux peuvent l'ouvrir même si l'autre dit non.",
   "So: any {agree} of {names}. That means {agree} of them can open it even if the others say no.":

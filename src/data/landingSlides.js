@@ -47,6 +47,7 @@ export const COPY = {
   },
   rooting: {
     // Title renders as "Rooting (Trust Ladder): how trust grows" with gold "Trust"
+    get motto() { return tr('Slow is smooth and smooth is fast.'); },
     get lead() { return tr('Like a tree growing roots, every friendship on Towinly grows slowly, through 7 simple stages.'); },
     get note() { return tr('Both people must agree to every step. Nothing personal, like a phone number, is shared until trust has grown.'); },
   },

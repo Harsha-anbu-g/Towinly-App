@@ -1643,6 +1643,8 @@ export default {
     "Towinly-இல் இணையுங்கள்",
   "Skip to Home":
     "முகப்புக்குச் செல்",
+  "Slow is smooth and smooth is fast.":
+    "மெதுவானது சீரானது; சீரானது வேகமானது.",
   "So: any {agree} of {names}. That means {agree} of them can open it even if the other one says no.":
     "அதாவது: {names}-இல் யாராவது {agree} பேர். மற்றவர் மறுத்தாலும் அவர்களில் {agree} பேர் அதைத் திறக்கலாம்.",
   "So: any {agree} of {names}. That means {agree} of them can open it even if the others say no.":
