@@ -24,8 +24,6 @@ import { Platform } from 'react-native';
 // the width right (20pt in, since build 17) but floated 40pt up and read as
 // a slab on a shelf. These numbers are that screenshot.
 export const TAB_BAR_HEIGHT = 72;
-/** The raised centre circle's diameter (CenterActionButton). */
-export const TAB_BAR_FAB_SIZE = 50;
 /**
  * How far the capsule's bottom edge sits above the screen's bottom edge:
  * the home-indicator inset minus this overlap (34 − 11 = 23 on a 16 Pro),

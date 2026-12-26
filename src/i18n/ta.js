@@ -1119,8 +1119,6 @@ export default {
     "இன்னும் முடிந்த வேலைகள் இல்லை.",
   "No friendships shared with you yet. When {elderName} shares one, you can:":
     "இன்னும் உங்களுடன் நட்புகள் பகிரப்படவில்லை. {elderName} ஒன்றைப் பகிர்ந்ததும், நீங்கள்:",
-  "No friendships shared with you yet. Your parent chooses what to share.":
-    "இன்னும் உங்களுடன் நட்புகள் பகிரப்படவில்லை. எதைப் பகிர்வது என்பதை உங்கள் பெற்றோர் தேர்ந்தெடுப்பார்.",
   "No fully trusted elders yet. Every ladder ends here.":
     "இன்னும் முழு நம்பிக்கை பெற்ற மூத்தவர்கள் இல்லை. ஒவ்வொரு ஏணியும் இங்கே முடிகிறது.",
   "No fully trusted friends yet. Every ladder ends here.":
@@ -1795,8 +1793,6 @@ export default {
     "அது இல்லாமலும் நீங்கள் தட்டச்சு செய்யும் ஊர் வேலை செய்யும்.",
   "Their family":
     "அவர்களின் குடும்பம்",
-  "Their open help requests":
-    "அவர்களின் திறந்த உதவிக் கோரிக்கைகள்",
   "Their profile, requests, and messages can appear for you again.":
     "அவர்களின் சுயவிவரம், கோரிக்கைகள், செய்திகள் மீண்டும் உங்களுக்குத் தோன்றலாம்.",
   "Their review":
@@ -1835,8 +1831,6 @@ export default {
     "நீங்கள் நலமாக இருப்பதையோ நீங்கள் பகிர்ந்த நட்புகளையோ அவர்கள் இனி பார்க்க மாட்டார்கள். அவர்கள் இங்கே உங்கள் கடைசி குடும்ப உறுப்பினர் என்றால், உங்கள் குடும்ப நம்பிக்கைப் புள்ளியும் போய்விடும். பின்னர் மீண்டும் சேர்க்கலாம்; அவர்கள் மீண்டும் ஏற்க வேண்டும்.",
   "They're asking you":
     "அவர்கள் உங்களிடம் கேட்கிறார்கள்",
-  "They’re getting ready to meet in person":
-    "அவர்கள் நேரில் சந்திக்கத் தயாராகிறார்கள்",
   "Things you love doing. One at a time, press return after each.":
     "நீங்கள் செய்ய விரும்புபவை. ஒன்றன் பின் ஒன்றாக, ஒவ்வொன்றுக்கும் பிறகு return அழுத்தவும்.",
   "Thinking…":

@@ -7,7 +7,7 @@ const RULES = [
   {
     rule: 'trust is shown with TrustShell or TrustHexagon, never a shield',
     broken: /(?<!Confirm|['"`])Shield|['"`/]shield|shield[\w-]*\.(?:png|svg|webp|jpe?g)/g,
-    allowed: { 'src/components/icons.jsx': 1 },
+    allowed: {},
     catches: ['<ShieldCheck size={20} />', "import { Shield } from './icons'", '<Ionicons name="shield-checkmark" />', "require('../assets/shield.svg')", "require('../assets/trust-shield.png')"],
     passes: ["tr('Shield your PIN')", 'const shield = useConfirmShield();', '<TrustShell size={20} />'],
   },

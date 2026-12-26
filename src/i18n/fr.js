@@ -1118,8 +1118,6 @@ export default {
     "Aucune tâche terminée pour l'instant.",
   "No friendships shared with you yet. When {elderName} shares one, you can:":
     "Aucune amitié partagée avec vous pour l'instant. Quand {elderName} en partagera une, vous pourrez :",
-  "No friendships shared with you yet. Your parent chooses what to share.":
-    "Aucune amitié partagée avec vous pour l'instant. Votre parent choisit ce qu'il partage.",
   "No fully trusted elders yet. Every ladder ends here.":
     "Aucun aîné en confiance totale pour l'instant. Chaque échelle mène ici.",
   "No fully trusted friends yet. Every ladder ends here.":
@@ -1794,8 +1792,6 @@ export default {
     "La ville que vous tapez fonctionne quand même.",
   "Their family":
     "Sa famille",
-  "Their open help requests":
-    "Ses demandes d'aide ouvertes",
   "Their profile, requests, and messages can appear for you again.":
     "Son profil, ses demandes et ses messages pourront de nouveau apparaître pour vous.",
   "Their review":
@@ -1834,8 +1830,6 @@ export default {
     "Cette personne ne verra plus que vous allez bien, ni aucune amitié que vous avez partagée. Si c'est votre dernier membre de famille ici, votre point de confiance familial disparaît aussi. Vous pourrez l'ajouter de nouveau plus tard; elle devra accepter à nouveau.",
   "They're asking you":
     "Cette personne vous le demande",
-  "They’re getting ready to meet in person":
-    "Ils se préparent à se rencontrer en personne",
   "Things you love doing. One at a time, press return after each.":
     "Ce que vous aimez faire. Une chose à la fois, appuyez sur Retour après chacune.",
   "Thinking…":
