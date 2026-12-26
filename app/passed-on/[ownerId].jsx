@@ -23,6 +23,7 @@ import Screen from '../../src/components/ui/Screen';
 import SkeletonCard from '../../src/components/ui/Skeleton';
 import { useAuth } from '../../src/context/AuthContext';
 import { FROM_PAGE, REPORT_STORY } from '../../src/lib/passOnLocks';
+import { useForgetWhenRefused } from '../../src/lib/useForgetWhenRefused';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
 
@@ -42,12 +43,14 @@ export default function PassOnFrom() {
     data: page,
     isLoading,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['passon-from', ownerId],
     queryFn: () => getPassedOnFrom(ownerId),
     enabled: !!user && !!ownerId,
   });
+  useForgetWhenRefused(['passon-from', ownerId], error);
 
   if (booted && !user) return <Redirect href="/(auth)/login" />;
 
@@ -81,7 +84,7 @@ export default function PassOnFrom() {
       onRefresh={refetch}
       contentStyle={{ gap: spacing[4] }}
     >
-      {isError ? (
+      {isError && (!page || error?.response) ? (
         <LoadError what={tr('this page')} onRetry={refetch} />
       ) : isLoading ? (
         <SkeletonCard lines={3} />

@@ -30,7 +30,7 @@ function QuietChip({ label, color, borderColor }) {
   );
 }
 
-export default function PassOnItemCard({ item, onChange, onRemove }) {
+export default function PassOnItemCard({ item, boxNotSetUp = false, onChange, onRemove }) {
   const { t, text, type, spacing, fontFamily } = useTheme();
   const isLetter = item.kind === 'LETTER';
   const audience = AUDIENCES.find((a) => a.key === item.audience);
@@ -99,10 +99,16 @@ export default function PassOnItemCard({ item, onChange, onRemove }) {
         </View>
       ) : null}
 
+      {held && boxNotSetUp ? (
+        <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 22, marginTop: spacing[2] }}>
+          {LETTERS.heldWithoutBox}
+        </Text>
+      ) : null}
+
       <View style={{ flexDirection: 'row', gap: spacing[2], marginTop: spacing[4] }}>
-        <Button title={tr('Change')} variant="secondary" size="small" onPress={() => onChange(item)} />
+        <Button title={tr('Change')} accessibilityLabel={`${tr('Change')}, ${item.title}`} variant="secondary" size="small" onPress={() => onChange(item)} />
         {/* Remove is red (destructive), never the same grey chip as Change. */}
-        <Button title={tr('Remove')} variant="destructive" size="small" onPress={() => onRemove(item)} />
+        <Button title={tr('Remove')} accessibilityLabel={`${tr('Remove')}, ${item.title}`} variant="destructive" size="small" onPress={() => onRemove(item)} />
       </View>
     </Card>
   );

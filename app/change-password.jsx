@@ -25,6 +25,7 @@ import { useAuth } from '../src/context/AuthContext';
 import { useToast } from '../src/context/ToastContext';
 import { useTheme } from '../src/theme/ThemeContext';
 import { tr } from '../src/i18n';
+import { goBackOrHome } from '../src/lib/goBack';
 
 export default function ChangePassword() {
   const { t, spacing, text, fontFamily } = useTheme();
@@ -41,7 +42,7 @@ export default function ChangePassword() {
   const nextRef = useRef(null);
   const confirmRef = useRef(null);
 
-  const { data: me, isError: profileFailed } = useQuery({
+  const { data: me, isLoadingError: profileFailed } = useQuery({
     queryKey: ['profile-me'],
     queryFn: getMyProfile,
   });
@@ -88,9 +89,13 @@ export default function ChangePassword() {
         if (session?.token) await login(session.token);
         showToast(tr('Password changed. You can use your new password next time you sign in.'), 'success');
       }
-      router.back();
+      goBackOrHome(router);
     } catch (err) {
-      const message = err?.response?.data?.message;
+      const message = err?.response
+        ? err.response.data?.message
+        : settingFirst
+          ? tr('We could not tell if that was saved. Check your connection and try again.')
+          : tr('We could not tell if that was saved. When you next log in, try your new password first, then your old one.');
       setFieldErrors(
         settingFirst
           ? { next: message || tr('Could not set password.') }

@@ -145,7 +145,7 @@ test('load: promises card, seat counter, and member rows render web-exact — fa
   r.getByText('How family works here');
   r.getByText("Your family can see you're safe.");
   r.getByText('They only see the friendships you choose to share.');
-  r.getByText('They can never post or act for you.');
+  r.getByText(/only do something for you if you ask them to/);
   r.getByText('You can remove anyone at any time.');
   r.getByText(
     'Family connected gives you +1 trust point. One point total, however many family members you add (up to 5 people).'
@@ -192,7 +192,7 @@ test('accept and decline post the respond payloads and toast the elder-side web 
   await openMembersTab(r);
   await r.findByText('They want to join your family');
 
-  await fireEvent.press(r.getByRole('button', { name: 'Accept' }));
+  await fireEvent.press(r.getByRole('button', { name: /^Accept / }));
   expect(api.post).toHaveBeenCalledWith('/family/requests/in1/respond', { accept: true });
   await r.findByText('They are now part of your family here.');
 });
@@ -248,17 +248,19 @@ test('Controls (default tab): sharing switches per friendship; family chats get 
   );
   await r.findByText('Harsha');
   r.getByText('Priya');
-  expect(r.getAllByLabelText('Let my family see this friendship')).toHaveLength(2);
+  expect(r.getAllByLabelText(/^Let my family see this friendship, /)).toHaveLength(2);
 });
 
-test('Act for me gates on sharing: nothing shared → the switches wait', async () => {
+test('Act for me with nothing shared: every switch shows, and one line says which two need a shared friendship', async () => {
   stubGet(fullLinks, [activeConn()]); // one friendship, none shared
   const r = await wrap(<MyFamilyScreen />);
   await r.findByText('My Family (4/5)');
 
   await fireEvent.press(r.getByText('Act for me'));
-  r.getByText('Share a friendship first');
-  expect(r.queryByText('Ask for help for you')).toBeNull();
+  r.getByText(
+    'Moving a friendship forward and leaving a review only work for a friendship you share with your family.'
+  );
+  expect(r.getAllByText('Ask for help for you')).toHaveLength(2);
 });
 
 test('Act for me: with a shared friendship, each member gets the three power switches', async () => {
@@ -278,7 +280,7 @@ test('Controls with no members: add-first empty state, no switches', async () =>
   const r = await wrap(<MyFamilyScreen />);
 
   await r.findByText('Add a family member first');
-  expect(r.queryByLabelText('Let my family see this friendship')).toBeNull();
+  expect(r.queryByLabelText(/^Let my family see this friendship, /)).toBeNull();
 });
 
 // ── FAM-505: the consent flow — a family member asked for a power. ───────

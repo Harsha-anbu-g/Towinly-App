@@ -135,11 +135,11 @@ export function routeForNotification(data) {
   return null;
 }
 
-const openResponse = (router, response) => {
+const openResponse = (router, response, here) => {
   const path = routeForNotification(
     response?.notification?.request?.content?.data
   );
-  if (path) router.push(path);
+  if (path && path !== here) router.push(path);
 };
 
 /**
@@ -190,12 +190,18 @@ export function wireNotificationRefresh(queryClient) {
 /**
  * Tapping a notification while the app runs opens the screen it is about:
  * the chat thread, your help request's applicants, or your jobs. Wired once
- * at the root.
+ * at the root. Until `isReady()` the tap is left for answerColdStartTapAsync;
+ * an answered one is cleared, so the next log-in does not open it again.
+ * The screen already open, `whereAmI()`, is not opened a second time.
  */
-export function wireNotificationTaps(router) {
+export function wireNotificationTaps(router, isReady = () => true, whereAmI = () => null) {
   if (!isNative()) return () => {};
   const sub = notifications().addNotificationResponseReceivedListener(
-    (response) => openResponse(router, response)
+    (response) => {
+      if (!isReady()) return;
+      notifications().clearLastNotificationResponseAsync?.()?.catch?.(() => {});
+      openResponse(router, response, whereAmI());
+    }
   );
   return () => sub.remove();
 }

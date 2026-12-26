@@ -42,6 +42,7 @@ import Card from '../../src/components/ui/Card';
 import LoadError from '../../src/components/ui/LoadError';
 import Screen from '../../src/components/ui/Screen';
 import { useAuth } from '../../src/context/AuthContext';
+import { forgetPerson } from '../../src/lib/forgetPerson';
 import { useConfirm } from '../../src/context/ConfirmContext';
 import { useToast } from '../../src/context/ToastContext';
 import { switchToFullWebsite } from '../../src/lib/fullWebsite';
@@ -158,7 +159,7 @@ export default function ProfileScreen() {
   // Account actions stay folded until asked for (see the card at the bottom).
   const [accountOpen, setAccountOpen] = useState(false);
 
-  const { data: profile, isError: profileFailed, refetch: refetchProfile } = useQuery({
+  const { data: profile, isLoadingError: profileFailed, refetch: refetchProfile } = useQuery({
     queryKey: ['profile-me'],
     queryFn: getMyProfile,
   });
@@ -168,11 +169,11 @@ export default function ProfileScreen() {
     queryKey: ['trust-my-score'],
     queryFn: getMyTrustScore,
   });
-  const { data: connections, isError: connectionsFailed } = useQuery({
+  const { data: connections, isLoadingError: connectionsFailed } = useQuery({
     queryKey: ['connections'],
     queryFn: listMyConnections,
   });
-  const { data: streak, isError: streakFailed } = useQuery({
+  const { data: streak, isLoadingError: streakFailed } = useQuery({
     queryKey: ['streak-me'],
     queryFn: getMyStreak,
   });
@@ -181,7 +182,7 @@ export default function ProfileScreen() {
     queryFn: listMyReviews,
   });
 
-  const friendsCount = (connections ?? []).filter((c) => c.status === 'ACTIVE').length;
+  const friendsCount = (connections ?? []).filter((c) => c.status === 'ACTIVE' && c.type !== 'FAMILY').length;
 
   // Pull-to-refresh (UX-704): reload exactly the feeds this tab shows — a
   // blanket invalidateQueries() would stampede every mounted screen at once.
@@ -198,6 +199,7 @@ export default function ProfileScreen() {
     onSuccess: async () => {
       showToast(tr('Your account has been deleted.'), 'info');
       await logout();
+      await forgetPerson(user?.userId);
     },
     onError: () => showToast(tr('Could not delete the account right now. Please try again.'), 'error'),
   });
@@ -229,7 +231,7 @@ export default function ProfileScreen() {
     const ok = await confirm({
       title: tr('Log out?'),
       message:
-        tr('You will need your username and password to get back in. If you are not sure you have them, stay logged in.'),
+        tr('You can log back in any time.'),
       cancelLabel: tr('Stay logged in'),
       // A verb naming the consequence, never a bare "Continue" (rulebook).
       confirmLabel: tr('Log out'),
@@ -371,7 +373,7 @@ export default function ProfileScreen() {
         <Row icon={UsersRound} label={tr('Reunion')} onPress={() => router.push('/reunion')} />
         {/* Not destructive — red on a benign navigation row mis-signals danger
             and burns the channel Delete-account needs (rulebook). */}
-        <Row icon={PhoneCall} label={tr('Emergency contacts')} onPress={() => router.push('/emergency-contacts')} />
+        {isElder ? <Row icon={PhoneCall} label={tr('Emergency contacts')} onPress={() => router.push('/emergency-contacts')} /> : null}
       </Group>
 
       <Group title={tr('Help and guide')}>
@@ -489,7 +491,7 @@ export default function ProfileScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={tr('Account and data')}
-          accessibilityState={{ expanded: accountOpen }}
+          aria-expanded={accountOpen}
           onPress={() => setAccountOpen((v) => !v)}
           style={({ pressed }) => ({
             flexDirection: 'row',

@@ -5,6 +5,10 @@ import { ToastProvider } from '../src/context/ToastContext';
 import api from '../src/api/client';
 import EmergencyContacts from '../app/emergency-contacts';
 
+jest.mock('../src/context/AuthContext', () => ({
+  useAuth: () => ({ user: { role: 'ELDER', userId: 'u1' }, booted: true }),
+}));
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: () => {},
@@ -97,4 +101,11 @@ test('Undo puts the person back and leaves the half-typed form alone', async () 
     inactivityDays: 5,
   });
   expect(r.getByLabelText('Name').props.value).toBe('Raj');
+});
+
+test('says which number no text can reach, and only for that one', async () => {
+  api.get.mockResolvedValue({ data: [{ ...contact('e1', 'Sarah'), needsCountryCode: true }, contact('e2', 'Tom')] });
+  const r = await wrap();
+  await waitFor(() => expect(r.getByLabelText(/Call Tom/)).toBeTruthy());
+  expect(r.getAllByText(/Texts may not reach this number/)).toHaveLength(1);
 });

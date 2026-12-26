@@ -54,7 +54,7 @@ function PersonTick({ person, checked, disabled, onToggle }) {
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={person.note ? `${person.name}, ${person.note}` : person.name}
-      accessibilityState={{ checked, disabled: !!disabled }}
+      aria-checked={checked}
       disabled={disabled}
       onPress={onToggle}
       style={({ pressed }) => ({
@@ -89,7 +89,7 @@ function Ack({ checked, onToggle, children }) {
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={children}
-      accessibilityState={{ checked }}
+      aria-checked={checked}
       onPress={() => onToggle(!checked)}
       style={({ pressed }) => ({
         flexDirection: 'row',

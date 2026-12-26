@@ -1,6 +1,6 @@
 // "Try as an Elder / Helper" demo card — ported from the web Login/Register.
 // Shown first so a curious visitor never has to create an account to look
-// around. Demo logins bypass the per-IP login rate limiter (backend rule).
+// around.
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';

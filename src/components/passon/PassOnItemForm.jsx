@@ -16,6 +16,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import Input from '../ui/Input';
+import LoadError from '../ui/LoadError';
 import TextLink from '../ui/TextLink';
 import PersonPicker from './PersonPicker';
 import RadioCards from './RadioCards';
@@ -38,6 +39,8 @@ export default function PassOnItemForm({
   kind,
   initial,
   people,
+  peopleFailed,
+  onRetryPeople,
   canHoldUntilGone,
   saving,
   onTyped,
@@ -120,7 +123,9 @@ export default function PassOnItemForm({
         />
       ) : null}
 
-      {wantsPerson ? (
+      {wantsPerson && peopleFailed ? (
+        <LoadError what={tr('the people you can write to')} onRetry={onRetryPeople} />
+      ) : wantsPerson ? (
         <PersonPicker
           people={people}
           value={personId}

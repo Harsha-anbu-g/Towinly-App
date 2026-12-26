@@ -93,14 +93,15 @@ describe('auth API module — login and recovery', () => {
     expect(api.post).not.toHaveBeenCalled();
   });
 
-  test('resendVerificationEmail posts to /auth/resend-verification with no body', async () => {
+  test('resendVerificationEmail says which address, and refuses to go without one', async () => {
     // Arrange
     api.post.mockResolvedValue({});
 
     // Act
-    await resendVerificationEmail();
+    await resendVerificationEmail({ email: 'rose@example.com' });
 
     // Assert
-    expect(api.post).toHaveBeenCalledWith('/auth/resend-verification');
+    expect(api.post).toHaveBeenCalledWith('/auth/resend-verification', { email: 'rose@example.com' });
+    await expect(resendVerificationEmail({})).rejects.toThrow('needs an email');
   });
 });

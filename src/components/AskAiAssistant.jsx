@@ -35,7 +35,8 @@ import { ASK_AI_PILL_GAP, ASK_AI_PILL_HEIGHT, tabBarSpace } from '../lib/tabBarM
 import { grantAiConsent, hasAiConsent } from '../lib/aiConsent';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { useTheme } from '../theme/ThemeContext';
-import { tr } from '../i18n';
+import { dateLocale, tr } from '../i18n';
+import { useQueryClient } from '@tanstack/react-query';
 
 const FALLBACK =
   "I couldn't answer just now. Please try again in a moment, or ask a real person through Share feedback in your Profile.";
@@ -60,6 +61,7 @@ const GLASS_PILL = { ...FILL, borderRadius: 22 };
 // the helper opens as a card sheet that stops short of the top edge, over a
 // dimmed page, the way a pageSheet does.
 const IS_WEB = Platform.OS === 'web';
+const QUESTION_LIMIT = 1000;
 const WEB_SHEET_TOP = 28;
 
 // Module scope so the list's key function never changes identity (see the
@@ -251,6 +253,7 @@ export default function AskAiAssistant() {
   const reducedMotion = useReducedMotion();
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -343,7 +346,10 @@ export default function AskAiAssistant() {
   // A fresh tap always restarts from the top.
   const speak = useCallback((content) => {
     Speech.stop();
-    Speech.speak(content, { rate: 0.95 });
+    // A phone without a voice for this language still reads, in its own voice.
+    const aloud = (language) =>
+      Speech.speak(content, { rate: 0.95, language, onError: language ? () => aloud(undefined) : undefined });
+    aloud(dateLocale('en-US'));
   }, []);
 
   const close = () => {
@@ -387,15 +393,25 @@ export default function AskAiAssistant() {
       say(data.reply);
       // The model may only propose; the app asks, and only a Yes acts (src/lib/assistantActions).
       if (data.action) {
-        const outcome = await runAssistantAction(data.action, { confirm });
+        const outcome = await runAssistantAction(data.action, {
+          confirm,
+          onDone: () => {
+            queryClient.invalidateQueries({ queryKey: ['needs-mine'] });
+            queryClient.invalidateQueries({ queryKey: ['streak-me'] });
+          },
+        });
         if (outcome && mounted.current) say(outcome);
       }
-    } catch {
+    } catch (err) {
       if (!mounted.current) return;
       // "Please try again" must not mean retyping — put the question back
       // unless the user already started typing a new one (HCI rule 9).
       setInput((cur) => cur || q);
-      say(tr(FALLBACK));
+      say(
+        err?.response?.data?.code === 'ASK_AI_DAY_LIMIT'
+          ? tr('Ask AI has answered all it can today. Please come back tomorrow.')
+          : tr(FALLBACK)
+      );
     } finally {
       if (mounted.current) setThinking(false);
     }
@@ -623,6 +639,14 @@ export default function AskAiAssistant() {
                   control that looks like a recorder and records nothing is a
                   Guideline 2.1 finding, and the keyboard's own dictation key
                   does the real job without a button. */}
+              {input.length >= QUESTION_LIMIT ? (
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={{ fontSize: type.meta, color: t.inkSlate, paddingHorizontal: spacing[4], paddingVertical: spacing[2] }}
+                >
+                  {tr('Your question is as long as it can be.')}
+                </Text>
+              ) : null}
               <View
                 style={{
                   flexDirection: 'row',
@@ -643,6 +667,7 @@ export default function AskAiAssistant() {
                   placeholderTextColor={t.ink4}
                   keyboardAppearance={mode === 'dark' ? 'dark' : 'light'}
                   multiline
+                  maxLength={QUESTION_LIMIT}
                   style={{
                     flex: 1,
                     minHeight: 44,

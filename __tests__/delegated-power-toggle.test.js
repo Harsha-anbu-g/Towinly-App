@@ -137,3 +137,15 @@ test('onSaved receives the fresh link so the caller can patch its cache', async 
   await r.findByText(manage.on('Sarah'));
   expect(onSaved).toHaveBeenCalledWith(fresh);
 });
+
+test('a power taken away on another device stays away when a different one is switched on', async () => {
+  api.get.mockResolvedValueOnce({ data: { activeLinks: [{ id: 'l1', delegatedPowers: [] }] } });
+  api.put.mockRejectedValueOnce(new Error('network down'));
+  const r = await wrap(<DelegatedPowerToggle linkId="l1" familyName="Sarah" powers={['LEAVE_REVIEWS']} />);
+  const help = POWERS.find((p) => p.key === 'MANAGE_HELP_REQUESTS');
+  const reviews = POWERS.find((p) => p.key === 'LEAVE_REVIEWS');
+  await fireEvent(r.getByRole('switch', { name: `${help.title}, Sarah` }), 'valueChange', true);
+  await r.findByText("Couldn't save that change. Please try again.");
+  expect(api.put.mock.calls[0][1].powers).toEqual(['MANAGE_HELP_REQUESTS']);
+  r.getByRole('switch', { name: `${reviews.title}, Sarah`, checked: false });
+});

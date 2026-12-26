@@ -16,7 +16,7 @@ import { listMyHelpRequests, listMyApplications } from '../api/needs';
 import { listFamilyAlerts } from '../api/family';
 import { listKeyholderAsksOfMe } from '../api/passon';
 import { listMyReviews } from '../api/reviews';
-import { useUnseenBadge, markSeen } from './seenIds';
+import { useUnseenBadge, markSeen, FIRST_SEEN_WAITS } from './seenIds';
 import { seenKey } from './storageKeys';
 import { parseServerDate } from './serverDate';
 import { dateLocale, tr } from '../i18n';
@@ -46,6 +46,8 @@ export const timeAgo = (ms) => {
 // An item: { token, kind, title, body?, at, href, name? }. `token` is the
 // seen-state identity — it changes exactly when the item becomes news again.
 
+const rowsOf = (list) => (Array.isArray(list) ? list : list?.content ?? []);
+
 /** Friend requests waiting on me, and friendships that became real. */
 export function connectionItems(connections) {
   const items = [];
@@ -68,8 +70,8 @@ export function connectionItems(connections) {
         kind: 'friend-new',
         name: c.otherUserName,
         title: tr('You and {otherUserName} are now friends', { otherUserName: c.otherUserName }),
-        at: at(c.updatedAt || c.createdAt),
-        href: '/home',
+        at: at(c.createdAt),
+        href: c.type === 'PEER' ? `/chat/${c.id}` : '/home',
       });
     }
   }
@@ -80,7 +82,7 @@ export function connectionItems(connections) {
 export function messageItems(connections) {
   const items = [];
   for (const c of Array.isArray(connections) ? connections : []) {
-    if (c.status !== 'ACTIVE' || !c.unreadCount) continue;
+    if ((c.status !== 'ACTIVE' && c.status !== 'PAUSED') || !c.unreadCount) continue;
     items.push({
       token: `msg:${c.id}:${c.lastMessageAt ?? c.unreadCount}`,
       kind: 'message',
@@ -100,15 +102,16 @@ export function messageItems(connections) {
 /** Helpers offering on MY posted help (elder seat). */
 export function applicantItems(needsMine) {
   const items = [];
-  for (const n of needsMine?.content ?? []) {
+  for (const n of rowsOf(needsMine)) {
     for (const a of n.applications ?? []) {
+      if (a.status && a.status !== 'PENDING') continue;
       items.push({
         token: `app:${n.id}:${a.helperId}`,
         kind: 'applicant',
         name: a.helperName,
         title: tr('{helperName} offered to help with "{title}"', { helperName: a.helperName, title: n.title }),
         body: a.message || null,
-        at: at(n.createdAt), // applications carry no time of their own
+        at: at(a.createdAt || n.createdAt),
         href: '/posted-help',
       });
     }
@@ -119,23 +122,23 @@ export function applicantItems(needsMine) {
 /** Where MY offers stand (helper seat): only decided ones are news. */
 export function myOfferItems(applications) {
   const items = [];
-  for (const n of applications?.content ?? []) {
+  for (const n of rowsOf(applications)) {
     if (n.myApplicationStatus === 'ACCEPTED') {
       items.push({
         token: `offer:${n.id}:ACCEPTED`,
         kind: 'offer-accepted',
         name: n.elderName,
         title: tr('{elderName} said yes to your offer on "{title}"', { elderName: n.elderName, title: n.title }),
-        at: at(n.createdAt),
+        at: at(n.myApplicationUpdatedAt || n.createdAt),
         href: '/my-jobs',
       });
-    } else if (n.myApplicationStatus === 'DECLINED') {
+    } else if (n.myApplicationStatus === 'REJECTED') {
       items.push({
-        token: `offer:${n.id}:DECLINED`,
+        token: `offer:${n.id}:REJECTED`,
         kind: 'offer-declined',
         name: n.elderName,
         title: tr('"{title}" went to someone else this time', { title: n.title }),
-        at: at(n.createdAt),
+        at: at(n.myApplicationUpdatedAt || n.createdAt),
         href: '/my-jobs',
       });
     }
@@ -143,16 +146,23 @@ export function myOfferItems(applications) {
   return items;
 }
 
+const alertTitle = ({ elderName, body }) => {
+  if (!body) return tr('{elderName} needs your attention', { elderName });
+  if (!elderName || body.startsWith(`${elderName} `)) return body;
+  return tr('{name}: {body}', { name: elderName, body });
+};
+
 /** Family alerts (FAMILY seat): SOS, first meetings, quiet spells. */
-export function familyAlertItems(alertsData) {
+// Home lists the news for a family account. Anyone else opens that parent's own page.
+export function familyAlertItems(alertsData, isFamily = true) {
   const alerts = alertsData?.alerts ?? (Array.isArray(alertsData) ? alertsData : []);
   return alerts.map((a) => ({
     token: `fam:${a.id}`,
     kind: a.type === 'SOS' ? 'family-sos' : 'family-alert',
     name: a.elderName,
-    title: a.body || tr('{elderName} needs your attention', { elderName: a.elderName }),
+    title: alertTitle(a),
     at: at(a.createdAt),
-    href: '/home',
+    href: isFamily || !a.elderId ? '/home' : `/family/parent/${a.elderId}`,
   }));
 }
 
@@ -182,19 +192,21 @@ export function reviewItems(reviews) {
 }
 
 /** Everything, newest first. */
-export function buildFeed({ connections, needsMine, applications, familyAlerts, keyholderAsks, reviews }) {
+export function buildFeed({ connections, needsMine, applications, familyAlerts, keyholderAsks, reviews, isFamily = true }) {
   return [
     ...connectionItems(connections),
     ...messageItems(connections),
     ...applicantItems(needsMine),
     ...myOfferItems(applications),
-    ...familyAlertItems(familyAlerts),
+    ...familyAlertItems(familyAlerts, isFamily),
     ...keyholderAskItems(keyholderAsks),
     ...reviewItems(reviews),
   ].sort((a, b) => b.at - a.at);
 }
 
 // ---- The hook: one shared source for the bell badge and the screen ------
+
+const WAITS_FOR_ME = new Set(['friend-request', 'message', 'applicant', 'keyholder-ask']);
 
 const FEED_KEYS = new Set(['connections', 'needs-mine', 'needs-applications', 'family-alerts', 'passon-asked-of-me', 'reviews-mine']);
 
@@ -243,7 +255,7 @@ export function useUpdatesFeed(user, { active = true } = {}) {
     // module already unwraps to the alerts array.
     queryFn: listFamilyAlerts,
     refetchInterval,
-    enabled: !!user && isFamily,
+    enabled: !!user,
   });
   const keyholderAsksQuery = useQuery({
     queryKey: ['passon-asked-of-me'],
@@ -270,7 +282,7 @@ export function useUpdatesFeed(user, { active = true } = {}) {
     [true, connectionsQuery],
     [isElderSeat, needsMineQuery],
     [isHelperSeat, applicationsQuery],
-    [isFamily, familyAlertsQuery],
+    [true, familyAlertsQuery],
     [true, keyholderAsksQuery],
     [!isFamily, reviewsQuery],
   ]
@@ -297,12 +309,17 @@ export function useUpdatesFeed(user, { active = true } = {}) {
   // rather than once per focus. React Query keeps these references stable
   // while the data is unchanged, so this is stable too.
   const items = useMemo(
-    () => buildFeed({ connections, needsMine, applications, familyAlerts, keyholderAsks, reviews }),
-    [connections, needsMine, applications, familyAlerts, keyholderAsks, reviews]
+    () => buildFeed({ connections, needsMine, applications, familyAlerts, keyholderAsks, reviews, isFamily }),
+    [connections, needsMine, applications, familyAlerts, keyholderAsks, reviews, isFamily]
   );
-  const unseen = useUnseenBadge(userId, UPDATES_CATEGORY, items.map((i) => i.token));
+  // On a new phone everything that already happened counts as seen, except what still waits for an answer.
+  const isPending = !enabledQueries.length || enabledQueries.some((query) => query.isPending);
+  const firstSeen = isPending
+    ? FIRST_SEEN_WAITS
+    : items.filter((i) => !WAITS_FOR_ME.has(i.kind)).map((i) => i.token);
+  const unseen = useUnseenBadge(userId, UPDATES_CATEGORY, items.map((i) => i.token), { firstSeen });
 
-  return { items, unseen, isLoading, isError };
+  return { items, unseen, firstSeen, isLoading, isError };
 }
 
 /**

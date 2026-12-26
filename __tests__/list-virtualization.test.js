@@ -291,5 +291,5 @@ test('friends invites: cards render through the FlatList with their actions', as
   await fireEvent.press(await r.findByRole('tab', { name: /New Invites/ }));
   await waitFor(() => r.getByText('Ravi'));
   r.getByText('Meena');
-  expect(r.getAllByRole('button', { name: 'Accept' })).toHaveLength(2);
+  expect(r.getAllByRole('button', { name: /^Accept / })).toHaveLength(2);
 });

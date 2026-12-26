@@ -74,6 +74,7 @@ export default function FinishSetup() {
     const errs = {};
     if (!USERNAME_RE.test(username))
       errs.username = tr('Username must be 3-20 characters: lowercase letters, numbers, underscores only');
+    else if (!/[a-z]/.test(username)) errs.username = tr('Your username needs at least one letter.');
     const digits = String(phone).replace(/[\s()-]/g, '');
     if (!/^\+?[0-9]{10,15}$/.test(digits)) errs.phone = tr('Enter a valid phone number (10 to 15 digits)');
     setFieldErrors(errs);

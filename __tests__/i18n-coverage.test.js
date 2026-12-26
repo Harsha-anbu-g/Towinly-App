@@ -1,7 +1,7 @@
 // Every sentence the app can show has a French and a Tamil line, and each line
 // keeps the English placeholders and *highlight* marks. Add English copy, add
 // its translations in src/i18n/fr.js and src/i18n/ta.js in the same change.
-import { extractKeys } from '../scripts/i18n-keys';
+import { extractKeys, untranslatedCopy } from '../scripts/i18n-keys';
 import fr from '../src/i18n/fr';
 import ta from '../src/i18n/ta';
 
@@ -29,4 +29,8 @@ describe.each([
     const all = new Set(keys);
     expect(Object.keys(dict).filter((k) => !all.has(k))).toEqual([]);
   });
+});
+
+test('no words reach the screen without going through tr()', () => {
+  expect(untranslatedCopy()).toEqual([]);
 });

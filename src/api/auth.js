@@ -48,11 +48,14 @@ export async function resetPassword({ token, newPassword }) {
 /**
  * Send the signed-in account's email-verification link again. Used from the
  * verify-pending gate when the first email never arrived.
+ * @param {object} input
+ * @param {string} input.email  the signed-in account's email address
  * @returns {Promise<void>} resolves once the email is queued; rejects with the
  *   axios error (response.data.message carries the reason)
  */
-export async function resendVerificationEmail() {
-  await api.post('/auth/resend-verification');
+export async function resendVerificationEmail({ email }) {
+  if (!email) throw new Error('resendVerificationEmail needs an email');
+  await api.post('/auth/resend-verification', { email });
 }
 
 /**
@@ -141,14 +144,16 @@ export async function completeOAuthSignup({ onboardingToken, role, phone, userna
  * profile trust points. The ID is never shown to other members.
  * @param {object} input
  * @param {object} input.file  the upload part (uri/name/type on native, Blob on web)
- * @returns {Promise<void>} resolves once the ID is queued for review; rejects
- *   with the axios error (response.data.message carries the reason)
+ * @returns {Promise<{verificationStatus: string}>} PENDING while a person reviews
+ *   it, VERIFIED when that ID was already checked; rejects with the axios error
+ *   (response.data.message carries the reason)
  */
 export async function submitIdPhoto({ file }) {
   if (!file) throw new Error('file is required to submit an ID photo.');
   const fd = new FormData();
   fd.append('file', file);
-  await api.post('/auth/verify-id', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+  const res = await api.post('/auth/verify-id', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+  return res?.data;
 }
 
 /**

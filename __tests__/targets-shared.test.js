@@ -97,7 +97,7 @@ const OPEN_NEED = {
 beforeEach(() => {
   jest.clearAllMocks();
   api.get.mockImplementation(async (url) =>
-    url === '/needs/open' || url === '/needs/mine'
+    url === '/needs/open' || url === '/needs/mine?size=50'
       ? { data: { content: [OPEN_NEED] } }
       : { data: { content: [] } }
   );

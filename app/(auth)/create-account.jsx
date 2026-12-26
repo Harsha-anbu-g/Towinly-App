@@ -13,7 +13,7 @@
 // to check-email, never logs in (mirrors web).
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { AlertCircle, CalendarCheck, Check, Lock, Mail, UserRound } from '../../src/components/icons';
 import { registerAccount } from '../../src/api/auth';
 import Button from '../../src/components/ui/Button';
@@ -30,6 +30,7 @@ import { findSignupRole } from '../../src/data/signupRoles';
 import { announce } from '../../src/lib/announce';
 import { yearsOld } from '../../src/lib/copy';
 import { parseFlexibleDate } from '../../src/lib/flexibleDate';
+import { useLeaveQuestion } from '../../src/lib/leaveQuestion';
 import { EMAIL_RE, pwdStrength, sanitizeUsername, USERNAME_RE } from '../../src/lib/password';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { spacing } from '../../src/theme/tokens';
@@ -99,7 +100,7 @@ export default function CreateAccount() {
   }, []);
 
   const setEmail = useCallback((v) => {
-    setForm((f) => ({ ...f, email: v }));
+    setForm((f) => ({ ...f, email: v.trim() }));
     setFieldErrors((f) => ({ ...f, email: '' }));
   }, []);
   const setPassword = useCallback((v) => {
@@ -149,6 +150,7 @@ export default function CreateAccount() {
     const errs = {};
     if (!USERNAME_RE.test(form.username))
       errs.username = tr('Username must be 3-20 characters: lowercase letters, numbers, underscores only');
+    else if (!/[a-z]/.test(form.username)) errs.username = tr('Your username needs at least one letter.');
     if (!EMAIL_RE.test(form.email)) errs.email = tr('Enter a valid email address');
 
     // Age gate. parseFlexibleDate returns null for empty, { error } for an
@@ -204,7 +206,9 @@ export default function CreateAccount() {
       await registerAccount({ username, email, password, role: role.value, dateOfBirth });
       router.replace({ pathname: '/(auth)/check-email', params: { email } });
     } catch (err) {
-      setError(err.response?.data?.message || tr('Registration failed. Please try again.'));
+      setError(err.response
+        ? err.response.data?.message || tr('Registration failed. Please try again.')
+        : tr('Could not reach Towinly. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -221,15 +225,11 @@ export default function CreateAccount() {
     if (step === 2) passwordRef.current?.focus();
   }, [step]);
 
-  // Android's own back button follows the arrow: step 2 goes to step 1.
-  useEffect(() => {
-    if (step !== 2) return undefined;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      setStep(1);
-      return true;
-    });
-    return () => sub.remove();
-  }, [step]);
+  // The phone's and the browser's own Back follow the arrow: step 2 goes to step 1.
+  useLeaveQuestion(() => step === 2, async () => {
+    setStep(1);
+    return false;
+  });
 
   if (!role) return <Redirect href="/(auth)/register" />;
 
@@ -455,7 +455,7 @@ export default function CreateAccount() {
             never silently flip the checkbox (audit 2026-07-17). */}
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: agreed }}
+          aria-checked={agreed}
           accessibilityLabel={tr('I agree to the Terms of Service and Privacy Policy')}
           onPress={() => {
             setAgreed((v) => !v);

@@ -33,8 +33,10 @@ import useSafetyActions, {
   REPORT_TITLE,
   NEVER_MIND,
 } from '../../src/lib/useSafetyActions';
+import { useForgetWhenRefused } from '../../src/lib/useForgetWhenRefused';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
+import { goBackOrHome } from '../../src/lib/goBack';
 
 function ChipRow({ items }) {
   const { t, radius, type, spacing } = useTheme();
@@ -74,11 +76,12 @@ export default function UserProfile() {
 
   // isError separates "the network dropped" (retry) from "this profile is
   // gone" — the two must never share one message (rulebook).
-  const { data: profile, isLoading, isError, refetch } = useQuery({
+  const { data: profile, isLoading, isLoadingError: isError, error, refetch } = useQuery({
     queryKey: ['profile', id],
     queryFn: () => getUserProfile(id),
     enabled: !!id,
   });
+  useForgetWhenRefused(['profile', id], error);
 
   const { data: reviews } = useQuery({
     queryKey: ['reviews', id],
@@ -93,7 +96,7 @@ export default function UserProfile() {
   const {
     data: connections,
     isLoading: connsLoading,
-    isError: connsFailed,
+    isLoadingError: connsFailed,
     refetch: refetchConns,
   } = useQuery({
     queryKey: ['connections'],
@@ -138,8 +141,15 @@ export default function UserProfile() {
       if (!variables?.quiet) showToast(tr('Friendship ended.'), 'info');
       queryClient.invalidateQueries({ queryKey: ['connections'] });
     },
-    onError: (_err, variables) => {
-      if (!variables?.quiet) showToast(tr('Could not do that right now. Please try again.'), 'error');
+    onError: (err, variables) => {
+      if (variables?.quiet) return;
+      showToast(
+        err?.response
+          ? tr('Could not do that right now. Please try again.')
+          : tr('We could not tell if that friendship was ended. Please look at your list.'),
+        'error'
+      );
+      queryClient.invalidateQueries({ queryKey: ['connections'] });
     },
   });
 
@@ -188,7 +198,7 @@ export default function UserProfile() {
           <Text style={{ fontSize: text.base, lineHeight: 26, color: t.inkSlate }}>
             {tr('This profile is no longer available.')}
           </Text>
-          <Button title={tr('Back')} variant="secondary" onPress={() => router.back()} style={{ marginTop: spacing[5] }} />
+          <Button title={tr('Back')} variant="secondary" onPress={() => goBackOrHome(router)} style={{ marginTop: spacing[5] }} />
         </Card>
       ) : userIsBlocked ? (
         <Card>
@@ -284,7 +294,11 @@ export default function UserProfile() {
                 <Text style={{ fontSize: text.sm, color: t.inkSlate, textAlign: 'center' }}>
                   {tr('Friend request pending')}
                 </Text>
-              ) : (
+              ) : conn?.status === 'PAUSED' ? (
+                <Text style={{ fontSize: text.sm, color: t.inkSlate, textAlign: 'center' }}>
+                  {tr('On a break. Trust steps and messages are paused.')}
+                </Text>
+              ) : user?.role === 'FAMILY' || profile.role === 'FAMILY' ? null : (
                 <Button
                   title={request.isPending ? tr('Sending…') : tr('Add as friend')}
                   variant="primary"
@@ -363,7 +377,7 @@ export default function UserProfile() {
           ) : null}
 
           <View style={{ gap: spacing[3], marginTop: spacing[5] }}>
-            {conn?.status === 'ACTIVE' ? (
+            {conn?.status === 'ACTIVE' || conn?.status === 'PAUSED' ? (
               <Button title={tr('End friendship')} variant="destructive" onPress={confirmEnd} />
             ) : null}
             <Button title={tr(REPORT_ACTION)} variant="text" onPress={pickReportReason} />

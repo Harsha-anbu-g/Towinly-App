@@ -60,7 +60,9 @@ export default function SealedKeyholders({ setup, keyholders, undoing, onUndo, o
             {SETUP.settling.title}
           </Text>
           <Text style={{ fontSize: text.sm, color: t.inkSlate, lineHeight: 24, marginTop: 12 }}>
-            {SETUP.settling.body(listOfNames(standing.map((k) => k.personName)))}
+            {standing.length > 0
+              ? SETUP.settling.body(listOfNames(standing.map((k) => k.personName)))
+              : SETUP.settling.nobody}
           </Text>
           <Button
             title={SETUP.settling.undo}

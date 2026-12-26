@@ -13,7 +13,6 @@ export const SERVER_NAME = 'towinly-mcp-server';
 export const NO_CONFIRM_NEEDED = new Set([
   'towinly_ask_assistant',
   'towinly_record_pass_on_sheet_saved',
-  'towinly_resend_verification_email',
   'towinly_verify_email',
 ]);
 // Reads that leave a mark: a copy of all their data, and "read this on" for the writer.
@@ -79,14 +78,28 @@ export function formatResult(result) {
 }
 
 /** One plain sentence per failure, with the next step. Never a stack trace. */
-export function errorText(error) {
+const NEVER_ARRIVED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN']);
+const MAYBE_SAVED =
+  'Towinly did not answer, so this may already have been saved. Look first, and do it again only if it is not there.';
+const SOS_TOOL = 'towinly_send_sos';
+const SOS_MAYBE_SENT = 'Your SOS may already have been sent. Please call your emergency contact to be sure.';
+const SOS_FAILED = 'Failed to send SOS. Please call your contacts directly.';
+
+export function errorText(error, tool, changesSomething = false) {
   if (error?.isSessionError) return error.message;
   // The api functions refuse bad input with a plain Error ("sendMessage needs content").
   if (error instanceof Error && !error.isAxiosError && !error.response) return error.message;
   const res = error?.response;
+  if (!res && tool === SOS_TOOL) return SOS_MAYBE_SENT;
+  const mayBeSaved = changesSomething && (res ? res.status >= 502 : !NEVER_ARRIVED.has(error?.code));
+  if (mayBeSaved && typeof res?.data?.message !== 'string') return MAYBE_SAVED;
   if (!res) return 'Towinly could not be reached. Check the connection and try again.';
   if (res.status === 401) return 'Sign-in failed. Check TOWINLY_IDENTIFIER and TOWINLY_PASSWORD, or TOWINLY_TOKEN.';
-  if (res.status === 403) return 'Please verify your email first. Check your inbox for the link, then try again.';
+  if (res.status === 403) return res.data?.message || 'Please verify your email first. Check your inbox for the link, then try again.';
+  // An SOS that failed or got lost says in its own words what to do next.
+  if ((res.status === 502 || res.status === 504) && typeof res.data?.message === 'string') return res.data.message;
+  if (tool === SOS_TOOL && (res.status === 502 || res.status === 504)) return SOS_MAYBE_SENT;
+  if (tool === SOS_TOOL && res.status >= 500) return SOS_FAILED;
   if (res.status >= 500) return "Something is wrong on Towinly's side. Please try again in a minute.";
   return res.data?.message || `Towinly refused the request (${res.status}).`;
 }
@@ -130,7 +143,7 @@ export function buildServer({ catalog, bundle, session, version = '0.1.0', log =
         return { ...reply, content: [...reply.content, { type: 'text', text: READ_NOTE }] };
       } catch (error) {
         log(`${entry.tool} ${error?.response?.status ?? 'error'} ${Date.now() - started}ms`);
-        return refuse(errorText(error));
+        return refuse(errorText(error, entry.tool, !entry.readOnly));
       }
     });
   }

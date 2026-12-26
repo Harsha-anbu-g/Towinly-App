@@ -12,4 +12,19 @@ export const setDraft = (connectionId, text) => {
   else drafts.delete(connectionId);
 };
 
+const listeners = new Set();
+
+/** Put words that could not be sent in front of a kept draft, and tell an open chat about them. */
+export const addToDraft = (key, words) => {
+  const joined = [words, drafts.get(key)].filter(Boolean).join('\n');
+  setDraft(key, joined);
+  listeners.forEach((l) => l(key, joined));
+};
+
+/** Hear about words added to a draft from outside its own message box. Returns the way to stop. */
+export const onDraftAdded = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
 export const clearDrafts = () => drafts.clear();

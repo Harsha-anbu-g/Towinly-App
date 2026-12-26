@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Text, View } from 'react-native';
 import { getMyProfile } from '../../api/profile';
 import { greeting } from '../../lib/streaks';
+import { dateLocale } from '../../i18n';
 import { useTheme } from '../../theme/ThemeContext';
 
 export default function GreetingHeader() {
@@ -16,7 +17,7 @@ export default function GreetingHeader() {
   });
 
   const firstName = me?.name?.split(' ')[0];
-  const today = new Date().toLocaleDateString(undefined, {
+  const today = new Date().toLocaleDateString(dateLocale(), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',

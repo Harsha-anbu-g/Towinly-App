@@ -112,7 +112,7 @@ const tabIcon = (Icon, count) =>
 // the ", tab" the library only adds to plain string labels; Android announces
 // the role natively, and with no count the default children reading is right.
 function tabA11yLabel(label, count = 0, noun = '') {
-  const withCount = count > 0 ? tr('{label}, {count} {noun}', { label, count, noun: tr(noun) }) : label;
+  const withCount = count > 0 ? tr('{label}, {count} {noun}', { label, count, noun }) : label;
   if (Platform.OS === 'ios') return tr('{label}, tab', { label: withCount });
   return count > 0 ? withCount : undefined;
 }
@@ -394,7 +394,7 @@ export default function TabsLayout() {
         options={{
           title: homeTab.label,
           tabBarIcon: tabIcon(UsersRound, connBadge),
-          tabBarAccessibilityLabel: tabA11yLabel(homeTab.label, connBadge, 'new'),
+          tabBarAccessibilityLabel: tabA11yLabel(homeTab.label, connBadge, tr('new')),
         }}
       />
       {/* Help: the elder's posted requests. Hidden for helper and family. */}
@@ -404,7 +404,7 @@ export default function TabsLayout() {
           title: tr('Help'),
           tabBarIcon: tabIcon(HandHeart, applicantsBadge),
           href: help?.name === 'posted-help' ? undefined : null,
-          tabBarAccessibilityLabel: tabA11yLabel(tr('Help'), applicantsBadge, 'waiting'),
+          tabBarAccessibilityLabel: tabA11yLabel(tr('Help'), applicantsBadge, tr('waiting')),
         }}
       />
       {/* Old helper second tab — the hub moved to slot one; route redirects */}
@@ -431,7 +431,7 @@ export default function TabsLayout() {
         options={{
           title: tr('Messages'),
           tabBarIcon: tabIcon(MessageCircle, unread),
-          tabBarAccessibilityLabel: tabA11yLabel(tr('Messages'), unread, 'unread'),
+          tabBarAccessibilityLabel: tabA11yLabel(tr('Messages'), unread, tr('unread')),
         }}
       />
       <Tabs.Screen

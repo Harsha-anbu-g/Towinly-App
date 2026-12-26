@@ -9,6 +9,19 @@ const MONTHS = {
   jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
 };
 
+// French and Tamil months, matched whole: "juin" and "juillet" start alike.
+const OTHER_MONTHS = {
+  janvier: 1, janv: 1, fevrier: 2, fevr: 2, mars: 3, avril: 4, avr: 4, mai: 5, juin: 6,
+  juillet: 7, juil: 7, aout: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12,
+  'ஜனவரி': 1, 'பிப்ரவரி': 2, 'மார்ச்': 3, 'ஏப்ரல்': 4, 'மே': 5, 'ஜூன்': 6,
+  'ஜூலை': 7, 'ஆகஸ்ட்': 8, 'ஆகஸ்டு': 8, 'செப்டம்பர்': 9, 'அக்டோபர்': 10, 'நவம்பர்': 11, 'டிசம்பர்': 12,
+};
+
+const monthOf = (typed) => {
+  const word = typed.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
+  return OTHER_MONTHS[word] ?? MONTHS[word.slice(0, 4)] ?? MONTHS[word.slice(0, 3)];
+};
+
 const pad = (n) => String(n).padStart(2, '0');
 
 const valid = (y, m, d) => {
@@ -39,15 +52,15 @@ export function parseFlexibleDate(input) {
 
   // Month written out, either order: "14 May 1953" / "May 14, 1953"
   m =
-    s.match(/^(\d{1,2})\s+([A-Za-z]+),?\s+(\d{4})$/) ||
-    s.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
+    s.match(/^(\d{1,2})(?:er|st|nd|rd|th)?\s+([\p{L}\p{M}]+)\.?,?\s+(\d{4})$/iu) ||
+    s.match(/^([\p{L}\p{M}]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/iu);
   if (m) {
     const first = m[1];
     const second = m[2];
     const y = +m[3];
     const day = Number.isNaN(+first) ? +second : +first;
-    const monthWord = (Number.isNaN(+first) ? first : second).toLowerCase();
-    const month = MONTHS[monthWord.slice(0, 4)] ?? MONTHS[monthWord.slice(0, 3)];
+    const monthWord = Number.isNaN(+first) ? first : second;
+    const month = monthOf(monthWord);
     if (!month) return { error: tr("We couldn't read the month. Try like 14 May 1953.") };
     return checked(y, month, day);
   }
@@ -58,7 +71,7 @@ export function parseFlexibleDate(input) {
     const a = +m[1];
     const b = +m[2];
     const y = +m[3];
-    if (a > 12 && b <= 12) return checked(y, b, a); // day first
+    if (a === b || (a > 12 && b <= 12)) return checked(y, b, a); // day first
     if (b > 12 && a <= 12) return checked(y, a, b); // month first
     if (a > 12 && b > 12) return { error: tr('That date does not exist. Please check it.') };
     return { error: tr('That date reads two ways. Please write the month, like 14 May 1953.') };

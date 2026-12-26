@@ -22,6 +22,12 @@ import { setPendingOnboarding } from '../../src/lib/pendingOnboarding';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
 
+const refusalWords = (code) => {
+  if (code === 'account_suspended') return tr('This account is suspended. Please write to help@towinly.com.');
+  if (code === 'email_not_verified') return tr('Google has not confirmed that email address yet. Please confirm it with Google, then try again.');
+  return tr('Could not connect with Google. Please try again.');
+};
+
 export default function OAuthCallback() {
   const { t, spacing, text, fontFamily } = useTheme();
   const { code, state, error: oauthError } = useLocalSearchParams();
@@ -36,7 +42,7 @@ export default function OAuthCallback() {
 
     (async () => {
       if (oauthError || !code) {
-        setError(tr('Could not connect with Google. Please try again.'));
+        setError(refusalWords(oauthError));
         return;
       }
 
@@ -70,7 +76,7 @@ export default function OAuthCallback() {
           setError(tr('Something went wrong. Please try again.'));
         }
         })
-        .catch(() => setError(tr('Something went wrong. Please try again.')));
+        .catch((err) => setError(err?.response?.data?.message || tr('Something went wrong. Please try again.')));
     })();
   }, [code, state, oauthError, login, router]);
 

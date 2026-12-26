@@ -12,7 +12,7 @@ import { listMyApplications } from '../../api/needs';
 import { getMyTrustScore } from '../../api/trust';
 import { trustOriginLine } from '../../lib/trustOrigin';
 import { isStepAwaitingMe } from '../../lib/trustStepBadges';
-import { LEVEL_INDEX, SHORT_STAGES } from '../../lib/trustStages';
+import { FIRST_MEET_STAGE, LEVEL_INDEX, SHORT_STAGES, stageIndexOf } from '../../lib/trustStages';
 import useElderSeatActions from '../../lib/useElderSeatActions';
 import { useTheme } from '../../theme/ThemeContext';
 import ActionChip from '../ui/ActionChip';
@@ -24,18 +24,20 @@ import SkeletonCard from '../ui/Skeleton';
 import { Phone } from '../icons';
 import TrustLadder from './TrustLadder';
 import { tr } from '../../i18n';
+import { goBackOrHome } from '../../lib/goBack';
+import PausedCard from './PausedCard';
 
 const sameId = (a, b) => String(a) === String(b);
 
 export default function ElderSeatDetail({ connectionId }) {
   const { t, type, fontFamily } = useTheme();
   const router = useRouter();
-  const { acceptStep, takeBreak, endConnection } = useElderSeatActions();
+  const { acceptStep, takeBreak, endConnection, resume } = useElderSeatActions();
 
   const {
     data: connections,
     isLoading,
-    isError,
+    isLoadingError: isError,
     refetch: refetchConnections,
   } = useQuery({ queryKey: ['connections'], queryFn: listMyConnections });
   const { data: breakdown, refetch: refetchScore } = useQuery({
@@ -62,6 +64,15 @@ export default function ElderSeatDetail({ connectionId }) {
 
   const conn = (connections ?? []).find((c) => sameId(c.id, connectionId) && c.status === 'ACTIVE');
   const refresh = () => Promise.all([refetchConnections(), refetchScore()]);
+
+  const paused = (connections ?? []).find((c) => sameId(c.id, connectionId) && c.status === 'PAUSED');
+  if (paused) {
+    return (
+      <Screen back title={paused.otherUserName} onRefresh={refresh}>
+        <PausedCard conn={paused} resuming={resume.isPending} onResume={() => resume.mutate(paused.id)} />
+      </Screen>
+    );
+  }
 
   if (!conn) {
     return (
@@ -95,7 +106,7 @@ export default function ElderSeatDetail({ connectionId }) {
   // 2026-08-28): counted on the My Elders tab until I accept.
   const waitingOnMe = isStepAwaitingMe(conn);
   const hasFamily = familyBehind.length > 0 || conn.sharedWithFamily;
-  const goBack = () => router.back();
+  const goBack = () => goBackOrHome(router);
 
   return (
     <Screen back title={conn.otherUserName} onRefresh={refresh}>
@@ -216,7 +227,9 @@ export default function ElderSeatDetail({ connectionId }) {
                     {f.familyName}
                     {f.relationship ? (
                       <Text style={{ fontWeight: '400', color: t.inkSlate }}>
-                        {`, ${conn.otherUserName ? `${conn.otherUserName}'s` : 'their'} ${f.relationship.toLowerCase()}`}
+                        {', '}{conn.otherUserName
+                          ? tr("{name}'s {relationship}", { name: conn.otherUserName, relationship: f.relationship.toLowerCase() })
+                          : tr('their {relationship}', { relationship: f.relationship.toLowerCase() })}
                       </Text>
                     ) : null}
                   </Text>
@@ -237,7 +250,7 @@ export default function ElderSeatDetail({ connectionId }) {
 
       {/* Updates for the family — only while the elder shares this friendship
           (FAM-511 entry point, helper side). */}
-      {conn.sharedWithFamily ? (
+      {conn.sharedWithFamily && stageIndexOf(conn) >= FIRST_MEET_STAGE ? (
         <ActionChip
           label={tr('Open the family group')}
           onPress={() => router.push(`/chat/${conn.id}?channel=family`)}

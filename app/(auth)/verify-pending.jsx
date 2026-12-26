@@ -32,7 +32,7 @@ export default function VerifyPending() {
   const resend = async () => {
     setSending(true);
     try {
-      await resendVerificationEmail();
+      await resendVerificationEmail({ email });
       showToast(tr('Verification email sent. Check your inbox.'), 'success');
     } catch (e) {
       showToast(e?.response?.data?.message || tr('Could not send the email. Try again shortly.'), 'error');

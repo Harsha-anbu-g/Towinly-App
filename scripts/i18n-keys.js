@@ -18,9 +18,10 @@ const ROOT = path.join(__dirname, '..');
 const SKIP_FILES = new Set([
   'src/data/legalContent.js', // legal text: a professional translation, not this dictionary
   'app/admin.jsx', // staff only
-  'src/lib/contentFilter.js', // the blocked-word list must stay as written
   'src/lib/fullWebsite.js',
 ]);
+// The blocked words are a list that must stay as written, not copy.
+const LISTS_ARE_DATA = new Set(['src/lib/contentFilter.js']);
 
 function sourceFiles() {
   const out = [];
@@ -80,6 +81,7 @@ function extractKeys() {
         if (d.id.type !== 'Identifier' || !d.init) continue;
         const text = literalText(d.init);
         if (text !== null) constants.set(d.id.name, text);
+        if (LISTS_ARE_DATA.has(rel)) continue;
         // lists of strings, and lists of [label, value] pairs (the trust tiers)
         walkNodes(d.init, (n) => {
           if (n.type !== 'ArrayExpression') return;
@@ -109,4 +111,61 @@ function extractKeys() {
   return [...keys].filter((k) => /[A-Za-z]/.test(k)).sort();
 }
 
-module.exports = { extractKeys, sourceFiles };
+// What a string is for when it is not words on the screen.
+const DATA_ATTRS = /^(accessibilityRole|animationType|autoCapitalize|autoComplete|behavior|contentFit|d|importantForAccessibility|inputMode|keyboardType|kind|mode|name|pointerEvents|presentationStyle|returnKeyType|role|size|style|testID|textContentType|tone|transform|type|variant|viewBox)$/;
+const DATA_PROPS = /^(accessibilityRole|animation|behavior|color|event|fontFamily|href|icon|key|kind|method|mode|path|queryKey|role|route|testID|tone|type|url|variant)$/;
+const DATA_CALLS = /^(addEventListener|capture|dispatchEvent|encodeURIComponent|getItem|includes|matchMedia|querySelector|querySelectorAll|removeEventListener|removeItem|replace|require|setItem|split|startsWith|track|warn|error)$/;
+
+const readsAsCopy = (s) => {
+  const t = s.replace(/\s+/g, ' ').trim();
+  if (!/[A-Za-z]{2,}/.test(t) || t === 'Towinly') return false;
+  if (/^(https?:|mailto:|tel:|Bearer |[/#.;]|--|rgba?\(|M\d)|cubic-bezier|\dpx|\{\}=/.test(t)) return false;
+  return /\s/.test(t) || /^[A-Z][a-z]+[….!?]?$/.test(t);
+};
+
+/**
+ * Words a person would read that never go through tr(), as "file:line text".
+ * A module-level constant or list is left to extractKeys, which asks for its lines.
+ */
+function untranslatedCopy() {
+  const found = [];
+  for (const rel of sourceFiles()) {
+    const ast = parser.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'), { sourceType: 'module', plugins: ['jsx'] });
+    const visit = (node, parents) => {
+      if (!node || typeof node.type !== 'string') return;
+      const text = node.type === 'StringLiteral' || node.type === 'JSXText' ? node.value
+        : node.type === 'TemplateLiteral' ? node.quasis.map((q) => q.value.cooked).join('{}') : null;
+      if (text !== null && readsAsCopy(text) && !isData(node, parents)) found.push(`${rel}:${node.loc.start.line} ${text.trim()}`);
+      for (const key of Object.keys(node)) {
+        if (key === 'loc') continue;
+        for (const child of [].concat(node[key])) visit(child, [...parents, node]);
+      }
+    };
+    visit(ast.program, []);
+  }
+  return found;
+}
+
+function isData(literal, parents) {
+  let inside = false; // within a function, or the value of an object's key
+  for (let i = parents.length - 1, child = literal; i >= 0; child = parents[i], i -= 1) {
+    const n = parents[i];
+    if (/CallExpression$/.test(n.type)) {
+      const name = n.callee.name ?? n.callee.property?.name;
+      if (name === 'tr' || (DATA_CALLS.test(name) && n.arguments.includes(child))) return true;
+    }
+    if (/^(Import|ThrowStatement|NewExpression|TaggedTemplate)/.test(n.type) || (n.source && n.source === child)) return true;
+    if (n.type === 'JSXAttribute' && DATA_ATTRS.test(n.name.name)) return true;
+    if (n.type === 'BinaryExpression' && n.operator !== '+') return true;
+    if (n.type === 'SwitchCase' && n.test === child) return true;
+    if (n.type === 'MemberExpression' && n.property === child) return true;
+    if (n.type === 'ObjectProperty') {
+      if (n.key === child || DATA_PROPS.test(n.key.name ?? n.key.value)) return true;
+      if (child.type !== 'ArrayExpression') inside = true;
+    }
+    if (/Function/.test(n.type) || n.type === 'ObjectMethod') inside = true;
+  }
+  return !inside;
+}
+
+module.exports = { extractKeys, sourceFiles, untranslatedCopy };

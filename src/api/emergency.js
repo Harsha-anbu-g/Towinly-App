@@ -6,7 +6,8 @@ import api from './client';
 
 /**
  * The signed-in account's emergency contacts (at most 3).
- * @returns {Promise<Array<{id: string, name: string, phone: string, relationship: string, inactivityDays: number}>>}
+ * @returns {Promise<Array<{id: string, name: string, phone: string, relationship: string, inactivityDays: number, needsCountryCode: boolean}>>}
+ *   needsCountryCode is true when texts may not reach the number until it is added again with its country code
  */
 export async function listEmergencyContacts() {
   const res = await api.get('/emergency/contacts');
@@ -49,10 +50,12 @@ export async function removeEmergencyContact(contactId) {
 /**
  * Send an SOS: text every one of the signed-in person's emergency contacts
  * that they need help, and alert their family in Towinly with a ping to each
- * family phone. Rejects when it reached no one at all.
- * @returns {Promise<{contactsTexted: number, contactsTotal: number, familyAlerted: boolean}>}
+ * family phone. Rejects when it reached no one at all, and when nobody can tell
+ * whether the texts went out; response.data.message says which and what to do.
+ * @returns {Promise<{contactsTexted: number, contactsTotal: number, familyAlerted: boolean, unsure?: boolean}>}
  *   how many emergency contacts were texted, out of how many on file, and
  *   whether family can see the alert. A text counts once sent, not once read.
+ *   unsure is true when some texts may have gone out without an answer.
  */
 export async function sendSos() {
   const res = await api.post('/emergency/sos');

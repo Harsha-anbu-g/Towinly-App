@@ -14,7 +14,7 @@
 // **Nothing is shown until something is asked.** No heading, no empty state —
 // a permanent reminder that a relative might one day ask about a death is not
 // something to put on a family screen.
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { listKeyholderAsksOfMe, respondToKeyholderAsk } from '../../api/passon';
@@ -88,14 +88,15 @@ function AskCard({ ask, answered, error, sending, onAnswer }) {
 
 export default function KeyholderAsk() {
   const { spacing } = useTheme();
-  // Keyed by ask id: 'accepted' | 'declined'. The card stays put and changes
+  const queryClient = useQueryClient();
+  // Keyed by ask id: {said: 'accepted' | 'declined', at}. The card stays put and changes
   // what it says rather than vanishing — somebody who just answered a
   // question about a death should get an acknowledgement, not an empty space.
   const [answered, setAnswered] = useState({});
   const [sendingId, setSendingId] = useState(null);
   const [errors, setErrors] = useState({});
 
-  const { data: asks } = useQuery({
+  const { data: asks, dataUpdatedAt } = useQuery({
     queryKey: ['passon-asked-of-me'],
     // Quiet on failure on purpose. This sits on a screen whose real job is
     // "is Mum okay" — an error banner about a feature most people have never
@@ -110,8 +111,9 @@ export default function KeyholderAsk() {
     setSendingId(ask.id);
     setErrors((prev) => ({ ...prev, [ask.id]: null }));
     try {
+      await queryClient.cancelQueries({ queryKey: ['passon-asked-of-me'] });
       await respondToKeyholderAsk({ askId: ask.id, accept });
-      setAnswered((prev) => ({ ...prev, [ask.id]: accept ? 'accepted' : 'declined' }));
+      setAnswered((prev) => ({ ...prev, [ask.id]: { said: accept ? 'accepted' : 'declined', at: Date.now() } }));
     } catch (err) {
       setErrors((prev) => ({
         ...prev,
@@ -130,7 +132,7 @@ export default function KeyholderAsk() {
         <AskCard
           key={ask.id}
           ask={ask}
-          answered={answered[ask.id]}
+          answered={answered[ask.id]?.at >= dataUpdatedAt ? answered[ask.id].said : undefined}
           error={errors[ask.id]}
           sending={sendingId === ask.id}
           onAnswer={answer}

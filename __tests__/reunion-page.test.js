@@ -3,7 +3,7 @@
 // the elder's approve button; the elder's approve button appears only once
 // someone is coming, and says why until then (HCI rules 5 and 6).
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
@@ -137,6 +137,45 @@ test('the elder at Finding with someone coming can approve', async () => {
   expect(screen.queryByText('At least one guest needs to be coming before the plan.')).toBeNull();
 });
 
+test('approves the plan she read, and shows the new one when it has changed', async () => {
+  const read = { ...base, step: 'PLAN', myRole: 'ELDER', plannedOn: 'Sunday', venue: 'The park', comingCount: 1 };
+  serve(read);
+  const screen = await wrap();
+  const approve = await screen.findByText('Approve the plan');
+  api.post.mockRejectedValue({ response: { status: 400, data: { message: 'The plan has changed. Please read it again.' } } });
+  serve({ ...read, venue: 'The hotel' });
+  await fireEvent.press(approve);
+  expect(await screen.findByText('The plan has changed. Please read it again.')).toBeTruthy();
+  expect(api.post).toHaveBeenCalledWith('/reunions/r1/advance', null, { params: { from: 'PLAN', plannedOn: 'Sunday', venue: 'The park' } });
+  expect(await screen.findByText('The hotel')).toBeTruthy();
+});
+
+test('asks before ending a day nobody was marked as arrived on', async () => {
+  const day = { ...base, step: 'DAY', myRole: 'ELDER', comingCount: 1, guests: [{ id: 'g1', name: 'Kumar', state: 'COMING' }], guestCount: 1 };
+  serve(day);
+  api.post.mockResolvedValue({ data: { ...day, step: 'SEND_OFF' } });
+  const screen = await wrap();
+  fireEvent.press(await screen.findByText('The day is over'));
+  await fireEvent.press(await screen.findByText('Not yet'));
+  expect(api.post).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByText('The day is over'));
+  await fireEvent.press(await screen.findByText('Yes, it is over'));
+  expect(await screen.findByText('Step 6 of 7 · Send-off')).toBeTruthy();
+  expect(screen.getByText('Arrived')).toBeTruthy();
+});
+
+test.each([['DAY', 'Undo'], ['SEND_OFF', 'Did not come']])('an arrival marked by mistake can be taken back at %s', async (step, label) => {
+  const guest = { id: 'g1', name: 'Kumar', state: 'COMING', arrivedAt: '2026-12-14T11:00:00' };
+  const now = { ...base, step, myRole: 'ORGANISER', comingCount: 1, arrivedCount: 1, guests: [guest], guestCount: 1 };
+  serve(now);
+  api.delete.mockResolvedValue({ data: { ...now, arrivedCount: 0, guests: [{ ...guest, arrivedAt: null }] } });
+  const screen = await wrap();
+  await fireEvent.press(await screen.findByText(label));
+  expect(api.delete).toHaveBeenCalledWith('/reunions/r1/guests/g1/arrived');
+  await waitFor(() => expect(screen.queryByText(label)).toBeNull());
+  expect(screen.getByText('Arrived')).toBeTruthy();
+});
+
 test('done reads as a story: who came, everyone home', async () => {
   serve({
     ...base,
@@ -152,4 +191,17 @@ test('done reads as a story: who came, everyone home', async () => {
   expect(await screen.findByText('4 came, and every one of them got home.')).toBeTruthy();
   expect(screen.getByText('Keep the story in your box')).toBeTruthy();
   expect(screen.queryByText('Stop this reunion')).toBeNull();
+});
+
+test('two taps in the same moment mark a guest once', async () => {
+  const day = { ...base, step: 'DAY', myRole: 'ORGANISER', comingCount: 1, guests: [{ id: 'g1', name: 'Kumar', state: 'COMING' }], guestCount: 1 };
+  serve(day);
+  api.post.mockReturnValue(new Promise(() => {}));
+  const screen = await wrap();
+  const arrived = await screen.findByText('Arrived');
+  await act(async () => {
+    fireEvent.press(arrived);
+    fireEvent.press(arrived);
+  });
+  expect(api.post).toHaveBeenCalledTimes(1);
 });

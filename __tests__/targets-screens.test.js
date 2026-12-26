@@ -170,13 +170,13 @@ describe('DEEP-08: the Change photo pill on Edit Profile', () => {
 // avatar beside it, so a 44pt chip changes nothing about the row.
 // ---------------------------------------------------------------------------
 describe('DEEP-08: the Connect chip on Add Friends', () => {
-  const shown = async (r) => waitFor(() => expect(r.getByRole('button', { name: 'Connect' })).toBeTruthy());
+  const shown = async (r) => waitFor(() => expect(r.getByRole('button', { name: /^Connect, / })).toBeTruthy());
 
   test('is a real 44pt box, not 34pt propped up by slop the browser drops', async () => {
     // Arrange / Act
     const r = await wrap(<FriendsScreen />);
     await shown(r);
-    const style = styleOf(r.getByRole('button', { name: 'Connect' }));
+    const style = styleOf(r.getByRole('button', { name: /^Connect, / }));
 
     // Assert
     expect(style.minHeight).toBeGreaterThanOrEqual(MIN_TARGET);
@@ -188,7 +188,7 @@ describe('DEEP-08: the Connect chip on Add Friends', () => {
     // Arrange / Act
     const r = await wrap(<FriendsScreen />);
     await shown(r);
-    const style = styleOf(r.getByRole('button', { name: 'Connect' }));
+    const style = styleOf(r.getByRole('button', { name: /^Connect, / }));
 
     // Assert — 44pt avatar, 36pt chip (normal density): the row keeps the
     // height the avatar draws.
@@ -205,7 +205,7 @@ describe('DEEP-08: the Connect chip on Add Friends', () => {
     // Act — not awaited: the handler's promise settles only when the dialog is
     // answered, so awaiting the press here would wait for the tap it is about
     // to check for (the confirm.test.js pattern).
-    fireEvent.press(r.getByRole('button', { name: 'Connect' }));
+    fireEvent.press(r.getByRole('button', { name: /^Connect, / }));
 
     // Assert
     await r.findByText('Send a friend request?');

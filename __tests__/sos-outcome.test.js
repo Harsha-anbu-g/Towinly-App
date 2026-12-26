@@ -144,3 +144,12 @@ describe('sosFailedMessage', () => {
     );
   });
 });
+
+test('texts nobody can vouch for are never called unsent', () => {
+  expect(sosSentMessage({ contactsTexted: 0, contactsTotal: 2, familyAlerted: true, unsure: true }).text).toBe(
+    'Your family will see your alert in Towinly. We do not know if your text messages arrived. If it is urgent, call them now.'
+  );
+  expect(
+    sosFailedMessage({ response: { status: 504, data: { unsure: true, message: 'x' } } })
+  ).toMatch(/may already have been sent/);
+});

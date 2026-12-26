@@ -13,7 +13,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, Clock, MessageCircle, UserRound } from '../../../src/components/icons';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import {
   getFamilyJourney,
@@ -27,6 +27,7 @@ import FamilyNeedsForParent from '../../../src/components/family/FamilyNeedsForP
 import FamilyPowerAsks from '../../../src/components/family/FamilyPowerAsks';
 import FamilyReviewForParent from '../../../src/components/family/FamilyReviewForParent';
 import FamilyTrustAdvance from '../../../src/components/family/FamilyTrustAdvance';
+import KeyIHold from '../../../src/components/passon/KeyIHold';
 import TrustLadder from '../../../src/components/trust/TrustLadder';
 import Avatar from '../../../src/components/ui/Avatar';
 import Button from '../../../src/components/ui/Button';
@@ -36,9 +37,11 @@ import SegmentedControl from '../../../src/components/ui/SegmentedControl';
 import SwipeSegments from '../../../src/components/ui/SwipeSegments';
 import SkeletonCard from '../../../src/components/ui/Skeleton';
 import TrustBadge from '../../../src/components/ui/TrustBadge';
+import { useConfirm } from '../../../src/context/ConfirmContext';
 import { useToast } from '../../../src/context/ToastContext';
+import { useLeaveQuestion } from '../../../src/lib/leaveQuestion';
 import { SHARING_GIVES } from '../../../src/lib/sharingGives';
-import { SHORT_STAGES, TRUSTED_STAGE, stageIndexOf } from '../../../src/lib/trustStages';
+import { FIRST_MEET_STAGE, SHORT_STAGES, TRUSTED_STAGE, stageIndexOf } from '../../../src/lib/trustStages';
 import { useTheme } from '../../../src/theme/ThemeContext';
 import { tr } from '../../../src/i18n';
 
@@ -77,12 +80,30 @@ export default function FamilyParentScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const [tab, setTab] = useState('friendships');
+  const confirm = useConfirm();
+  const writing = useRef(new Set());
+  const onWriting = useCallback((is, what = 'request') => {
+    if (is) writing.current.add(what);
+    else writing.current.delete(what);
+  }, []);
+  const askToLeave = () => confirm({
+    title: tr('Leave without saving?'),
+    message: tr('What you have written here will be lost.'),
+    confirmLabel: tr('Leave'),
+    cancelLabel: tr('Keep writing'),
+    destructive: true,
+  });
+  const goBack = useLeaveQuestion(() => writing.current.size > 0, askToLeave);
+  const changeTab = async (next) => {
+    if (next === tab) return;
+    if (!writing.current.size || (await askToLeave())) setTab(next);
+  };
 
-  const { data: family, isLoading: linksLoading, isError: linksFailed, refetch: refetchLinks } = useQuery({
+  const { data: family, isLoading: linksLoading, isLoadingError: linksFailed, refetch: refetchLinks } = useQuery({
     queryKey: ['family-links'],
     queryFn: getFamilyLinks,
   });
-  const { data: journeyData, isError: journeyFailed, refetch: refetchJourney } = useQuery({
+  const { data: journeyData, isLoadingError: journeyFailed, refetch: refetchJourney } = useQuery({
     queryKey: ['family-journey'],
     queryFn: getFamilyJourney,
   });
@@ -100,6 +121,7 @@ export default function FamilyParentScreen() {
       queryClient.invalidateQueries({ queryKey: ['family-links'] }),
       queryClient.invalidateQueries({ queryKey: ['family-journey'] }),
       queryClient.invalidateQueries({ queryKey: ['family-standings'] }),
+      queryClient.invalidateQueries({ queryKey: ['passon-held-by-me'] }),
     ]);
 
   // Only the family side of the link — this page never renders my own elder seat.
@@ -167,7 +189,7 @@ export default function FamilyParentScreen() {
   return (
     // keyboard: the needs form and the review form live down this page, and
     // the keyboard must never cover the field being typed into (UX-702).
-    <Screen back keyboard onRefresh={reload}>
+    <Screen back onBack={goBack} keyboard onRefresh={reload}>
       {linksFailed && !family ? (
         // A dropped links fetch used to hold the skeleton forever (UX-706).
         // It must also never wear "this parent is no longer linked to you".
@@ -225,12 +247,12 @@ export default function FamilyParentScreen() {
               { key: 'powers', label: tr('What I can do') },
             ]}
             value={tab}
-            onChange={setTab}
+            onChange={changeTab}
             style={{ marginTop: spacing[4] }}
           />
 
           {/* Swiping the content left/right steps the segments, iOS-style. */}
-          <SwipeSegments keys={['friendships', 'today', 'powers']} value={tab} onChange={setTab}>
+          <SwipeSegments keys={['friendships', 'today', 'powers']} value={tab} onChange={changeTab}>
           {tab === 'friendships' ? (
             <>
               <Text
@@ -246,7 +268,15 @@ export default function FamilyParentScreen() {
               {/* What sharing gives you is explained once — in the empty
                   state, and on the What I can do tab — never as a standing
                   preamble above the cards (web parity). */}
-              {sharedHelpers.length === 0 ? (
+              {!j && journeyFailed ? (
+                <LoadError
+                  what={tr('how {elderName} is doing', { elderName })}
+                  onRetry={refetchJourney}
+                  style={{ marginTop: spacing[4] }}
+                />
+              ) : journeyData === undefined ? (
+                <SkeletonCard lines={3} />
+              ) : sharedHelpers.length === 0 ? (
                 <>
                   <Text
                     style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: spacing[3] }}
@@ -344,29 +374,32 @@ export default function FamilyParentScreen() {
                   helper={h}
                   standing={standing}
                   standingsLoaded={standingsLoaded}
+                  stillOpen={standings.some((s) => !s.paused && s.helperUserId === h.helperUserId)}
                   elderName={elderName}
                   onChanged={reload}
                 />
 
                 {/* The shared updates thread on this friendship (FAM-511). */}
-                <Pressable
-                  onPress={() => router.push(`/chat/${h.connectionId}?channel=family`)}
-                  accessibilityRole="button"
-                  accessibilityLabel={tr('Open the group with {elderName} and {helperName}', { elderName, helperName: h.helperName })}
-                  style={({ pressed }) => ({
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: spacing[2],
-                    minHeight: 44,
-                    marginTop: spacing[3],
-                    opacity: pressed ? 0.6 : 1,
-                  })}
-                >
-                  <MessageCircle size={15} color={t.blueDeep} strokeWidth={2} />
-                  <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.blueDeep }}>
-                    {tr('Open the group chat')}
-                  </Text>
-                </Pressable>
+                {stageIndexOf(h) >= FIRST_MEET_STAGE ? (
+                  <Pressable
+                    onPress={() => router.push(`/chat/${h.connectionId}?channel=family`)}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr('Open the group with {elderName} and {helperName}', { elderName, helperName: h.helperName })}
+                    style={({ pressed }) => ({
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: spacing[2],
+                      minHeight: 44,
+                      marginTop: spacing[3],
+                      opacity: pressed ? 0.6 : 1,
+                    })}
+                  >
+                    <MessageCircle size={15} color={t.blueDeep} strokeWidth={2} />
+                    <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.blueDeep }}>
+                      {tr('Open the group chat')}
+                    </Text>
+                  </Pressable>
+                ) : null}
 
                 {/* Act for me — only what the parent has actually trusted you
                     with, in their name, right beside the friendship it acts on. */}
@@ -388,7 +421,12 @@ export default function FamilyParentScreen() {
                       <FamilyTrustAdvance helper={h} elderName={elderName} onChanged={reload} />
                     ) : null}
                     {canReview ? (
-                      <FamilyReviewForParent helper={h} elderId={j.elderId} elderName={elderName} />
+                      <FamilyReviewForParent
+                        helper={h}
+                        elderId={j.elderId}
+                        elderName={elderName}
+                        onWriting={onWriting}
+                      />
                     ) : null}
                   </View>
                 ) : null}
@@ -430,6 +468,7 @@ export default function FamilyParentScreen() {
                     openNeeds={j.openNeeds}
                     canManage={powers.includes('MANAGE_HELP_REQUESTS')}
                     onChanged={reload}
+                    onWriting={onWriting}
                   />
                 </View>
               ) : null}
@@ -461,6 +500,7 @@ export default function FamilyParentScreen() {
 
               {/* What I can do — consent flow. Asking never grants anything. */}
               <FamilyPowerAsks link={link} elderName={elderName} onChanged={reload} />
+              <KeyIHold ownerId={elderId} name={elderName} />
             </>
           ) : null}
           </SwipeSegments>

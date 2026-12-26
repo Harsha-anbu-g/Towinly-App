@@ -22,7 +22,7 @@ export default function OrganiserPicker({ reunionId }) {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['reunion-organisers', reunionId],
     queryFn: () => listReunionOrganisers(reunionId),
   });

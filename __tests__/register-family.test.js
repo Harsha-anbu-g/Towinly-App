@@ -106,6 +106,17 @@ test('create-account: arriving as FAMILY submits role FAMILY and routes to check
   );
 });
 
+test('create-account: an email with a space after it is still an email', async () => {
+  mockParams = { role: 'ELDER' };
+  const r = await wrap(<CreateAccount />);
+  await fireEvent.changeText(r.getByLabelText('Username'), 'rose_b');
+  await fireEvent.changeText(r.getByLabelText('Email'), 'rose@example.com ');
+  await fireEvent.changeText(r.getByLabelText('Date of birth'), '12 March 1950');
+  await pressContinue(r);
+
+  r.getByText('Step 2 of 2');
+});
+
 test('demo card: Try as Family logs in with the seeded Sarah credentials and lands on /', async () => {
   // A token the app can really use. The card now checks what login() gives
   // back, so a 200 carrying no token is a refusal, not a landing — this seat is

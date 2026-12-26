@@ -111,7 +111,7 @@ export default function MyEldersPanel() {
   // the open segment by name.
   const [query, setQuery] = useState('');
 
-  const { data: connections, isLoading, isError, refetch } = useQuery({
+  const { data: connections, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['connections'],
     queryFn: listMyConnections,
   });
@@ -128,7 +128,7 @@ export default function MyEldersPanel() {
   // Blocked people never appear in the relationship hub (UGC 1.2)
   const active = filterBlocked(
     // Helper friends (PEER) just chat; they live under Messages, not here.
-    (connections ?? []).filter((c) => c.status === 'ACTIVE' && c.type !== 'PEER'),
+    (connections ?? []).filter((c) => c.status === 'ACTIVE' && c.type !== 'PEER' && c.type !== 'FAMILY'),
     blocked,
     (c) => c.otherUserId
   );
@@ -144,7 +144,7 @@ export default function MyEldersPanel() {
   // comes from the connection's own currentTrustLevel — the backend enum name
   // (common/enums/TrustLevel.java), where TRUSTED is the top rung.
   const pausedAll = filterBlocked(
-    (connections ?? []).filter((c) => c.status === 'PAUSED' && c.type !== 'PEER'),
+    (connections ?? []).filter((c) => c.status === 'PAUSED' && c.type !== 'PEER' && c.type !== 'FAMILY'),
     blocked,
     (c) => c.otherUserId
   );

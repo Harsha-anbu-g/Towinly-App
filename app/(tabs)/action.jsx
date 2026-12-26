@@ -3,8 +3,8 @@
 // urgency, description; OTHER folds its detail into the description).
 // Helper: browse ALL open requests with one-tap apply.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Redirect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { Redirect, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { friendlyWriteError } from '../../src/api/client';
@@ -46,6 +46,13 @@ function PostNeedForm({ title }) {
   const { showToast } = useToast();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const onScreen = useRef(true);
+  useFocusEffect(useCallback(() => {
+    onScreen.current = true;
+    return () => {
+      onScreen.current = false;
+    };
+  }, []));
   const router = useRouter();
 
   const [form, setForm] = useState({
@@ -64,7 +71,8 @@ function PostNeedForm({ title }) {
       setFieldErrors({});
       queryClient.invalidateQueries({ queryKey: ['needs-mine'] });
       showToast(tr('Help posted.'), 'success');
-      router.push('/(tabs)/posted-help'); // lands in "Looking for Help"
+      // Somebody who has walked on to another tab stays there.
+      if (onScreen.current) router.push('/(tabs)/posted-help'); // lands in "Looking for Help"
     },
     onError: (err) =>
       showToast(

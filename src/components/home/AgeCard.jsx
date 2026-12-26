@@ -19,7 +19,7 @@ export default function AgeCard() {
   const { t, text, spacing, fontFamily } = useTheme();
   const router = useRouter();
 
-  const { data: me, isLoading, isError } = useQuery({
+  const { data: me, isLoading, isLoadingError: isError } = useQuery({
     queryKey: ['profile-me'],
     queryFn: getMyProfile,
   });

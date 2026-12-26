@@ -129,6 +129,7 @@ test('a seen-state notification re-renders the screen without re-running any foc
 });
 
 test('arriving on the screen writes nothing to the seen store', async () => {
+  Store._backing.set(seenKey('u1', 'updates'), '[]');
   // The write on focus was the first link of the loop, and since the owner
   // call of 2026-08-28 it would also be wrong: nothing is read until tapped.
   const r = await render(tree(<UpdatesScreen />));

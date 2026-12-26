@@ -67,9 +67,9 @@ const NeedCard = memo(function NeedCard({
   // marks them ACCEPTED in the applications list.
   const acceptedHelper =
     need.status !== 'OPEN' ? applicants.find((a) => a.status === 'ACCEPTED') : null;
-  const meta = [catLabel(need.category), need.urgency === 'URGENT' ? 'Urgent' : 'Normal',
+  const meta = [catLabel(need.category), need.urgency === 'URGENT' ? tr('Urgent') : tr('Normal'),
     need.createdAt ? tr('posted {timeAgo}', { timeAgo: timeAgo(need.createdAt) }) : null,
-    need.status === 'CANCELLED' ? 'Cancelled' : null].filter(Boolean).join(' · ');
+    need.status === 'CANCELLED' ? tr('Cancelled') : null].filter(Boolean).join(' · ');
   // The folded In Progress row says WHO and where trust stands, without a
   // touch: that pair is the whole point of the segment.
   const helperLine =
@@ -96,7 +96,7 @@ const NeedCard = memo(function NeedCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${need.title}. ${askedBy ? `${askedBy}. ` : ''}${helperLine ? `${helperLine}. ` : ''}${offers > 0 ? `${applicantsLabel(offers)}. ` : ''}${meta}`}
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => setOpen((v) => !v)}
         style={({ pressed }) => ({
           flexDirection: 'row',
@@ -233,6 +233,7 @@ const NeedCard = memo(function NeedCard({
                   </Pressable>
                   <Button
                     title={tr('Accept')}
+                    accessibilityLabel={tr('Accept {name}', { name: app.helperName })}
                     variant="secondary"
                     loading={acceptingHelperId === app.helperId}
                     onPress={() => onAccept(need, app)}
@@ -310,6 +311,7 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
     busy: locBusy,
     hasPosition,
     enable: enableLocation,
+    recheck: recheckLocation,
     dismissed: locDismissed,
     dismiss: hideLocationCard,
   } = useDevicePosition();
@@ -318,7 +320,7 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
   // spent only by a tap on the card itself.
   const shouldAskForLocation = !!locStatus && !hasPosition && !locDismissed;
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['needs-mine'],
     queryFn: listMyHelpRequests,
   });
@@ -359,7 +361,7 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
   const accept = useMutation({
     mutationFn: ({ needId, helperId }) => acceptHelper({ needId, helperId }),
     onSuccess: () => {
-      showToast(tr('Helper accepted. They can now message you.'), 'success');
+      showToast(tr('Helper accepted.'), 'success');
       refresh();
       // Accepting also opens the connection that carries the chat (server:
       // NeedService.acceptHelper), which is why the web dashboard reloads both
@@ -377,6 +379,8 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
     onSuccess: () => {
       showToast(tr('Marked as completed. Well done.'), 'success');
       refresh();
+      queryClient.invalidateQueries({ queryKey: ['trust-my-score'] });
+      queryClient.invalidateQueries({ queryKey: ['connections'] });
     },
     onError: (err) =>
       showToast(friendlyWriteError(err, tr('Could not mark completed. Please try again.')), 'error'),
@@ -523,6 +527,7 @@ export default function PostedHelpList({ initialSegment = 'open' }) {
                 context="post"
                 actionVariant="secondary"
                 onEnable={enableLocation}
+                onRecheck={recheckLocation}
                 onDismiss={hideLocationCard}
               />
             </View>

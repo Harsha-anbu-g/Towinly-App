@@ -6,7 +6,7 @@
 // grant again before it lets anything through, so a power taken back stops
 // working even if this screen is still open.
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { postHelpRequest, removeHelpRequest } from '../../api/needs';
 import { useToast } from '../../context/ToastContext';
@@ -73,6 +73,7 @@ export default function FamilyNeedsForParent({
   openNeeds = [],
   canManage = false,
   onChanged,
+  onWriting,
 }) {
   const { t, spacing, radius, type, fontFamily } = useTheme();
   const { showToast } = useToast();
@@ -84,6 +85,11 @@ export default function FamilyNeedsForParent({
 
   const parent = elderName || tr('your parent');
   const needs = openNeeds || [];
+  const isWriting = formOpen && Boolean(form.title.trim() || form.description.trim());
+  useEffect(() => {
+    onWriting?.(isWriting);
+    return () => onWriting?.(false);
+  }, [isWriting, onWriting]);
 
   const post = useMutation({
     mutationFn: () =>
@@ -203,6 +209,7 @@ export default function FamilyNeedsForParent({
           {canManage && confirmId !== n.id ? (
             <ActionChip
               label={closing === n.id ? tr('Closing…') : tr('Close this request for {parent}', { parent })}
+              accessibilityLabel={`${tr('Close this request for {parent}', { parent })}, ${n.title}`}
               disabled={closing === n.id}
               onPress={() => setConfirmId(n.id)}
               style={{ marginTop: spacing[3], alignSelf: 'flex-start' }}

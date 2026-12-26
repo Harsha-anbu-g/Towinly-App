@@ -67,7 +67,7 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-const needsCalls = () => api.get.mock.calls.filter(([url]) => url === '/needs/mine').length;
+const needsCalls = () => api.get.mock.calls.filter(([url]) => url === '/needs/mine?size=50').length;
 
 test('coming back to the list re-fetches; the first focus does not double-fetch', async () => {
   await wrap(<PostedHelpList />);

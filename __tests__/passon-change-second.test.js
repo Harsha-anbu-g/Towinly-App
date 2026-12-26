@@ -6,10 +6,11 @@ import { ConfirmProvider } from '../src/context/ConfirmContext';
 import api from '../src/api/client';
 import PassOn from '../app/pass-on/index';
 
+let mockTab;
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), setParams: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => (mockTab ? { tab: mockTab } : {}),
   useFocusEffect: (effect) => require('react').useEffect(effect, [effect]),
   Redirect: () => null,
 }));
@@ -73,4 +74,41 @@ test('half-written words are asked about before another story takes their place'
   fireEvent.press(r.getAllByText('Change')[1]);
   await waitFor(() => expect(r.getByText('Leave without saving?')).toBeTruthy());
   expect(r.getByDisplayValue('Long ago, in winter')).toBeTruthy();
+});
+
+test('Cancel asks before it throws half-written words away', async () => {
+  const r = await show();
+  await fireEvent.press(r.getAllByText('Change')[0]);
+  await waitFor(() => expect(r.getByDisplayValue('Long ago')).toBeTruthy());
+  await fireEvent.changeText(r.getByDisplayValue('Long ago'), 'Long ago, in winter');
+  fireEvent.press(r.getByText('Cancel'));
+  await waitFor(() => expect(r.getByText('Leave without saving?')).toBeTruthy());
+  expect(r.getByDisplayValue('Long ago, in winter')).toBeTruthy();
+});
+
+test('Change on a second letter shows that letter', async () => {
+  mockTab = 'letters';
+  const letters = stories.map((s) => ({ ...s, kind: 'LETTER', recipientId: 'p1', recipientName: 'Sarah' }));
+  api.get.mockImplementation(async (url) => ({ data: url === '/passon/mine' ? { stories: [], letters } : [] }));
+  const r = await render(<ThemeProvider><QueryClientProvider client={newClient()}><ToastProvider><ConfirmProvider><PassOn /></ConfirmProvider></ToastProvider></QueryClientProvider></ThemeProvider>);
+  await waitFor(() => expect(r.getAllByText('Change')).toHaveLength(2));
+  await fireEvent.press(r.getAllByText('Change')[0]);
+  await waitFor(() => expect(r.getByDisplayValue('Long ago')).toBeTruthy());
+  await fireEvent.press(r.getAllByText('Change')[1]);
+  await waitFor(() => expect(r.getByDisplayValue('We danced')).toBeTruthy());
+  mockTab = undefined;
+});
+
+test('Cancel asks before it throws away words for the sealed box', async () => {
+  mockTab = 'sealed';
+  const setup = { armed: true, armedAt: '2026-06-01T10:00:00', coolingOffUntil: '2026-06-08T10:00:00', canStillUndo: false, approvalsNeeded: 2, keyholderTarget: 3, emailConfirmed: true, hasPassword: true };
+  api.get.mockImplementation(async (url) => ({ data: url === '/passon/mine' ? { stories: [], letters: [] } : url === '/passon/setup' ? setup : [] }));
+  const r = await render(<ThemeProvider><QueryClientProvider client={newClient()}><ToastProvider><ConfirmProvider><PassOn /></ConfirmProvider></ToastProvider></QueryClientProvider></ThemeProvider>);
+  await waitFor(() => expect(r.getByText('Put something in')).toBeTruthy());
+  await fireEvent.press(r.getByText('Put something in'));
+  await fireEvent.changeText(r.getByLabelText('Write it down'), 'The key is under the flowerpot');
+  fireEvent.press(r.getByText('Cancel'));
+  await waitFor(() => expect(r.getByText('Leave without saving?')).toBeTruthy());
+  expect(r.getByLabelText('Write it down').props.value).toBe('The key is under the flowerpot');
+  mockTab = undefined;
 });

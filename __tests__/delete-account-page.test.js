@@ -213,9 +213,9 @@ describe('delete-account page: what it promises', () => {
     const { p } = section('What your copy cannot include');
 
     // Assert - matches AccountService.addPassOnSections: metadata leaves, and
-    // nothing readable does, because the export never asks for the password.
+    // nothing readable does, because a file is easy to lose.
     expect(p).toContain('does not contain what is inside them');
-    expect(p).toContain('password');
+    expect(p).toContain('anyone who got hold of the copy could read it');
     expect(p).toContain('save each thing yourself');
   });
 

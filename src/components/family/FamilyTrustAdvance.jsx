@@ -24,12 +24,15 @@ export default function FamilyTrustAdvance({ helper, elderName, onChanged }) {
   // Inline confirm (rulebook): advancing someone ELSE's ladder in their name
   // is irreversible — one silent tap must never do it.
   const [confirming, setConfirming] = useState(false);
+  const [takenAt, setTakenAt] = useState(null);
 
   const advance = useMutation({
     // No elder id in the body on purpose: the connection already names both
     // seats, so the server works out whose seat this caller may take.
     mutationFn: () => confirmTrustStep(helper.connectionId),
     onSuccess: () => {
+      setConfirming(false);
+      setTakenAt(stageIndexOf(helper));
       showToast(tr('Step taken for {parent}. {firstName} will see you moved it.', { parent, firstName }), 'success');
       onChanged?.();
     },
@@ -42,6 +45,14 @@ export default function FamilyTrustAdvance({ helper, elderName, onChanged }) {
 
   // At the top of the ladder there is no next step to take.
   if (!helper?.connectionId || stageIndexOf(helper) >= TRUSTED_STAGE) return null;
+
+  if (helper.waitingForHelper || takenAt === stageIndexOf(helper)) {
+    return (
+      <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: spacing[3] }}>
+        {tr('Waiting for {firstName} to accept the next step.', { firstName })}
+      </Text>
+    );
+  }
 
   return (
     <View style={{ marginTop: spacing[3] }}>

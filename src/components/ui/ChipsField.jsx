@@ -18,24 +18,38 @@ const parseList = (s) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-export default function ChipsField({ label, value, onChangeText, helper, style }) {
+/** The comma-joined list with what is typed in the box added, skipping what it already holds. */
+export function withTyped(value, typed) {
+  const items = parseList(value);
+  const fresh = parseList(typed).filter(
+    (add) => !items.some((have) => have.toLowerCase() === add.toLowerCase())
+  );
+  return fresh.length ? [...items, ...fresh].join(', ') : (value ?? '');
+}
+
+// `onTyping` hears the half-typed entry, so a save or a question before leaving can count it:
+// on a phone, a tap on Save leaves the box as it is.
+export default function ChipsField({ label, value, onChangeText, onTyping, helper, style }) {
   const { t, type, radius, fontScaleCaps, pressRipple } = useTheme();
   const items = parseList(value);
   const [draft, setDraft] = useState('');
 
+  const keep = (text) => {
+    setDraft(text);
+    onTyping?.(text);
+  };
+
   const commit = (text) => {
-    const fresh = parseList(text).filter(
-      (add) => !items.some((have) => have.toLowerCase() === add.toLowerCase())
-    );
-    setDraft('');
-    if (!fresh.length) return;
+    const next = withTyped(value, text);
+    keep('');
+    if (next === (value ?? '')) return;
     haptic.selection();
-    onChangeText([...items, ...fresh].join(', '));
+    onChangeText(next);
   };
 
   // A typed comma commits immediately — the habit the old field taught
   // keeps working here (Postel's Law).
-  const onChangeDraft = (v) => (v.includes(',') ? commit(v) : setDraft(v));
+  const onChangeDraft = (v) => (v.includes(',') ? commit(v) : keep(v));
 
   const remove = (idx) => {
     haptic.selection();

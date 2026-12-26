@@ -126,7 +126,7 @@ export default function UpdatesScreen() {
   const { user } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { items, isLoading, isError } = useUpdatesFeed(user);
+  const { items, firstSeen, isLoading, isError } = useUpdatesFeed(user);
   const [refreshing, setRefreshing] = useState(false);
 
   // Live: a row is "new" until its own token is marked seen, and the set
@@ -136,7 +136,8 @@ export default function UpdatesScreen() {
     useUnseenTokens(
       user?.userId,
       UPDATES_CATEGORY,
-      items.map((i) => i.token)
+      items.map((i) => i.token),
+      { firstSeen }
     )
   );
 

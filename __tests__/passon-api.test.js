@@ -52,15 +52,14 @@ describe('pass-on API module', () => {
     expect(result).toEqual(body);
   });
 
-  test('listKeyholders hands back a non-list body as-is for the caller to guard', async () => {
+  test('listKeyholders refuses an answer that is no list', async () => {
     // Arrange - a captive portal answers 200 with an HTML page.
     api.get.mockResolvedValue({ data: '<html>hotel wifi</html>' });
 
     // Act
-    const result = await listKeyholders();
 
-    // Assert - the module mirrors the wire; the screen keeps its shape guard.
-    expect(result).toBe('<html>hotel wifi</html>');
+    // Assert - never read as "nobody holds a key".
+    await expect(listKeyholders()).rejects.toThrow('could not be read');
   });
 
   test('createPassOnItem posts the item fields', async () => {

@@ -9,12 +9,12 @@ import { useTheme } from '../../theme/ThemeContext';
 // `disabled` dims and blocks the chip while its mutation runs (HCI rule 1:
 // every tap shows progress); `style` lets rows stretch chips (flex:1) so
 // paired actions split the width like the website's side-by-side ghosts.
-export default function ActionChip({ label, onPress, tonal = false, destructive = false, disabled = false, style }) {
+export default function ActionChip({ label, accessibilityLabel = label, onPress, tonal = false, destructive = false, disabled = false, style }) {
   const { t, radius, type, fontScaleCaps, pressRipple } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

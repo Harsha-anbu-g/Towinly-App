@@ -16,7 +16,7 @@ import { markSeen, useUnseenTokens } from '../../lib/seenIds';
 import { seenKey } from '../../lib/storageKeys';
 import { trustOriginLine } from '../../lib/trustOrigin';
 import { TRUST_STEPS_CATEGORY, isStepNewsPending, stepNewsToken, stepNewsTokens } from '../../lib/trustStepBadges';
-import { SHORT_STAGES } from '../../lib/trustStages';
+import { FIRST_MEET_STAGE, SHORT_STAGES, stageIndexOf } from '../../lib/trustStages';
 import useHelperSeatActions from '../../lib/useHelperSeatActions';
 import { useTheme } from '../../theme/ThemeContext';
 import FamilyShareToggle from '../family/FamilyShareToggle';
@@ -28,6 +28,8 @@ import Screen from '../ui/Screen';
 import SkeletonCard from '../ui/Skeleton';
 import TrustLadder from './TrustLadder';
 import { tr } from '../../i18n';
+import { goBackOrHome } from '../../lib/goBack';
+import PausedCard from './PausedCard';
 
 const sameId = (a, b) => String(a) === String(b);
 
@@ -35,12 +37,12 @@ export default function HelperSeatDetail({ connectionId }) {
   const { t, type, fontFamily } = useTheme();
   const router = useRouter();
   const { user } = useAuth();
-  const { startStep, takeBreak } = useHelperSeatActions();
+  const { startStep, takeBreak, resume } = useHelperSeatActions();
 
   const {
     data: breakdown,
     isLoading: scoreLoading,
-    isError: scoreFailed,
+    isLoadingError: scoreFailed,
     refetch: refetchScore,
   } = useQuery({ queryKey: ['trust-my-score'], queryFn: getMyTrustScore });
   const { data: connections, refetch: refetchConnections } = useQuery({
@@ -74,6 +76,14 @@ export default function HelperSeatDetail({ connectionId }) {
   }, [conn, news, atTop, user?.userId]);
 
   const refresh = () => Promise.all([refetchScore(), refetchConnections()]);
+
+  if (conn?.status === 'PAUSED') {
+    return (
+      <Screen back title={conn.otherUserName} onRefresh={refresh}>
+        <PausedCard conn={conn} resuming={resume.isPending} onResume={() => resume.mutate(conn.id)} />
+      </Screen>
+    );
+  }
 
   if (!card) {
     return (
@@ -199,7 +209,7 @@ export default function HelperSeatDetail({ connectionId }) {
           waits for ['connections']. */}
       {conn ? (
         <>
-          <FamilyShareToggle connectionId={conn.id} shared={conn.sharedWithFamily} />
+          <FamilyShareToggle connectionId={conn.id} name={conn.otherUserName} shared={conn.sharedWithFamily} />
           {/* Step 4 transparency: nothing about you happens out of your sight,
               you always see which of your family connected with this helper.
               Wording is the web ElderDashboard's, verbatim. */}
@@ -213,7 +223,7 @@ export default function HelperSeatDetail({ connectionId }) {
                 : tr('Your {relationship} {familyMemberName} and {helperName} are talking.', { relationship: (f.relationship || tr('family member')).toLowerCase(), familyMemberName: f.familyMemberName, helperName: f.helperName })}
             </Text>
           ))}
-          {conn.sharedWithFamily ? (
+          {conn.sharedWithFamily && stageIndexOf(conn) >= FIRST_MEET_STAGE ? (
             <ActionChip
               label={tr('Open the family group')}
               onPress={() => router.push(`/chat/${conn.id}?channel=family`)}
@@ -230,7 +240,7 @@ export default function HelperSeatDetail({ connectionId }) {
         <Button
           title={tr('Take a break')}
           variant="text"
-          onPress={() => takeBreak(card, () => router.back())}
+          onPress={() => takeBreak(card, () => goBackOrHome(router))}
           accessibilityHint={tr('Pauses trust steps and messages with this person until either of you resumes')}
           style={{ paddingHorizontal: 0 }}
         />

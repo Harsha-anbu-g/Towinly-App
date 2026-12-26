@@ -2,11 +2,11 @@
 // plain everyday words (elder-first), same status copy, same ordering.
 import { tr } from '../i18n';
 export const CATEGORY = {
-  COMPANIONSHIP: 'Company',
-  TRANSPORTATION: 'Rides',
-  ERRANDS: 'Shopping',
-  CLEANING: 'Cleaning',
-  OTHER: 'Other',
+  get COMPANIONSHIP() { return tr('Company'); },
+  get TRANSPORTATION() { return tr('Rides'); },
+  get ERRANDS() { return tr('Shopping'); },
+  get CLEANING() { return tr('Cleaning'); },
+  get OTHER() { return tr('Other'); },
 };
 
 export const catLabel = (c) => CATEGORY[c] || c;

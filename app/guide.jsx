@@ -174,7 +174,7 @@ export default function Guide() {
                 </Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: text.base, fontWeight: '600', color: t.ink }}>{stage}</Text>
+                <Text style={{ fontSize: text.base, fontWeight: '600', color: t.ink }}>{tr(stage)}</Text>
                 <Text style={{ fontSize: text.sm, lineHeight: 21, color: t.inkSlate, marginTop: 1 }}>
                   {tr(LADDER_NOTES[i])}
                 </Text>
@@ -189,9 +189,9 @@ export default function Guide() {
         <Bullets
           items={[
             tr('Phone numbers are shared only when you both reach the {stage} step.', { stage: tr(FULL_STAGES[PHONE_STAGE]) }),
-            'Meet in public places for first meetings.',
-            'Elders can keep emergency contacts: the people to call when something happens.',
-            'You can report anyone from their profile; our team reviews every report.',
+            tr('Meet in public places for first meetings.'),
+            tr('Elders can keep emergency contacts: the people to call when something happens.'),
+            tr('You can report anyone from their profile; our team reviews every report.'),
           ]}
         />
       </Card>

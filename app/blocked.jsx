@@ -28,9 +28,10 @@ export default function BlockedPeople() {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
 
-  const { data: blocked, isLoading, isError, refetch } = useQuery({
-    queryKey: ['block-list', user?.userId],
-    queryFn: () => getBlocked(user?.userId),
+  const { data: blocked, isLoading, isLoadingError: isError, refetch } = useQuery({
+    // Its own key: an empty list from a phone that could not ask must not read as "nobody".
+    queryKey: ['block-list', user?.userId, 'screen'],
+    queryFn: () => getBlocked(user?.userId, { strict: true }),
   });
   const list = blocked ?? [];
 

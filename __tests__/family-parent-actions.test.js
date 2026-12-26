@@ -4,8 +4,8 @@
 // inherited standing offers message/pause, and every act carries the
 // attribution line. The server re-checks every grant; these tests lock what
 // the client sends and shows.
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import FamilyParentScreen from '../app/family/parent/[elderId]';
 import { ToastProvider } from '../src/context/ToastContext';
@@ -97,7 +97,7 @@ function stubGet({ links = { activeLinks: [link()], incomingRequests: [], outgoi
 function wrap(ui) {
   const qc = new QueryClient({
     defaultOptions: {
-      queries: { retry: false, gcTime: Infinity },
+      queries: { retry: false, gcTime: Infinity, networkMode: 'always' },
       mutations: { retry: false, gcTime: Infinity },
     },
   });
@@ -122,7 +122,7 @@ test('asking for a power posts that ONE power and toasts who decides', async () 
   await fireEvent.press(r.getByRole('tab', { name: 'What I can do' }));
   await r.findByText('What I can do for Margaret');
 
-  const askButtons = r.getAllByRole('button', { name: 'Ask Margaret' });
+  const askButtons = r.getAllByRole('button', { name: /^Ask Margaret, / });
   expect(askButtons).toHaveLength(3); // one per power, none granted
   await fireEvent.press(askButtons[0]);
   expect(api.post).toHaveBeenCalledWith('/family/links/link-1/power-requests', {
@@ -148,7 +148,7 @@ test('a pending ask renders Waiting, not another Ask button', async () => {
   r.getByText(
     'You asked. Waiting for Margaret to decide. They answer on their My Family page.'
   );
-  expect(r.getAllByRole('button', { name: 'Ask Margaret' })).toHaveLength(2);
+  expect(r.getAllByRole('button', { name: /^Ask Margaret, / })).toHaveLength(2);
 });
 
 test('a granted power shows On and drops its Ask button', async () => {
@@ -166,7 +166,7 @@ test('a granted power shows On and drops its Ask button', async () => {
 
   r.getByText('On');
   r.getByText('Margaret lets you do this.');
-  expect(r.getAllByRole('button', { name: 'Ask Margaret' })).toHaveLength(2);
+  expect(r.getAllByRole('button', { name: /^Ask Margaret, / })).toHaveLength(2);
 });
 
 // ── FAM-509: acting in the parent's name, behind the ladder gates ───────────
@@ -294,4 +294,77 @@ test('Message Margaret opens the parent chat through the server', async () => {
 
   await fireEvent.press(r.getByRole('button', { name: 'Message Margaret' }));
   expect(api.post).toHaveBeenCalledWith('/family/chat/elder-margaret');
+});
+
+test('a key they hold can be given back, after one question', async () => {
+  stubGet();
+  const others = api.get.getMockImplementation();
+  let held = [{ id: 'k1', ownerId: 'elder-margaret', ownerName: 'Margaret' }];
+  api.get.mockImplementation((url) => (url === '/passon/keyholders/held-by-me' ? Promise.resolve({ data: held }) : others(url)));
+  api.post.mockImplementation(async () => { held = []; return { data: {} }; });
+  const r = await wrap(<FamilyParentScreen />);
+  await r.findByText('Friendships shared with you');
+  await fireEvent.press(r.getByRole('tab', { name: 'What I can do' }));
+  await r.findByText('You hold a key for Margaret.');
+  fireEvent.press(r.getByText('Give the key back'));
+  await r.findByText('Margaret will see that you no longer hold a key.');
+  expect(api.post).not.toHaveBeenCalled();
+  await fireEvent.press(r.getByText('Give it back'));
+  expect(api.post).toHaveBeenCalledWith('/passon/keyholders/k1/resign');
+  await waitFor(() => expect(r.queryByText('You hold a key for Margaret.')).toBeNull());
+});
+
+test('a half-written request asks before another tab opens, and stays when they keep writing', async () => {
+  stubGet({
+    links: {
+      activeLinks: [link({ delegatedPowers: ['MANAGE_HELP_REQUESTS'] })],
+      incomingRequests: [],
+      outgoingRequests: [],
+    },
+  });
+  const r = await wrap(<FamilyParentScreen />);
+  await r.findByText('Friendships shared with you');
+  await fireEvent.press(r.getByRole('tab', { name: 'Today' }));
+  await fireEvent.press(await r.findByText('Ask for help for Margaret'));
+  await fireEvent.changeText(r.getByLabelText('What does Margaret need help with?'), 'A ride');
+
+  fireEvent.press(r.getByRole('tab', { name: 'What I can do' }));
+  await r.findByText('Leave without saving?');
+  await fireEvent.press(r.getByText('Keep writing'));
+  await waitFor(() => expect(r.queryByText('Leave without saving?')).toBeNull());
+  r.getByDisplayValue('A ride');
+
+  fireEvent.press(r.getByRole('tab', { name: 'What I can do' }));
+  await fireEvent.press(await r.findByText('Leave'));
+  await r.findByText('What I can do for Margaret');
+});
+
+test('a half-written review asks before another tab opens', async () => {
+  stubGet({
+    links: {
+      activeLinks: [link({ delegatedPowers: ['LEAVE_REVIEWS'] })],
+      incomingRequests: [],
+      outgoingRequests: [],
+    },
+    journeyData: journey([helper({ stageIndex: 6, currentTrustLevel: 'TRUSTED' })]),
+  });
+  const r = await wrap(<FamilyParentScreen />);
+  await r.findByText('Friendships shared with you');
+  await fireEvent.press(r.getByRole('button', { name: 'Leave a review for Margaret' }));
+  await fireEvent.changeText(r.getByLabelText(/A few words/), 'Always on time');
+  fireEvent.press(r.getByRole('tab', { name: 'What I can do' }));
+  await fireEvent.press(await r.findByText('Keep writing'));
+  expect(r.getByDisplayValue('Always on time')).toBeTruthy();
+});
+
+test('with no connection the page says it could not load, never that the link is gone', async () => {
+  api.get.mockRejectedValue(new Error('Network Error'));
+  onlineManager.setOnline(false);
+  try {
+    const r = await wrap(<FamilyParentScreen />);
+    await r.findByText(/We couldn't load your parent's page/);
+    expect(r.queryByText('This parent is no longer linked to you')).toBeNull();
+  } finally {
+    onlineManager.setOnline(true);
+  }
 });

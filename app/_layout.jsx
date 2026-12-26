@@ -10,6 +10,8 @@ import { ToastProvider } from '../src/context/ToastContext';
 import { ConfirmProvider } from '../src/context/ConfirmContext';
 import { loadHapticsPreference } from '../src/lib/haptics';
 import { registerServiceWorker } from '../src/lib/registerServiceWorker';
+// Loaded with the app, so it hears a browser's Back button before the router does.
+import '../src/lib/leaveQuestion';
 import FontGate from '../src/components/FontGate';
 import OfflineBanner from '../src/components/OfflineBanner';
 import PushRegistrar from '../src/components/PushRegistrar';
@@ -37,7 +39,10 @@ holdSplash();
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: 1, staleTime: 30_000 },
+    // Asked for even when offline: a paused question looks like an empty answer,
+    // and a screen would say there is nothing there. It fails, says so, and asks
+    // again when the network is back.
+    queries: { retry: 1, staleTime: 30_000, networkMode: 'always', refetchOnReconnect: true },
   },
 });
 

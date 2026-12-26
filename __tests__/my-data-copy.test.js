@@ -117,7 +117,7 @@ describe('the Sealed box leaves as a list and never as contents', () => {
     // deliberately emits sealed items as metadata only (AccountService
     // addPassOnSections), and the person is told so where she would look.
     expect(text()).toContain(MY_DATA.sealedBoxNote);
-    expect(MY_DATA.sealedBoxNote).toMatch(/password/i);
+    expect(MY_DATA.sealedBoxNote).toMatch(/is not in this file/);
   });
 
   test('a sealed body would be carried if the server ever sent one, so the note stays true', () => {

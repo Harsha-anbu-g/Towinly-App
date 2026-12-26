@@ -44,7 +44,7 @@ function JobRow({ need, standing, divider }) {
   const [open, setOpen] = useState(false);
   const meta = [
     catLabel(need.category),
-    need.urgency === 'URGENT' ? 'Urgent' : 'Normal',
+    need.urgency === 'URGENT' ? tr('Urgent') : tr('Normal'),
     need.createdAt ? tr('posted {timeAgo}', { timeAgo: timeAgo(need.createdAt) }) : null,
     need.status === 'CANCELLED' ? tr('Taken down') : null,
   ]
@@ -53,7 +53,7 @@ function JobRow({ need, standing, divider }) {
   // The folded row says WHO and where trust stands once the job is mine;
   // a declined offer says so plainly rather than hiding under "Completed".
   const subtitle =
-    need.myApplicationStatus === 'DECLINED'
+    need.myApplicationStatus === 'REJECTED'
       ? tr('Not this time')
       : need.myApplicationStatus === 'ACCEPTED' && need.elderName
         ? [need.elderName, standing?.word].filter(Boolean).join(' · ')
@@ -64,7 +64,7 @@ function JobRow({ need, standing, divider }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${need.title}. ${subtitle ? `${subtitle}. ` : ''}${meta}`}
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => setOpen((v) => !v)}
         style={({ pressed }) => ({
           flexDirection: 'row',
@@ -145,9 +145,9 @@ function JobRow({ need, standing, divider }) {
 
 export default function MyJobsCard() {
   const { t, type } = useTheme();
-  const [seg, setSeg] = useState('open');
+  const [picked, setSeg] = useState(null);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['needs-applications'],
     queryFn: listMyApplications,
   });
@@ -162,15 +162,17 @@ export default function MyJobsCard() {
   const waiting = jobs.filter((n) => segmentOf(n) === 'open');
   const inProgress = jobs.filter((n) => segmentOf(n) === 'progress');
   const finished = jobs.filter((n) => segmentOf(n) === 'done');
+  // The first part with something in it, until the person picks one.
+  const seg = picked ?? (waiting.length ? 'open' : inProgress.length ? 'progress' : finished.length ? 'done' : 'open');
   const shown = seg === 'open' ? waiting : seg === 'progress' ? inProgress : finished;
 
   return (
     <View>
       <SegmentedControl
         segments={[
-          { key: 'open', label: tr('Waiting'), count: waiting.length },
-          { key: 'progress', label: tr('In Progress'), count: inProgress.length },
-          { key: 'done', label: tr('Completed'), count: finished.length },
+          { key: 'open', label: tr('Waiting'), count: isError ? undefined : waiting.length },
+          { key: 'progress', label: tr('In Progress'), count: isError ? undefined : inProgress.length },
+          { key: 'done', label: tr('Completed'), count: isError ? undefined : finished.length },
         ]}
         value={seg}
         onChange={setSeg}

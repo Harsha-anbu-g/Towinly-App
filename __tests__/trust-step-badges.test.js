@@ -232,7 +232,7 @@ describe('the elder seat: My Helpers', () => {
             conn({ id: 'c2', otherUserId: 'u2', otherUserName: 'Tom Walker', currentTrustLevel: 'HANDSHAKE' }),
           ],
         };
-      if (url === '/needs/mine') return { data: { content: [] } };
+      if (url === '/needs/mine?size=50') return { data: { content: [] } };
       return { data: {} };
     });
 
@@ -286,7 +286,7 @@ describe('the elder seat: My Helpers', () => {
           },
         };
       if (url === '/connections') return { data: [conn({ currentTrustLevel: 'TRUSTED' })] };
-      if (url === '/needs/mine') return { data: { content: [] } };
+      if (url === '/needs/mine?size=50') return { data: { content: [] } };
       return { data: {} };
     });
     const list = await wrap(<MyHelpersPanel />);

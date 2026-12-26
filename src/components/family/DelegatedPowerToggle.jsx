@@ -4,12 +4,13 @@
 // family side's "what I can do" list all speak the same words. Each switch
 // sends the WHOLE set the parent wants to keep, matching the endpoint's
 // replace semantics: an unticked power is simply absent, so nothing is left
-// half-on. Optimistic flip; the server's answer is the record that decides.
+// half-on. The set is read again right before saving, so a power taken away on
+// another device stays away. Optimistic flip; the server's answer is the record that decides.
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Switch from '../ui/Switch';
-import { setDelegatedPowers } from '../../api/family';
+import { getFamilyLinks, setDelegatedPowers } from '../../api/family';
 import { useToast } from '../../context/ToastContext';
 import { POWERS } from '../../lib/familyPowers';
 import { useTheme } from '../../theme/ThemeContext';
@@ -42,10 +43,13 @@ function PowerSwitch({ power, name, isOn, busy, onFlip }) {
   );
 }
 
+const withPower = (powers, key, on) =>
+  new Set(on ? [...powers, key] : [...powers].filter((p) => p !== key));
+
 export default function DelegatedPowerToggle({ linkId, familyName, powers = [], onSaved }) {
   const { t, type } = useTheme();
   const { showToast } = useToast();
-  const name = familyName || 'They';
+  const name = familyName || tr('They');
 
   // Optimistic local set, rolled back on failure. The server's reply
   // (the fresh link) overwrites the guess: it is the record that decides.
@@ -54,7 +58,12 @@ export default function DelegatedPowerToggle({ linkId, familyName, powers = [], 
   const previousRef = useRef(null); // the set to restore if the PUT fails
 
   const save = useMutation({
-    mutationFn: (next) => setDelegatedPowers({ linkId, powers: [...next] }),
+    mutationFn: async ({ key, on }) => {
+      const link = (await getFamilyLinks())?.activeLinks?.find((l) => l.id === linkId);
+      const now = new Set(link?.delegatedPowers ?? previousRef.current);
+      previousRef.current = now;
+      return setDelegatedPowers({ linkId, powers: [...withPower(now, key, on)] });
+    },
     onSuccess: (fresh) => {
       setGranted(new Set(fresh?.delegatedPowers || []));
       onSaved?.(fresh);
@@ -81,12 +90,10 @@ export default function DelegatedPowerToggle({ linkId, familyName, powers = [], 
   const flip = (key) => {
     if (save.isPending) return;
     previousRef.current = granted;
-    const next = new Set(granted);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    setGranted(next); // optimistic — rolled back on failure
+    const on = !granted.has(key);
+    setGranted(withPower(granted, key, on)); // optimistic — rolled back on failure
     setSavingKey(key);
-    save.mutate(next);
+    save.mutate({ key, on });
   };
 
   return (

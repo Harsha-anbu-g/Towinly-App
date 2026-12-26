@@ -1,7 +1,8 @@
 // Steps 3 to 6, the guest list. One row per person. The tools change with the
 // step: while finding, a state moves forward one tap at a time; on the day,
-// "Arrived"; at the send-off, "Home". Nothing else on the row.
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+// "Arrived"; at the send-off, "Home", or "Arrived" for a guest missed on the
+// day. A wrong tap can be taken back.
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Trash2 } from '../icons';
@@ -11,6 +12,7 @@ import {
   confirmReunionGuestHome,
   removeReunionGuest,
   setReunionGuestState,
+  undoReunionGuestArrival,
 } from '../../api/reunions';
 import { useConfirm } from '../../context/ConfirmContext';
 import { useToast } from '../../context/ToastContext';
@@ -22,6 +24,7 @@ import Button from '../ui/Button';
 import Card from '../ui/Card';
 import Input from '../ui/Input';
 import { tr } from '../../i18n';
+import { useOneAtATime } from '../../lib/useOneAtATime';
 
 const NEXT_STATE = { REMEMBERED: 'FOUND', FOUND: 'REACHED', REACHED: 'COMING' };
 
@@ -36,11 +39,12 @@ function useGuestWrites(reunionId) {
     onError: (err) => showToast(writeErrorLine(err, tr('Could not save that right now. Please try again.')), 'error'),
   };
   return {
-    add: useMutation({ mutationFn: (g) => addReunionGuest({ reunionId, ...g }), ...settle }),
-    setState: useMutation({ mutationFn: ({ guestId, state }) => setReunionGuestState({ reunionId, guestId, state }), ...settle }),
-    remove: useMutation({ mutationFn: (guestId) => removeReunionGuest({ reunionId, guestId }), ...settle }),
-    arrived: useMutation({ mutationFn: (guestId) => checkInReunionGuest({ reunionId, guestId }), ...settle }),
-    home: useMutation({ mutationFn: (guestId) => confirmReunionGuestHome({ reunionId, guestId }), ...settle }),
+    add: useOneAtATime({ mutationFn: (g) => addReunionGuest({ reunionId, ...g }), ...settle }),
+    setState: useOneAtATime({ mutationFn: ({ guestId, state }) => setReunionGuestState({ reunionId, guestId, state }), ...settle }),
+    remove: useOneAtATime({ mutationFn: (guestId) => removeReunionGuest({ reunionId, guestId }), ...settle }),
+    arrived: useOneAtATime({ mutationFn: (guestId) => checkInReunionGuest({ reunionId, guestId }), ...settle }),
+    notArrived: useOneAtATime({ mutationFn: (guestId) => undoReunionGuestArrival({ reunionId, guestId }), ...settle }),
+    home: useOneAtATime({ mutationFn: (guestId) => confirmReunionGuestHome({ reunionId, guestId }), ...settle }),
   };
 }
 
@@ -89,7 +93,7 @@ function AddGuest({ onAdd, adding, variant }) {
 
 function GuestTools({ guest, mode, writes }) {
   const { t, type, spacing } = useTheme();
-  const busy = writes.setState.isPending || writes.arrived.isPending || writes.home.isPending;
+  const busy = writes.setState.isPending || writes.arrived.isPending || writes.notArrived.isPending || writes.home.isPending;
 
   if (mode === 'finding' || mode === 'plan') {
     const next = NEXT_STATE[guest.state];
@@ -120,12 +124,18 @@ function GuestTools({ guest, mode, writes }) {
       </View>
     );
   }
-  if (mode === 'day' && guest.state === 'COMING') {
-    return guest.arrivedAt ? (
-      <Text style={{ fontSize: type.caption, fontWeight: '600', color: t.leaf, marginTop: spacing[2] }}>{tr('Arrived')}</Text>
-    ) : (
+  if ((mode === 'day' || mode === 'sendoff') && guest.state === 'COMING' && !guest.arrivedAt) {
+    return (
       <View style={{ flexDirection: 'row', marginTop: spacing[2] }}>
         <ActionChip label={tr('Arrived')} disabled={busy} onPress={() => writes.arrived.mutate(guest.id)} />
+      </View>
+    );
+  }
+  if (mode === 'day' && guest.arrivedAt) {
+    return (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing[3], marginTop: spacing[2] }}>
+        <Text style={{ fontSize: type.caption, fontWeight: '600', color: t.leaf }}>{tr('Arrived')}</Text>
+        <ActionChip label={tr('Undo')} disabled={busy} onPress={() => writes.notArrived.mutate(guest.id)} />
       </View>
     );
   }
@@ -133,8 +143,9 @@ function GuestTools({ guest, mode, writes }) {
     return guest.homeAt ? (
       <Text style={{ fontSize: type.caption, fontWeight: '600', color: t.leaf, marginTop: spacing[2] }}>{tr('Home safe')}</Text>
     ) : (
-      <View style={{ flexDirection: 'row', marginTop: spacing[2] }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2], marginTop: spacing[2] }}>
         <ActionChip label={tr('Home')} disabled={busy} onPress={() => writes.home.mutate(guest.id)} />
+        <ActionChip label={tr('Did not come')} disabled={busy} onPress={() => writes.notArrived.mutate(guest.id)} />
       </View>
     );
   }

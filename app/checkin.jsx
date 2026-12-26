@@ -23,12 +23,11 @@ export default function Checkin() {
   const router = useRouter();
   const toHome = () => router.replace('/(tabs)/home');
 
-  // Being here IS today's prompt. Elders now land here after sign-in (web
-  // landingPath parity), and without this mark Home's once-a-day gate would
+  // Being here IS today's prompt. Without this mark Home's once-a-day gate would
   // walk a "Not now" straight back — a trap, not a prompt.
   useEffect(() => {
-    markPromptedToday();
-  }, []);
+    markPromptedToday(user?.userId);
+  }, [user?.userId]);
 
   // Only to word the exit honestly: before checking in it's "Not now",
   // after it's simply "Take me home" (the card no longer auto-navigates —

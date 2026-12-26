@@ -1,6 +1,6 @@
-import { tr } from '../i18n';
+import { dateLocale, tr } from '../i18n';
 export function buildWeek(streak, now = new Date()) {
-  const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const dayWord = (d, weekday) => d.toLocaleDateString(dateLocale('en-US'), { weekday });
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
 
@@ -17,7 +17,7 @@ export function buildWeek(streak, now = new Date()) {
     d.setDate(today.getDate() - (6 - i));
     const isToday = i === 6;
     const done = !!(runStart && last && d >= runStart && d <= last);
-    return { label: labels[(d.getDay() + 6) % 7], done, today: isToday && !done, future: false };
+    return { label: dayWord(d, 'narrow'), name: dayWord(d, 'long'), done, today: isToday && !done, future: false };
   });
 }
 
@@ -26,9 +26,10 @@ export function buildWeek(streak, now = new Date()) {
 // null without a date of birth. `now` is injectable for tests only.
 export function computeAge(dobStr, now = new Date()) {
   if (!dobStr) return null;
-  const dob = new Date(dobStr);
+  const dob = new Date(`${String(dobStr).slice(0, 10)}T00:00:00`);
 
-  const totalDays = Math.floor((now - dob) / (1000 * 60 * 60 * 24));
+  const dayNumber = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / (1000 * 60 * 60 * 24);
+  const totalDays = dayNumber(now) - dayNumber(dob);
 
   let years = now.getFullYear() - dob.getFullYear();
   let months = now.getMonth() - dob.getMonth();

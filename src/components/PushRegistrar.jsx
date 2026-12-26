@@ -5,9 +5,9 @@
 // in, answers a cold-start notification tap once auth has booted, and
 // retries a failed sign-out goodbye on the next signed-out start. Sign-OUT
 // itself fires from AuthContext.logout.
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { useAuth } from '../context/AuthContext';
 import {
   answerColdStartTapAsync,
@@ -22,10 +22,20 @@ export default function PushRegistrar() {
   const { user, booted } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const signedIn = useRef(false);
+  const pathname = usePathname();
+  const { channel } = useGlobalSearchParams();
+  const here = useRef(null);
+  useEffect(() => {
+    here.current = channel ? `${pathname}?channel=${channel}` : pathname;
+  }, [pathname, channel]);
+  useEffect(() => {
+    signedIn.current = Boolean(booted && user?.userId);
+  }, [booted, user?.userId]);
 
   useEffect(() => {
     setupForegroundHandler();
-    return wireNotificationTaps(router);
+    return wireNotificationTaps(router, () => signedIn.current, () => here.current);
   }, [router]);
 
   // A ping arriving while the app is open refreshes what it is about, so the
@@ -41,9 +51,10 @@ export default function PushRegistrar() {
   useEffect(() => {
     // Keyed on the userId: a sign-in (or a switch to another account on the
     // same phone) re-registers, and the upsert on the server moves the device
-    // to whoever is signed in now.
+    // to whoever is signed in now. The token too: a new password makes the
+    // server forget every phone, this one included.
     if (user?.userId) registerForPushAsync();
-  }, [user?.userId]);
+  }, [user?.userId, user?.token]);
 
   useEffect(() => {
     // Signed-out start: if a previous goodbye failed (dead network at

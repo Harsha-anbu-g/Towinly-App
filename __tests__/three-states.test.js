@@ -247,7 +247,9 @@ const NO_LOADERROR_LEDGER = {
   'src/components/home/AgeCard.jsx':
     'quiet null on a failed profile read: never an error, and never the add-your-date-of-birth invitation for someone whose date is already saved',
   'src/components/home/GreetingHeader.jsx': 'greeting falls back to a plain hello, never blocks',
+  'src/components/family/FamilySideCard.jsx': 'doorway card: renders only when somebody asked, or is linked',
   'src/components/passon/MyBoxesCard.jsx': 'doorway card (web parity): renders only once real counts arrive',
+  'src/components/passon/KeyIHold.jsx': 'renders only when the elder shown has given this person a key',
   'src/components/passon/KeyholderAsk.jsx': 'doorway card: renders only when an ask is waiting',
 };
 

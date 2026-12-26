@@ -174,7 +174,7 @@ describe('the hub', () => {
           },
         };
       if (url === '/connections') return { data: twoPeople() };
-      if (url === '/needs/mine') return { data: { content: [] } };
+      if (url === '/needs/mine?size=50') return { data: { content: [] } };
       return { data: [] };
     });
     const r = await wrap(<MyHelpersPanel />);

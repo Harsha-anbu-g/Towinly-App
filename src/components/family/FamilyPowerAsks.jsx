@@ -110,6 +110,7 @@ export default function FamilyPowerAsks({ link, elderName, onChanged }) {
             ) : (
               <ActionChip
                 label={asking === p.key ? tr('Asking…') : tr('Ask {parent}', { parent })}
+                accessibilityLabel={`${tr('Ask {parent}', { parent })}, ${p.title}`}
                 tonal
                 disabled={ask.isPending}
                 onPress={() => ask.mutate(p.key)}

@@ -109,13 +109,19 @@ async function refreshFromServer(userId, device) {
  * the first read when the network is quick. Blocks without a
  * `sent` mark are sent up; a sent one the server lacks was unblocked elsewhere.
  * @param {string|undefined|null} userId the signed-in account
+ * @param {{strict?: boolean}} [options] strict: with nothing cached, reject when the server gives no answer
  * @returns {Promise<Array<{id: string, name: string}>>}
  */
-export async function getBlocked(userId) {
+export async function getBlocked(userId, { strict = false } = {}) {
   const device = await readDeviceList(userId);
   if (!userId) return device; // nobody signed in: nothing to ask the server for
   const refresh = refreshFromServer(userId, device);
   if (device.length) return device; // protection now; the refresh lands in the cache
+  if (strict) {
+    const answer = await refresh;
+    if (!answer) throw new Error('block list unavailable');
+    return answer;
+  }
   const quick = await Promise.race([
     refresh,
     new Promise((resolve) => setTimeout(() => resolve(null), FRESH_PHONE_WAIT_MS)),

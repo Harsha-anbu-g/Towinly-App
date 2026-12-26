@@ -1,6 +1,6 @@
 // Forgot password — port of Towinly/frontend/src/pages/ForgotPassword.jsx.
-// The "sent" state ALWAYS shows, whether or not the account exists (we never
-// reveal whether an email is registered).
+// A good answer reads the same whether or not the account exists (we never
+// reveal whether an email is registered); a request that failed says so.
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
@@ -13,6 +13,7 @@ import TextLink from '../../src/components/ui/TextLink';
 import { EMAIL_RE } from '../../src/lib/password';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
+import { friendlyAuthError } from '../../src/api/client';
 
 export default function ForgotPassword() {
   const { t, spacing, text, fontFamily } = useTheme();
@@ -30,17 +31,11 @@ export default function ForgotPassword() {
     setError('');
     setLoading(true);
     try {
-      await requestPasswordReset({ email });
+      await requestPasswordReset({ email: email.trim() });
       setSent(true);
     } catch (err) {
-      if (err?.response) {
-        // The server answered — never reveal whether the email exists.
-        setSent(true);
-      } else {
-        // No reply at all: an offline elder must not wait for an email
-        // that was never requested (HCI rule 9).
-        setError(tr('Check your connection and try again.'));
-      }
+      // Nobody must wait for an email that was never sent (HCI rule 9).
+      setError(friendlyAuthError(err, err?.response?.data?.message || tr('Something went wrong. Please try again.')));
     } finally {
       setLoading(false);
     }

@@ -35,7 +35,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Button from '../components/ui/Button';
 import { haptic } from '../lib/haptics';
 import { useReducedMotion } from '../lib/useReducedMotion';
@@ -82,6 +82,7 @@ function ConfirmDialogBody({ request, settle }) {
           // 560pt AppFrame column that constrains everything else.
           width: '100%',
           maxWidth: 480,
+          maxHeight: '100%',
           alignSelf: 'center',
           backgroundColor: t.canvas,
           borderRadius: radius.xl,
@@ -90,6 +91,7 @@ function ConfirmDialogBody({ request, settle }) {
           padding: spacing[5],
         }}
       >
+        <ScrollView style={{ flexGrow: 0, flexShrink: 1 }}>
         <Text
           accessibilityRole="header"
           style={{ fontFamily: fontFamily.display, fontSize: text.lg, color: t.ink }}
@@ -108,9 +110,11 @@ function ConfirmDialogBody({ request, settle }) {
             {request.message}
           </Text>
         ) : null}
+        </ScrollView>
         <View
           style={{
             flexDirection: 'row',
+            flexWrap: 'wrap',
             justifyContent: 'flex-end',
             alignItems: 'center',
             gap: spacing[2],

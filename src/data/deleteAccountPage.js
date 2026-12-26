@@ -107,7 +107,7 @@ export const DELETE_ACCOUNT_PAGE = {
     // whoever took over her mailbox. Good decision, and it means the one thing
     // she most wants to keep is the one thing the copy cannot carry.
     { get h() { return tr('What your copy cannot include'); },
-      get p() { return tr('Your copy lists what is in your Sealed box: what sort of thing each one is, how big it is and when you put it there. It does not contain what is inside them. Towinly locks your Sealed box with your password and cannot read it, so it cannot copy it out for you. If you want to keep any of it, open your Sealed box and save each thing yourself before you delete anything.'); } },
+      get p() { return tr('Your copy lists what is in your Sealed box: what sort of thing each one is, how big it is and when you put it there. It does not contain what is inside them, because anyone who got hold of the copy could read it. If you want to keep any of it, open your Sealed box and save each thing yourself before you delete anything.') + ' ' + tr('It also leaves out what belongs to other people, such as their messages and their reports, and your ID document.'); } },
 
     { get h() { return tr('What deleting removes'); },
       get p() { return tr('Your profile and your photo. Your messages. Your reviews. Your help requests. Your stories and your letters. Everything in your Sealed box. Your Keyholders are not told, and there is nothing left to be passed on afterwards, so please be sure.'); } },

@@ -37,7 +37,7 @@ export const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
  *   status: string|null, busy: boolean, hasPosition: boolean,
  *   position: {locationLat: number, locationLng: number}|null,
  *   savedAt: number|null, isStale: boolean,
- *   enable: () => Promise<string>, refresh: () => Promise<object|null>,
+ *   enable: () => Promise<{status: string, saved: boolean}>, recheck: () => Promise<void>, refresh: () => Promise<object|null>,
  *   dismissed: boolean, dismiss: () => void,
  * }} status is null until the first read lands, so a card can wait rather
  * than flashing the wrong state at somebody.
@@ -76,7 +76,7 @@ export default function useDevicePosition() {
   /** The one call in the app that may prompt. Only from a tap on our own card. */
   const enable = useCallback(async () => {
     setBusy(true);
-    const { status: next } = await enableAndSave(userId);
+    const { status: next, saved: wasSaved } = await enableAndSave(userId);
     // The record is the source of truth for "has a position", because it is
     // written only when the PUT came back clean.
     const saved = next === STATUS.allowed ? await readSavedPosition(userId) : null;
@@ -87,21 +87,29 @@ export default function useDevicePosition() {
       if (saved) setRecord(saved);
       setBusy(false);
     }
-    return next;
+    return { status: next, saved: !!wasSaved };
   }, [userId]);
 
   /** Read again without prompting. Refuses unless permission is already granted. */
   const refresh = useCallback(async () => {
     if (status !== STATUS.allowed) return null;
     setBusy(true);
-    await refreshSavedPosition(userId);
+    const wasSaved = await refreshSavedPosition(userId);
     const saved = await readSavedPosition(userId);
     if (alive.current) {
       if (saved) setRecord(saved);
       setBusy(false);
     }
-    return saved;
+    return wasSaved ? saved : null;
   }, [status, userId]);
+
+  /** After a trip to the phone's Settings: look again, without prompting. */
+  const recheck = useCallback(async () => {
+    const next = await currentStatus();
+    if (!alive.current) return;
+    setStatus(next);
+    if (next === STATUS.allowed && !record) await enable();
+  }, [record, enable]);
 
   const isStale = !record || Date.now() - record.savedAt > STALE_AFTER_MS;
 
@@ -145,6 +153,7 @@ export default function useDevicePosition() {
     isStale,
     enable,
     refresh,
+    recheck,
     dismissed,
     dismiss,
   };

@@ -86,7 +86,7 @@ const callsTo = (url) => api.get.mock.calls.filter(([u]) => u === url).length;
 
 test('accepting a helper refreshes both the requests and the connections', async () => {
   api.get.mockImplementation(async (url) => {
-    if (url === '/needs/mine') return { data: { content: [NEED] } };
+    if (url === '/needs/mine?size=50') return { data: { content: [NEED] } };
     if (url === '/connections') return { data: [] };
     return { data: {} };
   });
@@ -97,21 +97,21 @@ test('accepting a helper refreshes both the requests and the connections', async
       <ConnectionsReader />
     </>
   );
-  await waitFor(() => expect(callsTo('/needs/mine')).toBe(1));
+  await waitFor(() => expect(callsTo('/needs/mine?size=50')).toBe(1));
   await waitFor(() => expect(callsTo('/connections')).toBe(1));
 
   // The elder opens the request (title-only until touched, owner call
   // 2026-08-26) and picks Meera, then says yes to the confirm gate (the
   // dialog's own Accept, not the row's).
   fireEvent.press(await view.findByText('A ride to the clinic on Thursday'));
-  fireEvent.press(await view.findByLabelText('Accept'));
+  fireEvent.press(await view.findByLabelText(/^Accept /));
   const dialog = await view.findByTestId('confirm-modal');
   fireEvent.press(within(dialog).getByLabelText('Accept'));
 
   await waitFor(() => expect(api.post).toHaveBeenCalledWith('/needs/n1/accept/h1'));
 
   // The list itself reloads (this part always worked).
-  await waitFor(() => expect(callsTo('/needs/mine')).toBe(2));
+  await waitFor(() => expect(callsTo('/needs/mine?size=50')).toBe(2));
 
   // And so does the connection the accept just created — otherwise the new
   // helper is missing from Messages until something else happens to refetch.

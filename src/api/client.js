@@ -35,11 +35,15 @@ const REQUEST_TIMEOUT_MS = 15_000;
 
 const api = create({ baseURL: API_BASE_URL, timeout: REQUEST_TIMEOUT_MS });
 
-api.interceptors.request.use((config) => {
-  const token = getToken();
+api.interceptors.request.use(async (config) => {
+  const token = await getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   // The server can answer in the language the person reads the app in.
   config.headers['Accept-Language'] = currentLanguage();
+  // A write with nothing to send. Outside a browser axios calls that a web form, which the server refuses.
+  if (config.data === undefined && !['get', 'head'].includes(config.method)) {
+    config.headers['Content-Type'] = 'application/json';
+  }
   // Writes carry an Idempotency-Key. On a weak signal the 15 second timeout can
   // fire after the server already saved the message; the "tap to try again"
   // retry then reuses the key and gets the first answer back instead of a copy.
@@ -59,8 +63,9 @@ api.interceptors.response.use(
     // nothing either way.
     if (error?.response) onResponseSeen();
     const status = error?.response?.status;
-    const hadToken = !!error?.config?.headers?.Authorization;
-    if (status === 401 && hadToken) onSessionExpired();
+    const sentWith = error?.config?.headers?.Authorization;
+    // A late refusal of an older log-in must not end the newer one.
+    if (status === 401 && sentWith && sentWith === `Bearer ${getToken()}`) onSessionExpired();
     return Promise.reject(error);
   }
 );
@@ -69,10 +74,15 @@ api.interceptors.response.use(
 // unverified email hitting a gated endpoint). "Please try again" sends the
 // user in circles — name the actual fix. Use in mutation onError handlers:
 //   onError: (err) => showToast(friendlyWriteError(err, 'Could not …'), 'error')
-export const friendlyWriteError = (error, fallback) =>
-  error?.response?.status === 403
-    ? tr('Please verify your email first. Check your inbox for the link, then try again.')
-    : fallback;
+// 409 and 429 are refusals the server explains in one plain line of its own.
+export const friendlyWriteError = (error, fallback) => {
+  const status = error?.response?.status;
+  const message = error?.response?.data?.message;
+  if (status === 403) {
+    return message || tr('Please verify your email first. Check your inbox for the link, then try again.');
+  }
+  return (status === 409 || status === 429) && message ? message : fallback;
+};
 
 /**
  * The sentence to show when a sign-in style POST is refused.

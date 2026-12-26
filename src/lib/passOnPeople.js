@@ -40,6 +40,6 @@ export function peopleSheKnows(links, connections) {
  */
 export function herFamilyList(links) {
   return asList(links)
-    .filter((l) => l.status === 'ACTIVE' && l.otherUserId)
+    .filter((l) => l.status === 'ACTIVE' && l.otherUserId && l.iAmElder !== false)
     .map((l) => ({ id: l.otherUserId, name: l.otherUserName, note: l.relationship || tr('Family') }));
 }

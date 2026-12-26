@@ -268,8 +268,8 @@ export default function MenuSheet({ visible, onClose }) {
               onPress={async () => {
                 const ok = await confirm({
                   title: tr('Log out?'),
-                  message: tr('You can sign back in any time.'),
-                  cancelLabel: tr('Stay signed in'),
+                  message: tr('You can log back in any time.'),
+                  cancelLabel: tr('Stay logged in'),
                   confirmLabel: tr('Log out'),
                   destructive: true,
                 });

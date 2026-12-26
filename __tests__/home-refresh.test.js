@@ -51,6 +51,7 @@ jest.mock('../src/context/AuthContext', () => ({
 // The once-a-day check-in walk is not what these tests are about, and it would
 // navigate away mid-refresh.
 jest.mock('../src/lib/checkinGate', () => ({
+  localDay: () => '2026-07-12',
   getPromptedDay: jest.fn(async () => null),
   markPromptedToday: jest.fn(async () => {}),
   shouldPromptCheckin: () => false,

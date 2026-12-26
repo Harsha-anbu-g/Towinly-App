@@ -152,6 +152,14 @@ export default {
     "Alerte après (jours)",
   "Alerts after 1 inactive day":
     "Alerte après 1 jour sans activité",
+  "Your alert was already sent. If no one has called you back, please call them or your local emergency number.":
+    "Votre alerte a déjà été envoyée. Si personne ne vous a rappelé, appelez vos contacts ou le numéro d'urgence de votre région.",
+  "Your SOS is still being sent. If no one calls you back, please call them or your local emergency number.":
+    "Votre SOS est encore en cours d'envoi. Si personne ne vous rappelle, appelez vos contacts ou le numéro d'urgence de votre région.",
+  "You have sent several alerts this hour. Please call your emergency contact directly.":
+    "Vous avez envoyé plusieurs alertes cette heure-ci. Appelez directement votre contact d'urgence.",
+  "Texts may not reach this number. Remove it, then add it again with its country code.":
+    "Les textos pourraient ne pas joindre ce numéro. Supprimez-le, puis ajoutez-le de nouveau avec son indicatif de pays.",
   "Alerts after {inactivityDays} inactive days":
     "Alerte après {inactivityDays} jours sans activité",
   "Alerts appear here when something needs your attention. Nothing is sent by text or email.":
@@ -646,8 +654,6 @@ export default {
     "Suivre la petite discussion de groupe, avec {name} et son aidant.",
   "For Sarah":
     "Pour Sarah",
-  "For your safety, you were logged out after a period of inactivity. Please log in again.":
-    "Pour votre sécurité, vous avez été déconnecté après un moment d'inactivité. Veuillez vous reconnecter.",
   "Forgot password?":
     "Mot de passe oublié?",
   "Friend":
@@ -746,8 +752,6 @@ export default {
     "Aidant",
   "Helper Found":
     "Aidant trouvé",
-  "Helper accepted. They can now message you.":
-    "Aidant accepté. Cette personne peut maintenant vous écrire.",
   "Helper you trust":
     "Aidant de confiance",
   "Helpers cannot see how far away you are":
@@ -756,8 +760,8 @@ export default {
     "Aider un parent âgé",
   "Helping with “{title}”":
     "Aide pour « {title} »",
-  "Her stories, and any letter she wrote to you.":
-    "Ses histoires, et toute lettre qu'elle vous a écrite.",
+  "Their stories, and any letter they wrote to you.":
+    "Ses histoires, et toute lettre écrite pour vous.",
   "Hi! I'm your Towinly helper. Ask me anything in plain words: how trust works, what to do today, or where to find things.":
     "Bonjour! Je suis votre assistant Towinly. Posez-moi vos questions simplement : comment fonctionne la confiance, quoi faire aujourd'hui ou où trouver quelque chose.",
   "Hidden cell":
@@ -1176,8 +1180,6 @@ export default {
     "Pas cette fois",
   "Not yet":
     "Pas encore",
-  "Nothing can be opened by anyone but you. We will check with you once more in seven days before this is settled, and we have written to {names} to ask if they will hold a key.":
-    "Personne d'autre que vous ne peut rien ouvrir. Nous vérifierons encore une fois avec vous dans sept jours avant que ce soit réglé, et nous avons écrit à {names} pour leur demander s'ils acceptent de garder une clé.",
   "Nothing here yet. A story can be a small one: how you met, what you learned the hard way, the recipe nobody else has.":
     "Rien ici pour l'instant. Une histoire peut être toute petite : comment vous vous êtes rencontrés, ce que vous avez appris à la dure, la recette que personne d'autre n'a.",
   "Nothing here yet. Ask your neighbors for a hand. It takes a minute.":
@@ -1248,8 +1250,6 @@ export default {
     "Seulement les aidants avec qui vous avez bâti la confiance.",
   "Only then does somebody here pass on what is in the box. None of this happens by itself, and there is no button anywhere that opens the box.":
     "C'est seulement alors qu'une personne d'ici transmet le contenu du coffre. Rien de tout cela ne se fait tout seul, et aucun bouton n'ouvre le coffre.",
-  "Only you can open your box. Every single time it is opened we write down when, and you can see that list.":
-    "Vous seul pouvez ouvrir votre coffre. Chaque fois qu'il est ouvert, nous notons quand, et vous pouvez voir cette liste.",
   "Open Profile, tap \"Account and data\", then \"Delete my account\". If you cannot get in, you can ask us on the web instead, without installing anything.":
     "Ouvrez Profil, touchez « Compte et données », puis « Supprimer mon compte ». Si vous ne pouvez pas entrer, vous pouvez nous le demander sur le Web, sans rien installer.",
   "Open it to activate your account, then sign in again to continue.":
@@ -1391,9 +1391,9 @@ export default {
   "Rate the app (optional)":
     "Notez l'application (facultatif)",
   "Re-enter new password":
-    "Entrez de nouveau le nouveau mot de passe",
+    "Mot de passe (bis)",
   "Re-enter password":
-    "Entrez de nouveau le mot de passe",
+    "Mot de passe (bis)",
   "Read aloud":
     "Lire à voix haute",
   "Read more":
@@ -1586,8 +1586,6 @@ export default {
     "Sexe (facultatif)",
   "Share Your Feedback":
     "Donnez votre avis",
-  "Share a friendship first":
-    "Partagez d'abord une amitié",
   "Share feedback":
     "Donner votre avis",
   "Sharing":
@@ -1679,8 +1677,6 @@ export default {
   "Starts a message to {email} asking for your account to be deleted":
     "Commence un message à {email} pour demander la suppression de votre compte",
   "Stay logged in":
-    "Rester connecté",
-  "Stay signed in":
     "Rester connecté",
   "Staying safe":
     "Rester en sécurité",
@@ -1812,8 +1808,6 @@ export default {
     "Cette personne fait maintenant partie de votre famille ici.",
   "They can appear again.":
     "Cette personne peut de nouveau apparaître.",
-  "They can never post or act for you.":
-    "Ils ne peuvent jamais publier ni agir pour vous.",
   "They can read it now":
     "Lisible dès maintenant",
   "They can read this now":
@@ -1846,8 +1840,6 @@ export default {
     "Ceci est envoyé comme demande de {parent}, avec votre nom comme personne qui l'a faite.",
   "This immediately alerts all of your emergency contacts that you need help.":
     "Ceci prévient immédiatement tous vos contacts d'urgence que vous avez besoin d'aide.",
-  "This is everything Towinly holds about you on the day it was made. Keep it somewhere safe. Towinly does not keep a copy of this file for you.":
-    "Voici tout ce que Towinly détient sur vous à la date de sa création. Gardez-le en lieu sûr. Towinly ne garde pas de copie de ce fichier pour vous.",
   "This is not a will, and it does not replace one.":
     "Ceci n'est pas un testament et ne le remplace pas.",
   "This is not a will.":
@@ -1860,8 +1852,6 @@ export default {
     "Voici ce que vous allez enregistrer",
   "This isn't a university project. Towinly is my future startup.":
     "Ce n'est pas un projet universitaire. Towinly est ma future entreprise.",
-  "This link is invalid or has expired. Please sign up again to get a fresh one.":
-    "Ce lien n'est pas valide ou a expiré. Veuillez vous réinscrire pour en recevoir un nouveau.",
   "This link may have been removed.":
     "Ce lien a peut-être été retiré.",
   "This page is only accessible after signing in with Google.":
@@ -1950,8 +1940,8 @@ export default {
     "La demande n'a pas pu être publiée. Utilisez Publier une demande.",
   "Check in today?":
     "Confirmer votre présence aujourd'hui?",
-  "The helper suggests marking you as here today. Your family will see it.":
-    "L'assistant propose d'indiquer que vous êtes là aujourd'hui. Votre famille le verra.",
+  "The helper suggests marking you as here today.":
+    "L'assistant propose d'indiquer que vous êtes là aujourd'hui.",
   "Yes, check in":
     "Oui, confirmer",
   "Done. You are checked in for today.":
@@ -2027,7 +2017,7 @@ export default {
   "Unsafe behavior":
     "Comportement dangereux",
   "Update":
-    "Mettre à jour",
+    "Nouvelle",
   "Update my location":
     "Mettre à jour ma position",
   "Update password":
@@ -2061,7 +2051,7 @@ export default {
   "Username must be 3-20 characters: lowercase letters, numbers, underscores only":
     "Le nom d'utilisateur doit contenir 3 à 20 caractères : lettres minuscules, chiffres et traits de soulignement seulement",
   "Username, Gmail, or phone":
-    "Nom d'utilisateur, Gmail ou téléphone",
+    "Identifiant, Gmail ou téléphone",
   "Username, email or phone":
     "Nom d'utilisateur, courriel ou téléphone",
   "Verification email sent. Check your inbox.":
@@ -2178,8 +2168,8 @@ export default {
     "Ce qu'il y a dans le coffre scellé",
   "What is in your Sealed box":
     "Ce qu'il y a dans votre coffre scellé",
-  "What is inside these is not in this file. Towinly locks your Sealed box with your password and cannot read it, so it cannot copy it out for you. To keep what is inside, open your Sealed box and save each thing yourself.":
-    "Leur contenu n'est pas dans ce fichier. Towinly verrouille votre coffre scellé avec votre mot de passe et ne peut pas le lire, donc ne peut pas le copier pour vous. Pour garder ce qu'il contient, ouvrez votre coffre scellé et enregistrez chaque chose vous-même.",
+  "What is inside these is not in this file, because anyone who got hold of the file could read it. To keep what is inside, open your Sealed box and save each thing yourself.":
+    "Leur contenu n'est pas dans ce fichier, car toute personne qui mettrait la main dessus pourrait le lire. Pour garder ce qu'il contient, ouvrez votre coffre scellé et enregistrez chaque chose vous-même.",
   "What is it?":
     "Qu'est-ce que c'est?",
   "What is my trust score?":
@@ -2249,7 +2239,7 @@ export default {
   "Who should see this?":
     "Qui devrait voir ceci?",
   "Who they are to you":
-    "Qui est cette personne pour vous",
+    "Son lien avec vous",
   "With each new person you climb the same seven steps, points earned as that friendship grows.":
     "Avec chaque nouvelle personne, vous gravissez les mêmes sept étapes, et gagnez des points à mesure que l'amitié grandit.",
   "Withdraw my offer":
@@ -2330,8 +2320,6 @@ export default {
     "Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
   "You can remove anyone at any time.":
     "Vous pouvez retirer n'importe qui à tout moment.",
-  "You can sign back in any time.":
-    "Vous pouvez vous reconnecter à tout moment.",
   "You changed your password recently.":
     "Vous avez changé votre mot de passe récemment.",
   "You choose who sees each one.":
@@ -2366,8 +2354,6 @@ export default {
     "Vous avez retiré ce lien.",
   "You two are on a break. Messages are paused.":
     "Vous êtes en pause tous les deux. Les messages sont suspendus.",
-  "You will need your username and password to get back in. If you are not sure you have them, stay logged in.":
-    "Vous aurez besoin de votre nom d'utilisateur et de votre mot de passe pour revenir. Si vous n'êtes pas sûr de les avoir, restez connecté.",
   "You won't see their help requests or messages anymore, and any friendship ends. It follows you to every phone you sign in on. You can change your mind later in Profile → Blocked people.":
     "Vous ne verrez plus ses demandes d'aide ni ses messages, et toute amitié prend fin. Cela vous suit sur chaque téléphone où vous vous connectez. Vous pourrez changer d'avis plus tard dans Profil → Personnes bloquées.",
   "You won't see their help requests or messages. If this was a mistake, you can undo it.":
@@ -2434,14 +2420,12 @@ export default {
     "Vos liens",
   "Your copy is ready. Choose where to keep it.":
     "Votre copie est prête. Choisissez où la garder.",
-  "Your copy lists what is in your Sealed box: what sort of thing each one is, how big it is and when you put it there. It does not contain what is inside them. Towinly locks your Sealed box with your password and cannot read it, so it cannot copy it out for you. If you want to keep any of it, open your Sealed box and save each thing yourself before you delete anything.":
-    "Votre copie liste ce qu'il y a dans votre coffre scellé : le genre de chaque chose, sa taille et quand vous l'y avez mise. Elle ne contient pas ce qu'il y a dedans. Towinly verrouille votre coffre scellé avec votre mot de passe et ne peut pas le lire, donc ne peut pas le copier pour vous. Si vous voulez en garder quelque chose, ouvrez votre coffre scellé et enregistrez chaque chose vous-même avant de supprimer quoi que ce soit.",
+  "Your copy lists what is in your Sealed box: what sort of thing each one is, how big it is and when you put it there. It does not contain what is inside them, because anyone who got hold of the copy could read it. If you want to keep any of it, open your Sealed box and save each thing yourself before you delete anything.":
+    "Votre copie liste ce qu'il y a dans votre coffre scellé : le genre de chaque chose, sa taille et quand vous l'y avez mise. Elle ne contient pas ce qu'il y a dedans, car toute personne qui mettrait la main dessus pourrait le lire. Si vous voulez en garder quelque chose, ouvrez votre coffre scellé et enregistrez chaque chose vous-même avant de supprimer quoi que ce soit.",
   "Your emergency contacts":
     "Vos contacts d'urgence",
   "Your family":
     "Votre famille",
-  "Your family can only act on a friendship you share with them. Turn on at least one friendship on the Sharing tab, then choose here what they may do for you.":
-    "Votre famille ne peut agir que sur une amitié que vous partagez avec elle. Activez au moins une amitié dans l'onglet Partage, puis choisissez ici ce qu'elle peut faire pour vous.",
   "Your family can see this friendship.":
     "Votre famille peut voir cette amitié.",
   "Your family can see you're safe.":
@@ -2456,8 +2440,6 @@ export default {
     "Vos aidants",
   "Your letter is saved.":
     "Votre lettre est enregistrée.",
-  "Your link is still good. We just couldn't get through to check it. Please check your connection and try again.":
-    "Votre lien est toujours bon. Nous n'avons simplement pas pu le vérifier. Vérifiez votre connexion et réessayez.",
   "Your one-page copy":
     "Votre copie d'une page",
   "Your parent stays in charge: every friendship starts private, every power starts off, and they can change their mind at any time.":
@@ -2762,8 +2744,6 @@ export default {
     "{otherUserName} commence chaque étape de confiance. Vous recevrez ici une demande à accepter.",
   "{otherUserName} wants to be your friend":
     "{otherUserName} veut être votre ami",
-  "{otherUserName} will be told you declined. They can invite you again later.":
-    "{otherUserName} saura que vous avez refusé. Cette personne pourra vous réinviter plus tard.",
   "{otherUserName}'s family":
     "La famille de {otherUserName}",
   "{otherUserName}. Stage {stageNo} of 7, {stageName}":
@@ -2820,8 +2800,6 @@ export default {
     "D'autres aînés avec qui bavarder. Ces amitiés servent seulement à bavarder : il n'y a pas d'étapes de confiance.",
   "Other helpers to chat with. Friends here just chat: there are no trust steps.":
     "D'autres aidants avec qui bavarder. Ces amitiés servent seulement à bavarder : il n'y a pas d'étapes de confiance.",
-  "Couldn't load helpers right now.":
-    "Impossible de charger les aidants pour l'instant.",
   "Share your location to see elders near you.":
     "Partagez votre position pour voir les aînés près de chez vous.",
   "Nobody nearby yet. Please check back soon.":
@@ -2875,8 +2853,6 @@ export default {
     "Un nouveau souhait",
   "A public place or a family home. Never your own.":
     "Un lieu public ou la maison d'un proche. Jamais la vôtre.",
-  "A thank-you to each guest":
-    "Un merci à chaque invité",
   "Add to the list":
     "Ajouter à la liste",
   "After":
@@ -2915,8 +2891,6 @@ export default {
     "Impossible d'enregistrer le plan pour l'instant. Veuillez réessayer.",
   "Could not save the wish right now. Please try again.":
     "Impossible d'enregistrer le souhait pour l'instant. Veuillez réessayer.",
-  "Every guest is seen home, then a thank-you to each.":
-    "Chaque invité est raccompagné, puis un merci à chacun.",
   "Every guest who came needs to be home first.":
     "Chaque invité venu doit d'abord être rentré.",
   "Everyone is checked in as they arrive.":
@@ -2933,8 +2907,6 @@ export default {
     "Pour {name}",
   "Found":
     "Retrouvé",
-  "Goes to everyone who came, with Towinly’s name on it.":
-    "Envoyé à tous ceux qui sont venus, au nom de Towinly.",
   "Guests":
     "Invités",
   "Helper you fully trust":
@@ -2956,7 +2928,7 @@ export default {
   "Mobility, hearing, diet, who has their number. Never money.":
     "Mobilité, ouïe, régime, qui a son numéro. Jamais d'argent.",
   "Names you remember":
-    "Les noms dont vous vous souvenez",
+    "Noms en mémoire",
   "Never a guest.":
     "Jamais un invité.",
   "No guests yet":
@@ -3043,7 +3015,7 @@ export default {
     "Qui amène qui, et qui les ramène.",
   "Who covers what":
     "Qui paie quoi",
-  "Who do you want to see again?":
+  "Who do you want to see?":
     "Qui voulez-vous revoir?",
   "Who plans":
     "Qui organise",
@@ -3175,4 +3147,232 @@ export default {
     "{hours} h",
   "{days}d":
     "{days} j",
+  "Contact":
+    "Contact",
+  "Delete":
+    "Supprimer",
+  "Elders can keep emergency contacts: the people to call when something happens.":
+    "Les aînés peuvent garder des contacts d'urgence : les personnes à appeler s'il arrive quelque chose.",
+  "Locked":
+    "Verrouillé",
+  "Meet in public places for first meetings.":
+    "Pour une première rencontre, choisissez un lieu public.",
+  "Money":
+    "Argent",
+  "Next":
+    "Suivant",
+  "Open":
+    "Ouvert",
+  "Papers":
+    "Papiers",
+  "Passwords":
+    "Mots de passe",
+  "Please take out \"{word}\". Towinly is read by older people who are trusting us with their homes.":
+    "Veuillez retirer « {word} ». Towinly est lu par des personnes âgées qui nous confient l'accès à leur maison.",
+  "They":
+    "Cette personne",
+  "You can report anyone from their profile; our team reviews every report.":
+    "Vous pouvez signaler une personne depuis son profil; notre équipe examine chaque signalement.",
+  "new":
+    "à voir",
+  "their {relationship}":
+    "{relationship}",
+  "waiting":
+    "en attente",
+  "{name}'s {relationship}":
+    "{relationship} de {name}",
+  "This chat is closed right now.":
+    "Cette discussion est fermée pour l'instant.",
+  "Nothing can be opened by anyone but you. You have seven days to undo this. We have written to {names} to ask if they will hold a key.":
+    "Personne d'autre que vous ne peut rien ouvrir. Vous avez sept jours pour annuler. Nous avons écrit à {names} pour leur demander s'ils acceptent de garder une clé.",
+  "Letters held until after you are gone will not be passed on unless you set this up again.":
+    "Les lettres gardées jusqu'après votre départ ne seront pas transmises, sauf si vous configurez de nouveau votre coffre.",
+  "This letter will not be passed on until you set up your Sealed box.":
+    "Cette lettre ne sera pas transmise tant que vous n'aurez pas configuré votre coffre scellé.",
+  "Only you can open your box. Every single time it is opened we write down when. That list is in the copy of your data, which you can ask for in the phone app.":
+    "Vous seul pouvez ouvrir votre coffre. Chaque fois qu'il est ouvert, nous notons quand. Cette liste se trouve dans la copie de vos données, que vous pouvez demander dans l'application mobile.",
+  "A thank-you to your guests":
+    "Un merci à vos invités",
+  "We keep this with the reunion. Please pass it on to your guests yourself.":
+    "Nous gardons ces mots avec les retrouvailles. Transmettez-les vous-même à vos invités.",
+  "Every guest is seen home, then you write a thank-you.":
+    "Chaque invité est raccompagné, puis vous écrivez un merci.",
+  "At least one guest needs to be coming first.":
+    "Il faut d'abord au moins un invité qui vient.",
+  "Is the day over?":
+    "La journée est-elle terminée ?",
+  "Nobody is marked as arrived yet. You can still do that on the next step.":
+    "Personne n'est encore noté comme arrivé. Vous pourrez encore le faire à l'étape suivante.",
+  "Yes, it is over":
+    "Oui, elle est terminée",
+  "Did not come":
+    "N'est pas venu",
+  "You hold a key for {name}.":
+    "Vous gardez une clé pour {name}.",
+  "Give the key back":
+    "Rendre la clé",
+  "Give the key back?":
+    "Rendre la clé ?",
+  "{name} will see that you no longer hold a key.":
+    "{name} verra que vous ne gardez plus de clé.",
+  "Give it back":
+    "La rendre",
+  "Keep the key":
+    "Garder la clé",
+  "You no longer hold a key for {name}.":
+    "Vous ne gardez plus de clé pour {name}.",
+  "Ask AI has answered all it can today. Please come back tomorrow.":
+    "L'IA a répondu à tout ce qu'elle pouvait aujourd'hui. Revenez demain.",
+  "You paused this chat. You can still write to each other through your other parent.":
+    "Vous avez mis cette discussion en pause. Vous pouvez encore vous écrire grâce à votre autre parent.",
+  "Moving a friendship forward and leaving a review only work for a friendship you share with your family.":
+    "Faire avancer une amitié et laisser un avis ne marchent que pour une amitié que vous partagez avec votre famille.",
+  "It replaces any review {parent} already wrote about {firstName}.":
+    "Il remplace tout avis que {parent} a déjà écrit sur {firstName}.",
+  "Show earlier messages":
+    "Afficher les messages précédents",
+  "Could not load earlier messages. Please try again.":
+    "Impossible de charger les messages précédents. Veuillez réessayer.",
+  "This message is full. Send it, then write the rest in a new one.":
+    "Ce message est complet. Envoyez-le, puis écrivez la suite dans un nouveau message.",
+  "Loading…":
+    "Chargement…",
+  "Family group":
+    "Groupe familial",
+  "Please use 2000 characters or fewer.":
+    "Veuillez utiliser 2000 caractères au maximum.",
+  "Your question is as long as it can be.":
+    "Votre question a atteint la longueur maximale.",
+  "You checked in today.":
+    "Vous avez donné signe de vie aujourd'hui.",
+  "You can log back in any time.":
+    "Vous pouvez vous reconnecter à tout moment.",
+  "Waiting for {firstName} to accept the next step.":
+    "En attente de l'accord de {firstName} pour l'étape suivante.",
+  "The guest list stays, and you can wish again later.":
+    "La liste des invités reste, et vous pourrez refaire un souhait plus tard.",
+  "Nothing can be opened by anyone but you. You have seven days to undo this. Nobody is holding a key right now. You can choose other people below.":
+    "Personne d'autre que vous ne peut rien ouvrir. Vous avez sept jours pour annuler. Personne ne garde de clé pour le moment. Vous pouvez choisir d'autres personnes ci-dessous.",
+  "They can only do something for you if you ask them to, and their name is always on it.":
+    "Cette personne ne peut agir pour vous que si vous le lui demandez, et son nom y figure toujours.",
+  "Google has not confirmed that email address yet. Please confirm it with Google, then try again.":
+    "Google n'a pas encore confirmé cette adresse courriel. Confirmez-la auprès de Google, puis réessayez.",
+  "Please check your age.":
+    "Veuillez vérifier votre âge.",
+  "Please use 80 or less.":
+    "Veuillez indiquer 80 ou moins.",
+  "This account is suspended. Please write to help@towinly.com.":
+    "Ce compte est suspendu. Veuillez écrire à help@towinly.com.",
+  "This link is invalid, has expired, or was already used. If you confirmed your email before, just log in. If not, please sign up again to get a fresh one.":
+    "Ce lien n'est pas valide, a expiré ou a déjà servi. Si vous avez déjà confirmé votre courriel, connectez-vous. Sinon, veuillez vous réinscrire pour en recevoir un nouveau.",
+  "Towinly is for people aged 18 and over.":
+    "Towinly s'adresse aux personnes de 18 ans et plus.",
+  "We could not check your link just now. Your link may still be good.":
+    "Nous n'avons pas pu vérifier votre lien pour l'instant. Il est peut-être encore bon.",
+  "You were logged out. Please log in again.":
+    "Vous avez été déconnecté. Veuillez vous reconnecter.",
+  "Your date of birth can't be removed here, only changed.":
+    "Votre date de naissance ne peut pas être retirée ici, seulement modifiée.",
+  "Your town can't be removed here, only changed.":
+    "Votre ville ne peut pas être retirée ici, seulement modifiée.",
+  "Your username needs at least one letter.":
+    "Votre nom d'utilisateur doit contenir au moins une lettre.",
+  "Check again":
+    "Vérifier à nouveau",
+  "About this file":
+    "À propos de ce fichier",
+  "It also leaves out what belongs to other people, such as their messages and their reports, and your ID document.":
+    "Elle laisse aussi de côté ce qui appartient à d'autres personnes, comme leurs messages et leurs signalements, ainsi que votre pièce d'identité.",
+  "Messages you sent":
+    "Les messages que vous avez envoyés",
+  "People you blocked":
+    "Les personnes que vous avez bloquées",
+  "Reports you sent":
+    "Les signalements que vous avez envoyés",
+  "Reunions you plan for somebody":
+    "Les retrouvailles que vous organisez pour quelqu'un",
+  "Please add your date of birth.":
+    "Veuillez ajouter votre date de naissance.",
+  "The help you offered":
+    "L'aide que vous avez proposée",
+  "They can invite you again later.":
+    "Cette personne pourra vous inviter à nouveau plus tard.",
+  "This is a copy of your information on the day it was made. Keep it somewhere safe. Towinly does not keep a copy of this file for you.":
+    "Voici une copie de vos renseignements le jour où elle a été faite. Gardez-la en lieu sûr. Towinly ne conserve pas de copie de ce fichier pour vous.",
+  "We could not tell if that was saved. Check your connection and try again.":
+    "Nous ne savons pas si cela a été enregistré. Vérifiez votre connexion et réessayez.",
+  "What you chose about your parent's friendships":
+    "Vos choix sur les amitiés de votre parent",
+  "Your daily check-in":
+    "Votre présence quotidienne",
+  "Your trust steps":
+    "Vos étapes de confiance",
+  "Your phone number can't be removed here, only changed.":
+    "Votre numéro de téléphone ne peut pas être retiré ici, seulement modifié.",
+  "Your reunions":
+    "Vos retrouvailles",
+  "Helper accepted.":
+    "Aidant accepté.",
+  "Shown to elders before you connect.":
+    "இணைவதற்கு முன் மூத்தவர்களுக்குக் காட்டப்படும்.",
+  "You have pressed SOS many times. Please call your local emergency number.":
+    "Vous avez appuyé plusieurs fois sur SOS. Veuillez appeler le numéro d'urgence de votre région.",
+  "Your family will see your alert in Towinly. We do not know if your text messages arrived. If it is urgent, call them now.":
+    "Votre famille verra votre alerte dans Towinly. Nous ne savons pas si vos textos sont arrivés. Si c'est urgent, appelez-les maintenant.",
+  "Your ID is under review.":
+    "Votre pièce d'identité est en cours d'examen.",
+  "We could not confirm your last document. Please upload a clear photo of the whole ID.":
+    "Nous n'avons pas pu confirmer votre dernier document. Veuillez envoyer une photo nette de toute la pièce d'identité.",
+  "Introduce yourself":
+    "Présentez-vous",
+  "Share more about you":
+    "Parlez un peu plus de vous",
+  "Verify yourself":
+    "Confirmez votre identité",
+  "Profile photo":
+    "Photo de profil",
+  "Short bio":
+    "Courte présentation",
+  "Your interests":
+    "Vos centres d'intérêt",
+  "Your hobbies":
+    "Vos loisirs",
+  "Social link":
+    "Lien social",
+  "Phone verified":
+    "Téléphone vérifié",
+  "ID verified":
+    "Identité vérifiée",
+  "Verify your phone number in Profile.":
+    "Vérifiez votre numéro de téléphone dans Profil.",
+  "Upload a government ID in Profile → Verification.":
+    "Ajoutez une pièce d'identité officielle dans Profil → Vérification.",
+  "Add a clear photo of yourself.":
+    "Ajoutez une photo nette de vous.",
+  "Write a few lines about yourself.":
+    "Écrivez quelques lignes sur vous.",
+  "Add your date of birth.":
+    "Ajoutez votre date de naissance.",
+  "Add what you do. It helps others feel comfortable.":
+    "Ajoutez ce que vous faites. Cela met les autres à l'aise.",
+  "Add at least one. Shared interests start friendships.":
+    "Ajoutez-en au moins un. Les amitiés naissent d'intérêts communs.",
+  "Link your Facebook or Instagram.":
+    "Ajoutez votre Facebook ou Instagram.",
+  "{name}: {body}":
+    "{name} : {body}",
+  "Accept {name}":
+    "Accepter {name}",
+  "Decline {name}":
+    "Refuser {name}",
+  "Not now, {name}":
+    "Pas maintenant, {name}",
+  "We could not tell if your request was posted. Please look in Posted Help before you post it again.":
+    "Nous ne savons pas si votre demande a été publiée. Regardez dans vos demandes publiées avant de la publier à nouveau.",
+  "We could not tell if that was saved. When you next log in, try your new password first, then your old one.":
+    "Nous n'avons pas pu savoir si cela a été enregistré. À votre prochaine connexion, essayez d'abord votre nouveau mot de passe, puis l'ancien.",
+  "We could not tell if that friendship was ended. Please look at your list.":
+    "Nous n'avons pas pu savoir si cette amitié a pris fin. Veuillez regarder votre liste.",
+  "Could not reach Towinly. Please try again.":
+    "Impossible de joindre Towinly. Veuillez réessayer.",
 };

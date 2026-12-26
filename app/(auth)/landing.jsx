@@ -288,7 +288,7 @@ function Slide({ index, page, roomy, onRole, onDemo, onJump }) {
                           : { fontSize: type.body, fontWeight: '500', color: t.ink }
                       }
                     >
-                      {s}
+                      {tr(s)}
                     </Text>
                     <View style={{ flexDirection: 'row', backgroundColor: t.greenTint, borderWidth: 1, borderColor: t.greenLine, borderRadius: radius.pill, paddingVertical: 1, paddingHorizontal: 8 }}>
                       <Text style={{ fontSize: 11, fontWeight: '600', color: t.trustGold }}>+1</Text>

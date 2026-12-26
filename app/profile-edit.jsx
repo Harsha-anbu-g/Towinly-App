@@ -6,7 +6,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { friendlyWriteError } from '../src/api/client';
 import { writeErrorLine } from '../src/lib/writeErrorLine';
@@ -22,7 +22,7 @@ import {
 } from '../src/api/profile';
 import Avatar from '../src/components/ui/Avatar';
 import Button from '../src/components/ui/Button';
-import ChipsField from '../src/components/ui/ChipsField';
+import ChipsField, { withTyped } from '../src/components/ui/ChipsField';
 import Chip from '../src/components/ui/Chip';
 import Input from '../src/components/ui/Input';
 import DateField from '../src/components/ui/DateField';
@@ -41,6 +41,7 @@ import { buildUpload } from '../src/lib/uploadFile';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { objectionableError } from '../src/lib/contentFilter';
 import { yearsOld } from '../src/lib/copy';
+import { useLeaveQuestion } from '../src/lib/leaveQuestion';
 import { FULL_STAGES, PHONE_STAGE } from '../src/lib/trustStages';
 import { useTheme } from '../src/theme/ThemeContext';
 import { spacing } from '../src/theme/tokens';
@@ -70,6 +71,14 @@ const LOOKING_FOR = [
   { value: 'BOTH', get label() { return tr('Both'); } },
 ];
 const DEFAULT_LOOKING_FOR = 'BOTH';
+
+const MIN_AGE = 18;
+const MAX_HELPER_AGE = 80;
+const MAX_AGE = 150;
+const MAX_TAG_LENGTH = 100;
+
+// What the place search refuses in words meant for the person who typed the town.
+const TOWN_REFUSALS = [400, 404, 429, 503];
 
 const EMPTY_FORM = {
   name: '',
@@ -103,6 +112,10 @@ function SectionTitle({ children }) {
   );
 }
 
+// A file the server turns down comes back as a 400 with a sentence saying why.
+const uploadRefusal = (err, fallback) =>
+  (err?.response?.status === 400 && err.response.data?.message) || friendlyWriteError(err, fallback);
+
 export default function ProfileEdit() {
   const { t, text, type, fontScaleCaps } = useTheme();
   const insets = useSafeAreaInsets();
@@ -118,7 +131,7 @@ export default function ProfileEdit() {
   // Everyone else, family included, fills in the helper's side (website parity).
   const isHelper = !isElder;
 
-  const { data: me, isError: meFailed, refetch: refetchMe } = useQuery({
+  const { data: me, isLoadingError: meFailed, refetch: refetchMe } = useQuery({
     queryKey: ['profile-me'],
     queryFn: getMyProfile,
   });
@@ -127,9 +140,26 @@ export default function ProfileEdit() {
   const [dobError, setDobError] = useState('');
   // Apple 1.2: a bio is read by every elder deciding whether to let this person in.
   const [bioError, setBioError] = useState('');
+  const [cityError, setCityError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   // Snapshot of the loaded form — Cancel compares against it so a filled
   // form is never silently discarded (rulebook: confirm real data loss).
   const initialFormRef = useRef(EMPTY_FORM);
+  const halfTyped = useRef({});
+  const hasUnsaved = () =>
+    JSON.stringify(form) !== JSON.stringify(initialFormRef.current) ||
+    Object.values(halfTyped.current).some((word) => word.trim());
+  // A filled form must never vanish on one silent tap (rulebook: confirm
+  // genuinely irreversible data loss).
+  const goBack = useLeaveQuestion(hasUnsaved, () =>
+    confirm({
+      title: tr('Discard your changes?'),
+      message: tr('Nothing you typed here will be saved.'),
+      cancelLabel: tr('Keep editing'),
+      confirmLabel: tr('Discard changes'),
+      destructive: true,
+    })
+  );
   const [prefilled, setPrefilled] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadingId, setUploadingId] = useState(false);
@@ -184,6 +214,7 @@ export default function ProfileEdit() {
     refresh: refreshPosition,
     dismissed: locDismissed,
     dismiss: hideLocationCard,
+    recheck: recheckLocation,
   } = useDevicePosition();
   // `locStatus` stays null until the first read lands, so the card waits rather
   // than flashing the wrong words. With a position it becomes the update offer
@@ -217,17 +248,16 @@ export default function ProfileEdit() {
   }, [refetchMe]);
 
   const savePositionFromPhone = useCallback(async () => {
-    const status = await enableLocation();
+    const { status, saved } = await enableLocation();
     // Refused, off, unsupported: the card says what happened and the typed town
     // carries on working exactly as it did.
-    if (status !== STATUS.allowed) return;
+    if (status !== STATUS.allowed || !saved) return;
     await adoptSavedTown();
   }, [enableLocation, adoptSavedTown]);
 
   // Permission is already granted here, so this cannot raise a system dialog.
   const updatePositionFromPhone = useCallback(async () => {
-    await refreshPosition();
-    await adoptSavedTown();
+    if (await refreshPosition()) await adoptSavedTown();
   }, [refreshPosition, adoptSavedTown]);
 
   // One picker at a time. A second tap while the sheet is opening is what an
@@ -274,7 +304,7 @@ export default function ProfileEdit() {
       queryClient.invalidateQueries({ queryKey: ['profile-me'] });
       showToast(tr('Photo updated.'), 'success');
     } catch (err) {
-      showToast(friendlyWriteError(err, tr('Could not upload the photo. Please try again.')), 'error');
+      showToast(uploadRefusal(err, tr('Could not upload the photo. Please try again.')), 'error');
     } finally {
       setUploadingPhoto(false);
     }
@@ -291,39 +321,60 @@ export default function ProfileEdit() {
     }
     setUploadingId(true);
     try {
-      await submitIdPhoto({ file });
+      const result = await submitIdPhoto({ file });
       queryClient.invalidateQueries({ queryKey: ['profile-me'] });
-      showToast(tr('ID uploaded. Verification is pending review.'), 'success');
+      showToast(
+        result?.verificationStatus === 'VERIFIED'
+          ? tr('Your ID is verified. It earns profile trust points.')
+          : tr('ID uploaded. Verification is pending review.'),
+        'success'
+      );
     } catch (err) {
-      showToast(friendlyWriteError(err, tr('Could not upload the ID. Please try again.')), 'error');
+      showToast(uploadRefusal(err, tr('Could not upload the ID. Please try again.')), 'error');
     } finally {
       setUploadingId(false);
     }
   };
 
+  // Shown beside the field it is about, and said in the toast, because Save is
+  // pinned to the bottom and the field may be off the screen.
+  const refuseAt = (setFieldError, sentence) => {
+    setFieldError(sentence);
+    throw Object.assign(new Error(sentence), { isFieldError: true });
+  };
+
   const save = useMutation({
     mutationFn: async () => {
+      Keyboard.dismiss();
       // Forgiving DOB (rulebook §16 / Postel): any unambiguous format is
       // accepted and normalized; ambiguity is refused with a plain error.
       const parsedDob = parseFlexibleDate(form.dateOfBirth);
-      if (parsedDob?.error) {
-        setDobError(parsedDob.error);
-        throw Object.assign(new Error(parsedDob.error), { isDobError: true });
-      }
+      if (parsedDob?.error) refuseAt(setDobError, parsedDob.error);
       // Apple 1.2: stop objectionable material before it is posted.
       const bioProblem = objectionableError(form.bio);
-      if (bioProblem) {
-        setBioError(bioProblem);
-        throw Object.assign(new Error(bioProblem), { isBioError: true });
-      }
+      if (bioProblem) refuseAt(setBioError, bioProblem);
       const dob = parsedDob?.value ?? null;
       // Age computes from date of birth when given (web computeAge parity)
       const computedAge = dob ? yearsOld(dob) : me?.age;
+      const saved = initialFormRef.current;
+      if (!dob && saved.dateOfBirth) refuseAt(setDobError, tr("Your date of birth can't be removed here, only changed."));
+      if (!dob && !me?.age) refuseAt(setDobError, tr('Please add your date of birth.'));
+      if (!(computedAge >= MIN_AGE)) refuseAt(setDobError, tr('Towinly is for people aged 18 and over.'));
+      if (user?.role === 'HELPER' && computedAge > MAX_HELPER_AGE) refuseAt(setDobError, tr('Please use 80 or less.'));
+      if (computedAge > MAX_AGE) refuseAt(setDobError, tr('Please check your age.'));
+      const city = form.city.trim();
+      const phone = form.phone.trim();
+      if (!city && saved.city) refuseAt(setCityError, tr("Your town can't be removed here, only changed."));
+      if (!phone && saved.phone) refuseAt(setPhoneError, tr("Your phone number can't be removed here, only changed."));
+      // The town is looked up before anything is written, so a town nobody can
+      // find never leaves half the form saved.
+      const place = city && city !== (me?.city ?? '') ? await findTown(city) : null;
+      const listFrom = (key) => toList(withTyped(form[key], halfTyped.current[key])).map((x) => x.slice(0, MAX_TAG_LENGTH));
       const base = {
         name: form.name.trim(),
         age: computedAge,
         bio: form.bio.trim(),
-        languages: toList(form.languages),
+        languages: listFrom('languages'),
         occupation: form.occupation.trim() || null,
         gender: form.gender || null,
         facebookUrl: form.facebookUrl.trim() || null,
@@ -333,22 +384,20 @@ export default function ProfileEdit() {
       if (isHelper) {
         await updateHelperProfile({
           ...base,
-          skillsOffered: toList(form.tags),
-          hobbies: toList(form.extraTags),
+          skillsOffered: listFrom('tags'),
+          hobbies: listFrom('extraTags'),
         });
       } else {
         await updateElderProfile({
           ...base,
-          interests: toList(form.tags),
+          interests: listFrom('tags'),
           lookingFor: form.lookingFor,
         });
       }
-      if (form.phone.trim() && form.phone.trim() !== (me?.phone ?? '')) {
-        await updatePhoneNumber({ phone: form.phone.trim() });
+      if (phone && phone !== (me?.phone ?? '')) {
+        await updatePhoneNumber({ phone });
       }
-      if (form.city.trim() && form.city.trim() !== (me?.city ?? '')) {
-        // Web flow: geocode the typed place, then save coordinates + city.
-        const data = await geocodePlace({ query: form.city.trim() });
+      if (place) {
         // Through the SAME grid the phone path uses (src/lib/deviceLocation.js
         // returns coarsen(fix?.coords)), never a second rounding written here.
         // A geocoder asked for a street address answers at address precision,
@@ -359,29 +408,42 @@ export default function ProfileEdit() {
         // belongs to the website and is read-only from here, so the phone is
         // the only place this can be defended, and the shipped privacy policy
         // is what promises it.
-        const cell = coarsen({ latitude: data.lat, longitude: data.lng });
+        const cell = coarsen({ latitude: place.lat, longitude: place.lng });
         await updateProfileLocation({
           // Spread, not `locationLat: cell?.locationLat`: an unusable geocode
           // must send the town ALONE. Explicit nulls would tell the backend to
           // clear the stored position (ProfileService sets both columns from
           // whatever the body carries), so a bad geocode would wipe a good cell.
           ...(cell ?? {}),
-          city: data.city ?? form.city.trim(),
+          ...(place.city ? { city: place.city } : {}),
         });
       }
     },
     onSuccess: () => {
+      initialFormRef.current = form;
+      halfTyped.current = {};
       queryClient.invalidateQueries({ queryKey: ['profile-me'] });
       showToast(tr('Profile saved.'), 'success');
-      router.back();
+      goBack();
     },
     onError: (err) => {
-      // A DOB parse error or a blocked-word error is already shown inline next
-      // to its own field; a toast on top would just repeat it.
-      if (err?.isDobError || err?.isBioError) return;
+      if (err?.isFieldError) {
+        showToast(err.message, 'error');
+        return;
+      }
       showToast(writeErrorLine(err, tr('Could not save right now. Please try again.')), 'error');
     },
   });
+
+  const findTown = async (query) => {
+    try {
+      return await geocodePlace({ query });
+    } catch (err) {
+      const message = err?.response?.data?.message;
+      if (TOWN_REFUSALS.includes(err?.response?.status) && message) refuseAt(setCityError, message);
+      throw err;
+    }
+  };
 
   // Stable per-field handlers (the action.jsx pattern): Input and Chip are
   // memo'd, so a keystroke in one field must not hand every sibling Paper
@@ -395,6 +457,9 @@ export default function ProfileEdit() {
     []
   );
   const set = (key) => fieldHandlers[key];
+  const typing = (key) => (word) => {
+    halfTyped.current = { ...halfTyped.current, [key]: word };
+  };
 
   // These two also clear their own inline error, so they cannot be plain
   // fieldHandlers entries — but they must still be stable, or every keystroke
@@ -411,6 +476,21 @@ export default function ProfileEdit() {
     (v) => {
       fieldHandlers.bio(v);
       setBioError('');
+    },
+    [fieldHandlers]
+  );
+
+  const setCity = useCallback(
+    (v) => {
+      fieldHandlers.city(v);
+      setCityError('');
+    },
+    [fieldHandlers]
+  );
+  const setPhone = useCallback(
+    (v) => {
+      fieldHandlers.phone(v);
+      setPhoneError('');
     },
     [fieldHandlers]
   );
@@ -465,11 +545,13 @@ export default function ProfileEdit() {
   }
 
   return (
-    <Screen back title={tr('Edit Profile')} scroll={false} keyboard contentStyle={{ padding: 0 }}>
+    <Screen back onBack={goBack} title={tr('Edit Profile')} scroll={false} keyboard contentStyle={{ padding: 0 }}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: spacing[4], paddingBottom: spacing[6] }}
       >
+        {/* What is typed while a save is on its way would be lost, so nothing can be. */}
+        <View testID="profile-edit-fields" pointerEvents={save.isPending ? 'none' : 'auto'}>
         {/* 3i: 72px avatar + hairline Change photo */}
         <View style={{ alignItems: 'center', marginTop: spacing[4], marginBottom: spacing[5] }}>
           <Avatar name={me?.name} uri={me?.photoUrl} size={72} />
@@ -539,7 +621,7 @@ export default function ProfileEdit() {
           multiline
           numberOfLines={4}
           inputStyle={BIO_INPUT_STYLE}
-          helper={tr('Shown to helpers before you connect.')}
+          helper={isElder ? tr('Shown to helpers before you connect.') : tr('Shown to elders before you connect.')}
           style={FIELD_GAP}
         />
         <Input
@@ -577,6 +659,7 @@ export default function ProfileEdit() {
           label={isHelper ? tr('What I can help with') : tr('My interests')}
           value={form.tags}
           onChangeText={set('tags')}
+          onTyping={typing('tags')}
           helper={tr('Type one, like "gardening", then press return. Tap a pill to remove it.')}
           style={FIELD_GAP}
         />
@@ -585,6 +668,7 @@ export default function ProfileEdit() {
             label={tr('My hobbies')}
             value={form.extraTags}
             onChangeText={set('extraTags')}
+            onTyping={typing('extraTags')}
             helper={tr('Things you love doing. One at a time, press return after each.')}
             style={FIELD_GAP}
           />
@@ -616,6 +700,7 @@ export default function ProfileEdit() {
           label={tr('Languages I speak')}
           value={form.languages}
           onChangeText={set('languages')}
+          onTyping={typing('languages')}
           helper={tr('One language at a time, press return after each.')}
           style={FIELD_GAP}
         />
@@ -624,7 +709,8 @@ export default function ProfileEdit() {
         <Input
           label={tr('My town or city')}
           value={form.city}
-          onChangeText={set('city')}
+          onChangeText={setCity}
+          error={cityError}
           helper={tr('Used only to match you with people nearby.')}
           autoCapitalize="words"
           textContentType="addressCity"
@@ -642,6 +728,7 @@ export default function ProfileEdit() {
           <LocationPrimer
             status={locStatus}
             busy={locBusy}
+            onRecheck={recheckLocation}
             context="profile"
             actionVariant="secondary"
             onEnable={savePositionFromPhone}
@@ -653,7 +740,8 @@ export default function ProfileEdit() {
           ref={phoneRef}
           label={tr('Phone number')}
           value={form.phone}
-          onChangeText={set('phone')}
+          onChangeText={setPhone}
+          error={phoneError}
           keyboardType="phone-pad"
           textContentType="telephoneNumber"
           autoComplete="tel"
@@ -697,9 +785,13 @@ export default function ProfileEdit() {
           <Text style={{ fontSize: type.body, color: t.ink, lineHeight: 21 }}>
             {me?.idVerified
               ? tr('Your ID is verified. It earns profile trust points.')
-              : tr('A one-time ID check earns profile trust points. A person reviews it; your ID is never shown to others.')}
+              : me?.verificationStatus === 'PENDING'
+                ? tr('Your ID is under review.')
+                : me?.verificationStatus === 'REJECTED'
+                  ? tr('We could not confirm your last document. Please upload a clear photo of the whole ID.')
+                  : tr('A one-time ID check earns profile trust points. A person reviews it; your ID is never shown to others.')}
           </Text>
-          {!me?.idVerified ? (
+          {!me?.idVerified && me?.verificationStatus !== 'PENDING' ? (
             <Button
               title={uploadingId ? tr('Uploading…') : tr('Upload an ID photo')}
               variant="secondary"
@@ -737,6 +829,7 @@ export default function ProfileEdit() {
             </View>
           </>
         ) : null}
+        </View>
       </ScrollView>
 
       {/* Pinned Save Changes + Cancel (3i) */}
@@ -759,22 +852,7 @@ export default function ProfileEdit() {
         <Button
           title={tr('Cancel')}
           variant="text"
-          onPress={async () => {
-            // A filled form must never vanish on one silent tap (rulebook:
-            // confirm genuinely irreversible data loss).
-            const dirty =
-              initialFormRef.current &&
-              JSON.stringify(form) !== JSON.stringify(initialFormRef.current);
-            if (!dirty) return router.back();
-            const ok = await confirm({
-              title: tr('Discard your changes?'),
-              message: tr('Nothing you typed here will be saved.'),
-              cancelLabel: tr('Keep editing'),
-              confirmLabel: tr('Discard changes'),
-              destructive: true,
-            });
-            if (ok) router.back();
-          }}
+          onPress={goBack}
         />
       </View>
     </Screen>

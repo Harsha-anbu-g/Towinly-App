@@ -144,7 +144,7 @@ describe('Google-signup account (hasPassword false)', () => {
 
   test('a failed set shows the server message, or the website fallback', async () => {
     // Arrange: server refuses without a message body.
-    api.post.mockRejectedValue(new Error('network down'));
+    api.post.mockRejectedValue({ response: { status: 500, data: {} } });
     const r = await wrap(<ChangePassword />);
     await r.findByText('Choose your first password');
 

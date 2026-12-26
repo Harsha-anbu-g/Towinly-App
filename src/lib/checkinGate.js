@@ -3,9 +3,10 @@
 // local day, if the elder hasn't checked in yet, the app walks them to the
 // check-in screen ONCE — skipping it doesn't re-prompt until tomorrow.
 import * as Store from './storage';
-import { KEYS } from './storageKeys';
+import { checkinPromptedKey } from './storageKeys';
 
-const KEY = KEYS.checkinPrompted;
+// Kept for this visit too, for a browser that cannot save.
+const promptedThisVisit = new Map();
 
 // Local calendar date — the streak day flips at the user's midnight.
 export function localDay(now = new Date()) {
@@ -22,17 +23,21 @@ export function shouldPromptCheckin(streak, promptedDay, now = new Date()) {
   return promptedDay !== localDay(now);
 }
 
-export async function getPromptedDay() {
+export async function getPromptedDay(userId) {
+  const thisVisit = promptedThisVisit.get(userId) ?? null;
   try {
-    return await Store.getItemAsync(KEY);
+    const saved = await Store.getItemAsync(checkinPromptedKey(userId));
+    // The later day: a full store can still hold yesterday's.
+    return !saved || thisVisit > saved ? thisVisit : saved;
   } catch {
-    return null;
+    return thisVisit;
   }
 }
 
-export async function markPromptedToday(now = new Date()) {
+export async function markPromptedToday(userId, now = new Date()) {
+  promptedThisVisit.set(userId, localDay(now));
   try {
-    await Store.setItemAsync(KEY, localDay(now));
+    await Store.setItemAsync(checkinPromptedKey(userId), localDay(now));
   } catch {
     // best effort — worst case the prompt shows again next open
   }

@@ -147,7 +147,7 @@ test('leaving the chat folds unsent words into the draft — typed text is never
 
   r.unmount();
   // React defers the passive-effect cleanup past unmount()'s return — poll.
-  await waitFor(() => expect(getDraft('c1')).toBe('hello there'));
+  await waitFor(() => expect(getDraft('me:c1')).toBe('hello there'));
 });
 
 test('the trust-gate 409 keeps its composer path: text restored, no retry bubble', async () => {

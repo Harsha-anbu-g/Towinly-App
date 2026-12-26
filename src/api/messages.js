@@ -14,12 +14,13 @@ const FAMILY_CHANNEL = 'FAMILY_UPDATES';
  * @param {'MAIN'|'FAMILY_UPDATES'} [input.channel] pass FAMILY_UPDATES for the
  *   shared family thread; anything else reads the private chat
  * @param {number} [input.size] how many messages, default 50
+ * @param {number} [input.page] 0 is the newest page, 1 the page before it, and so on
  * @returns {Promise<object>} rejects with the axios error
  */
-export async function listMessages({ connectionId, channel, size = 50 }, previous) {
+export async function listMessages({ connectionId, channel, size = 50, page = 0 }, previous) {
   if (!connectionId) throw new Error('listMessages needs a connectionId');
   const channelQuery = channel === FAMILY_CHANNEL ? `&channel=${FAMILY_CHANNEL}` : '';
-  const url = `/messages/${connectionId}?size=${size}${channelQuery}`;
+  const url = `/messages/${connectionId}?size=${size}${page ? `&page=${page}` : ''}${channelQuery}`;
   // Only the mounted thread supplies its own last page. No cross-account storage.
   const res = previous?.etag
     ? await api.get(url, {

@@ -20,6 +20,7 @@ import {
   onDay,
   onDayInFull,
 } from '../src/lib/passOnLocks';
+import { __setLanguageForTests, tr } from '../src/i18n';
 
 describe('the dashboard card summary', () => {
   test('spells out singulars — never "1 stories"', () => {
@@ -136,6 +137,15 @@ test('the from-page speaks with the writer name, never "this person"', () => {
   expect(FROM_PAGE.empty('Margaret')).toBe('Margaret has not shared anything with you yet.');
 });
 
-test('the frozen refusal is recognised by the server sentence opening', () => {
-  expect(FROZEN.prefix).toBe('You changed your password recently.');
+test('the frozen refusal is recognised by its opening, in English or in the reader’s own language', () => {
+  const english = 'You changed your password recently. To keep these safe, they stay shut until 9 August.';
+  expect(FROZEN.matches(english)).toBe(true);
+  expect(FROZEN.matches('That is not the right password.')).toBe(false);
+
+  __setLanguageForTests('fr');
+  const french = `${tr('You changed your password recently.')} Le reste de la phrase.`;
+  expect(french).not.toMatch(/^You changed/);
+  expect(FROZEN.matches(french)).toBe(true);
+  expect(FROZEN.matches(english)).toBe(true);
+  __setLanguageForTests('en');
 });

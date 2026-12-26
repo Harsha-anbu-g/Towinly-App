@@ -14,7 +14,7 @@
     "fn": "exportMyData",
     "tool": "towinly_export_my_data",
     "file": "account.js",
-    "description": "Everything Towinly holds about the signed-in person, in one object, as GET /account/export returns it. Nothing is emailed; the caller decides how the copy reaches the person (download, share sheet).",
+    "description": "A copy of the signed-in person's own information, in one object, as GET /account/export returns it. Nothing is emailed; the caller decides how the copy reaches the person (download, share sheet).",
     "argNote": null,
     "readOnly": true,
     "destructive": false,
@@ -119,8 +119,23 @@
     "argNote": null,
     "readOnly": false,
     "destructive": false,
-    "shape": "none",
-    "params": []
+    "shape": "object",
+    "params": [
+      {
+        "type": "object",
+        "name": "input",
+        "optional": false,
+        "text": "",
+        "children": [
+          {
+            "type": "string",
+            "name": "email",
+            "optional": false,
+            "text": "the signed-in account's email address"
+          }
+        ]
+      }
+    ]
   },
   {
     "fn": "registerAccount",
@@ -344,7 +359,7 @@
     "fn": "discoverElders",
     "tool": "towinly_discover_elders",
     "file": "connections.js",
-    "description": "Elders near the signed-in helper who could use company, closest first, as GET /discover/elders returns them. The distance goes on the wire — without it the backend caps the search at its own 10 km default.",
+    "description": "Elders near the signed-in helper who could use company: new people first, closest first, then people the helper already knows, as GET /discover/elders returns them. The distance goes on the wire — without it the backend caps the search at its own 10 km default.",
     "argNote": null,
     "readOnly": true,
     "destructive": false,
@@ -362,7 +377,7 @@
     "fn": "discoverHelpers",
     "tool": "towinly_discover_helpers",
     "file": "connections.js",
-    "description": "Helpers near the signed-in elder, closest first, as GET /discover/helpers returns them. The distance goes on the wire — without it the backend caps the search at its own 10 km default.",
+    "description": "Helpers near the signed-in elder: new people first, closest first, then people the elder already knows, as GET /discover/helpers returns them. The distance goes on the wire — without it the backend caps the search at its own 10 km default.",
     "argNote": null,
     "readOnly": true,
     "destructive": false,
@@ -528,7 +543,7 @@
     "fn": "sendSos",
     "tool": "towinly_send_sos",
     "file": "emergency.js",
-    "description": "Send an SOS: text every one of the signed-in person's emergency contacts that they need help, and alert their family in Towinly with a ping to each family phone. Rejects when it reached no one at all.",
+    "description": "Send an SOS: text every one of the signed-in person's emergency contacts that they need help, and alert their family in Towinly with a ping to each family phone. Rejects when it reached no one at all, and when nobody can tell whether the texts went out; response.data.message says which and what to do.",
     "argNote": null,
     "readOnly": false,
     "destructive": true,
@@ -945,6 +960,12 @@
             "name": "size",
             "optional": true,
             "text": "how many messages, default 50"
+          },
+          {
+            "type": "number",
+            "name": "page",
+            "optional": true,
+            "text": "0 is the newest page, 1 the page before it, and so on"
           }
         ]
       }
@@ -1060,7 +1081,7 @@
             "type": "string",
             "name": "category",
             "optional": false,
-            "text": "e.g. 'COMPANIONSHIP', 'ERRANDS', 'OTHER'"
+            "text": "'TRANSPORTATION', 'CLEANING', 'COMPANIONSHIP', 'ERRANDS' or 'OTHER'"
           },
           {
             "type": "string",
@@ -1268,7 +1289,7 @@
     "fn": "listKeyholders",
     "tool": "towinly_list_keyholders",
     "file": "passon.js",
-    "description": "The Keyholders on the signed-in elder's sealed box and where each stands. Returns the body as-is; callers guard the shape (a captive portal can answer 200 with HTML).",
+    "description": "The Keyholders on the signed-in elder's sealed box and where each stands. An answer that is no list (a wifi sign-in page answers 200 with HTML) rejects, so it never reads as \"nobody holds a key\".",
     "argNote": null,
     "readOnly": true,
     "destructive": false,
@@ -1285,6 +1306,35 @@
     "destructive": false,
     "shape": "none",
     "params": []
+  },
+  {
+    "fn": "listKeysIHold",
+    "tool": "towinly_list_keys_ihold",
+    "file": "passon.js",
+    "description": "The sealed boxes the signed-in person has agreed to hold a key for.",
+    "argNote": null,
+    "readOnly": true,
+    "destructive": false,
+    "shape": "none",
+    "params": []
+  },
+  {
+    "fn": "giveKeyBack",
+    "tool": "towinly_give_key_back",
+    "file": "passon.js",
+    "description": "Stop holding a key for somebody's sealed box. They will see that this person has stepped back, and must ask again for the key to be held.",
+    "argNote": null,
+    "readOnly": false,
+    "destructive": true,
+    "shape": "positional",
+    "params": [
+      {
+        "type": "string",
+        "name": "keyId",
+        "optional": false,
+        "text": "which key to give back, the id from listKeysIHold"
+      }
+    ]
   },
   {
     "fn": "listSealedItems",
@@ -1332,22 +1382,22 @@
             "text": ""
           },
           {
-            "type": "string",
+            "type": "'EVERYONE'|'FAMILY'|'HELPERS'|'PERSON'",
             "name": "audience",
             "optional": false,
-            "text": "who may read it (e.g. EVERYONE, FAMILY, ONE_PERSON)"
+            "text": "who may read it"
           },
           {
             "type": "string",
             "name": "audienceUserId",
             "optional": true,
-            "text": "the one person, when audience is one person"
+            "text": "the one person, required when audience is PERSON"
           },
           {
-            "type": "string",
+            "type": "'NOW'|'AFTER'",
             "name": "releaseWhen",
             "optional": true,
-            "text": "when it unlocks"
+            "text": "NOW, or AFTER for a letter kept until later"
           }
         ]
       }
@@ -1423,7 +1473,7 @@
             "type": "string[]",
             "name": "personIds",
             "optional": false,
-            "text": "the Keyholders, from her family list"
+            "text": "every Keyholder, from her family list; the whole list, not only new ones"
           },
           {
             "type": "number",
@@ -1432,16 +1482,16 @@
             "text": "how many must agree before opening"
           },
           {
-            "type": "boolean",
+            "type": "string",
             "name": "notAWillAck",
             "optional": false,
-            "text": "she read that this is not a will"
+            "text": "the exact not-a-will sentence she read, as getPassOnSetup returns it"
           },
           {
-            "type": "boolean",
+            "type": "string",
             "name": "keyTruthAck",
             "optional": false,
-            "text": "she read what the key does and does not do"
+            "text": "the exact sentence about the key she read, as getPassOnSetup returns it"
           }
         ]
       }
@@ -1487,9 +1537,9 @@
             "text": "the content that gets sealed"
           },
           {
-            "type": "string",
+            "type": "'MONEY'|'PASSWORDS'|'PAPERS'|'OTHER'",
             "name": "kindHint",
-            "optional": true,
+            "optional": false,
             "text": "what kind of thing this is"
           }
         ]
@@ -2059,23 +2109,43 @@
     "fn": "advanceReunion",
     "tool": "towinly_advance_reunion",
     "file": "reunions.js",
-    "description": "One step forward. Finding to the plan and the plan to the day are the elder's alone, each with its condition (someone coming; a day and a place). The day to the send-off is either side's.",
+    "description": "One step forward. Finding to the plan and the plan to the day are the elder's alone, each with its condition (someone coming; for the plan, a day and a place too). The day to the send-off is either side's.",
     "argNote": null,
     "readOnly": false,
     "destructive": false,
-    "shape": "positional",
+    "shape": "object",
     "params": [
       {
-        "type": "string",
-        "name": "reunionId",
+        "type": "object",
+        "name": "params",
         "optional": false,
-        "text": "the reunion"
-      },
-      {
-        "type": "string",
-        "name": "from",
-        "optional": true,
-        "text": "the step the person is looking at; if the reunion has already moved on, nothing changes"
+        "text": "",
+        "children": [
+          {
+            "type": "string",
+            "name": "reunionId",
+            "optional": false,
+            "text": "the reunion"
+          },
+          {
+            "type": "string",
+            "name": "from",
+            "optional": true,
+            "text": "the step the person is looking at; if the reunion has already moved on, nothing changes"
+          },
+          {
+            "type": "string",
+            "name": "plannedOn",
+            "optional": true,
+            "text": "when approving the plan, the day the elder read; refused if it has changed since"
+          },
+          {
+            "type": "string",
+            "name": "venue",
+            "optional": true,
+            "text": "when approving the plan, the place the elder read; refused if it has changed since"
+          }
+        ]
       }
     ]
   },
@@ -2083,7 +2153,7 @@
     "fn": "checkInReunionGuest",
     "tool": "towinly_check_in_reunion_guest",
     "file": "reunions.js",
-    "description": "Step 5, the day: check a guest in as they arrive. Only a guest who said they are coming can be checked in.",
+    "description": "Steps 5 and 6, the day and the send-off: check a guest in as they arrive. Only a guest who said they are coming can be checked in.",
     "argNote": null,
     "readOnly": false,
     "destructive": false,
@@ -2106,6 +2176,38 @@
             "name": "guestId",
             "optional": false,
             "text": "the guest who arrived"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fn": "undoReunionGuestArrival",
+    "tool": "towinly_undo_reunion_guest_arrival",
+    "file": "reunions.js",
+    "description": "Steps 5 and 6, take back an arrival that was marked by mistake. Refused once the guest is confirmed home.",
+    "argNote": null,
+    "readOnly": false,
+    "destructive": true,
+    "shape": "object",
+    "params": [
+      {
+        "type": "object",
+        "name": "params",
+        "optional": false,
+        "text": "",
+        "children": [
+          {
+            "type": "string",
+            "name": "reunionId",
+            "optional": false,
+            "text": "the reunion"
+          },
+          {
+            "type": "string",
+            "name": "guestId",
+            "optional": false,
+            "text": "the guest who has not arrived after all"
           }
         ]
       }
@@ -2147,7 +2249,7 @@
     "fn": "closeReunion",
     "tool": "towinly_close_reunion",
     "file": "reunions.js",
-    "description": "Step 6, close the reunion once every guest who came is home, with the thank-you that goes to each of them. Refused while anyone is still out.",
+    "description": "Step 6, close the reunion once every guest who came is home. The thank-you is kept with the reunion; it is not sent to the guests. Refused while anyone is still out.",
     "argNote": null,
     "readOnly": false,
     "destructive": false,

@@ -131,7 +131,7 @@ test('a request shows its title alone until touched', async () => {
   expect(r.queryByText(/Normal/)).toBeNull(); // the meta line
   expect(r.queryByText('Daniel')).toBeNull();
   expect(r.queryByText('Marta')).toBeNull();
-  expect(r.queryByRole('button', { name: 'Accept' })).toBeNull();
+  expect(r.queryByRole('button', { name: /^Accept / })).toBeNull();
   expect(r.queryByRole('button', { name: 'Remove' })).toBeNull();
   // The status still reaches a screen reader through the title's own label.
   r.getByRole('button', { name: /Need a ride to the clinic\. .*Normal/, expanded: false });
@@ -147,7 +147,7 @@ test('one touch opens every detail — helpers with Accept, and Remove — with 
   r.getByText('Daniel');
   r.getByText('Happy to drive you.');
   r.getByText('Marta');
-  expect(r.getAllByRole('button', { name: 'Accept' })).toHaveLength(2);
+  expect(r.getAllByRole('button', { name: /^Accept / })).toHaveLength(2);
   r.getByRole('button', { name: 'Remove' });
   expect(r.queryByLabelText(/View helpers|Hide helpers/)).toBeNull();
 
@@ -238,7 +238,7 @@ test('a folded request with offers wears their count on its title', async () => 
 // Owner call 2026-08-26: "in In Progress put building trust and the helper name".
 test('an In Progress row names its helper and where trust stands, before any touch', async () => {
   api.get.mockImplementation(async (url) => {
-    if (url === '/needs/mine')
+    if (url === '/needs/mine?size=50')
       return {
         data: {
           content: [

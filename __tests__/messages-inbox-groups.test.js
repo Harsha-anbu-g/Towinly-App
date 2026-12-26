@@ -170,13 +170,13 @@ test('family chats split from elder chats across the fixed tabs', async () => {
 
 test('a shared friendship surfaces its group updates thread under Groups', async () => {
   stubGet(
-    [conn({ sharedWithFamily: true })],
+    [conn({ sharedWithFamily: true, currentTrustLevel: 'FIRST_MEET' })],
     {
       elders: [
         {
           elderId: 'e9',
           elderName: 'Rosa',
-          sharedHelpers: [{ connectionId: 'c9', helperName: 'Priya' }],
+          sharedHelpers: [{ connectionId: 'c9', helperName: 'Priya', stageIndex: 5 }, { connectionId: 'c10', helperName: 'Tom', stageIndex: 4 }],
         },
       ],
     }
@@ -195,13 +195,13 @@ test('the journey thread wins the dedupe when it is my own connection too', asyn
   // BOTH seat: my shared connection c1 is ALSO in my journey as a parent's
   // shared helper — one row, the journey's naming.
   stubGet(
-    [conn({ sharedWithFamily: true })],
+    [conn({ sharedWithFamily: true, currentTrustLevel: 'FIRST_MEET' })],
     {
       elders: [
         {
           elderId: 'e1',
           elderName: 'Margaret',
-          sharedHelpers: [{ connectionId: 'c1', helperName: 'Harsha' }],
+          sharedHelpers: [{ connectionId: 'c1', helperName: 'Harsha', stageIndex: 5 }],
         },
       ],
     }
@@ -261,4 +261,12 @@ test('a row reads out who, how many unread, the last words and when', async () =
   const r = await wrap(<MessagesInbox />);
 
   await r.findByLabelText('Chat with Priya. 2 unread. See you at four. 5m');
+});
+
+test('a chat with somebody who is both an elder and a helper is never hidden from an elder', async () => {
+  mockRole = 'ELDER';
+  stubGet([conn({ otherUserName: 'Robin', otherUserRole: 'BOTH' })]);
+  const r = await wrap(<MessagesInbox />);
+
+  await r.findByText('Robin');
 });

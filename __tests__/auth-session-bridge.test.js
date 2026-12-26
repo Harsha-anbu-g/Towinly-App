@@ -1,14 +1,17 @@
 // AuthContext's half of the session bridge. web-session.test.js proves the
 // lib; this proves it is actually WIRED — the failure that would ship silently
 // is "Log out" leaving the website signed in on a shared phone.
+import { useEffect } from 'react';
 import { Text } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, waitFor } from '@testing-library/react-native';
+import api from '../src/api/client';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 
 jest.mock('../src/lib/webSession', () => ({
   readWebsiteToken: jest.fn(() => null),
   writeWebsiteToken: jest.fn(),
+  takeWebsiteTab: jest.fn(),
   clearWebsiteToken: jest.fn(),
   subscribeSessionChanges: jest.fn(() => () => {}),
 }));
@@ -123,6 +126,31 @@ test("boot prefers the app's own token and never reads the website's", async () 
 
   await waitFor(() => expect(auth.user?.userId).toBe('u-app'));
   expect(webSession.readWebsiteToken).not.toHaveBeenCalled();
+});
+
+test('a screen that asks the server at once is sent with the saved log-in', async () => {
+  const saved = makeToken('u-app');
+  mockStore.set('towin-token', saved);
+  const sent = [];
+  const adapter = api.defaults.adapter;
+  api.defaults.adapter = async (config) => {
+    sent.push(config.headers.Authorization);
+    return { data: {}, status: 200, headers: {}, config };
+  };
+  function FirstScreen() {
+    useEffect(() => void api.get('/connections'), []);
+    return null;
+  }
+  try {
+    await render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider><FirstScreen /></AuthProvider>
+      </QueryClientProvider>
+    );
+    await waitFor(() => expect(sent).toEqual([`Bearer ${saved}`]));
+  } finally {
+    api.defaults.adapter = adapter;
+  }
 });
 
 test('another tab signing out signs this one out', async () => {

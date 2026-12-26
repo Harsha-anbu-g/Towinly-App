@@ -18,6 +18,7 @@ import { useTheme } from '../src/theme/ThemeContext';
 import { spacing } from '../src/theme/tokens';
 import { tr } from '../src/i18n';
 import emphasize from '../src/i18n/emphasize';
+import { goBackOrHome } from '../src/lib/goBack';
 
 // Hoisted so memo'd Inputs get the same style object every render
 const FIELD_GAP = { marginBottom: spacing[4] };
@@ -90,7 +91,7 @@ export default function Feedback() {
         ...Object.fromEntries(RATINGS.map(({ key }) => [key, ratings[key] || null])),
       });
       showToast(tr('Thank you. Your feedback helps Towinly grow.'), 'success');
-      router.back();
+      goBackOrHome(router);
     } catch (err) {
       showToast(err?.response?.data?.message || tr('Could not send it right now. Please try again.'), 'error');
     } finally {

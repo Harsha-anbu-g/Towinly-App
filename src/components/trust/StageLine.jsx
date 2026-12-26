@@ -14,7 +14,7 @@ export default function StageLine({ stageNo, stageName }) {
   const { t, type } = useTheme();
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ gap: 6, marginTop: 3 }}>
-      <Text numberOfLines={1} style={{ fontSize: type.meta, color: t.inkFaint2 }}>
+      <Text style={{ fontSize: type.meta, color: t.inkFaint2 }}>
         {tr('Stage {stageNo} of 7 · {stageName}', { stageNo, stageName })}
       </Text>
       <View style={{ flexDirection: 'row', gap: 4, maxWidth: 180 }}>

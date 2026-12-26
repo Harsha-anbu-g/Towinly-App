@@ -17,6 +17,7 @@ const realWindow = global.window;
 
 function fakeWindow() {
   const store = new Map();
+  const tab = new Map([['tab-person', 'margaret']]);
   const listeners = new Map();
   return {
     localStorage: {
@@ -24,6 +25,7 @@ function fakeWindow() {
       setItem: (k, v) => store.set(k, String(v)),
       removeItem: (k) => store.delete(k),
     },
+    sessionStorage: { removeItem: (k) => tab.delete(k) },
     addEventListener: (type, fn) => {
       if (!listeners.has(type)) listeners.set(type, new Set());
       listeners.get(type).add(fn);
@@ -32,7 +34,9 @@ function fakeWindow() {
     // test helper — mimics another tab writing to the shared localStorage
     emitStorage: (key, newValue) =>
       listeners.get('storage')?.forEach((fn) => fn({ key, newValue })),
+    comeBack: (persisted) => listeners.get('pageshow')?.forEach((fn) => fn({ persisted })),
     _store: store,
+    _tab: tab,
   };
 }
 
@@ -54,6 +58,29 @@ describe('webSession on the web', () => {
   test('leaves the note the website checks when Google sends the person back', () => {
     session.markGoogleStart();
     expect(Number(win._store.get(GOOGLE_START))).toBeGreaterThan(0);
+  });
+
+  test('a log-out or a log-in here makes the website forget who this tab showed', () => {
+    session.clearWebsiteToken();
+    expect(win._tab.has('tab-person')).toBe(false);
+    win._tab.set('tab-person', 'margaret');
+    session.writeWebsiteToken('jwt-of-rose');
+    expect(win._tab.has('tab-person')).toBe(false);
+  });
+
+  test('a page brought back by the Back button hears who is logged in now', () => {
+    const heard = [];
+    const stop = session.subscribeSessionChanges((token) => heard.push(token));
+    win.comeBack(false);
+    expect(heard).toEqual([]);
+    win.comeBack(true);
+    win._store.set(SHARED_SESSION_TOKEN, 'jwt-of-rose');
+    win.comeBack(true);
+    win._store.set(KEYS.authToken, 'jwt-in-the-app');
+    win.comeBack(true);
+    stop();
+    win.comeBack(true);
+    expect(heard).toEqual([null, 'jwt-of-rose', 'jwt-in-the-app']);
   });
 
   test('reads the website token', () => {

@@ -31,6 +31,7 @@ import { filterBlocked, getBlocked } from '../../src/lib/blockList';
 import { centerActionFor } from '../../src/lib/roles';
 import { filterByQuery } from '../../src/lib/searchFilter';
 import { timeAgo } from '../../src/lib/updatesFeed';
+import { FIRST_MEET_STAGE, stageIndexOf } from '../../src/lib/trustStages';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { parseServerDate } from '../../src/lib/serverDate';
 import { tr } from '../../src/i18n';
@@ -278,11 +279,12 @@ export default function MessagesInbox() {
       return () => setIsFocused(false);
     }, [])
   );
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isLoadingError, errorUpdateCount, refetch } = useQuery({
     queryKey: ['connections'],
     queryFn: listMyConnections,
     refetchInterval: isFocused ? INBOX_POLL_MS : false,
   });
+  const isError = isLoadingError || (!data && errorUpdateCount > 0);
   const { data: blocked } = useQuery({
     queryKey: ['block-list', user?.userId],
     queryFn: () => getBlocked(user?.userId),
@@ -294,7 +296,7 @@ export default function MessagesInbox() {
   // request simply dropped. The person tabs carry on regardless.
   const {
     data: journeyData,
-    isError: journeyError,
+    isLoadingError: journeyError,
     refetch: refetchJourney,
   } = useQuery({
     queryKey: ['family-journey'],
@@ -303,7 +305,7 @@ export default function MessagesInbox() {
 
   // Blocked people never resurface in the inbox (UGC 1.2)
   const active = filterBlocked(
-    (data ?? []).filter((c) => c.status === 'ACTIVE'),
+    (data ?? []).filter((c) => c.status === 'ACTIVE' || c.status === 'PAUSED'),
     blocked,
     (c) => c.otherUserId
   );
@@ -312,13 +314,13 @@ export default function MessagesInbox() {
   // my own shared friendships (elder or helper side) — the same thread from
   // either seat, deduped by connection id.
   const journeyThreads = (journeyData?.elders ?? []).flatMap((e) =>
-    (e.sharedHelpers ?? []).map((h) => ({
+    (e.sharedHelpers ?? []).filter((h) => stageIndexOf(h) >= FIRST_MEET_STAGE).map((h) => ({
       id: h.connectionId,
       title: `${e.elderName} & ${h.helperName}`,
     }))
   );
   const ownThreads = active
-    .filter((c) => c.sharedWithFamily)
+    .filter((c) => c.sharedWithFamily && stageIndexOf(c) >= FIRST_MEET_STAGE)
     .map((c) => ({ id: c.id, title: tr('You & {otherUserName}', { otherUserName: c.otherUserName }) }));
   const groupThreads = [...journeyThreads, ...ownThreads.filter(
     (o) => !journeyThreads.some((j) => j.id === o.id)
@@ -327,8 +329,10 @@ export default function MessagesInbox() {
   // Tabs stay fixed per role; a tab with no chats shows a friendly empty note
   // instead of disappearing (web f6e5e84).
   const tabKeys = ROLE_TAB_ORDER[user?.role] || DEFAULT_TAB_ORDER;
+  // A chat with someone who is both an elder and a helper still needs a tab here.
+  const tabOf = (c) => (tabKeys.includes(groupOf(c)) ? groupOf(c) : 'helpers');
   const rowsOf = (key) =>
-    key === 'groups' ? groupThreads : active.filter((c) => groupOf(c) === key);
+    key === 'groups' ? groupThreads : active.filter((c) => tabOf(c) === key);
   // Waiting messages announce themselves ON the tab (owner call 2026-08-22:
   // "the family should show a notification on top") — otherwise unread family
   // chats are invisible while another tab is open. Groups threads carry no
@@ -433,7 +437,7 @@ export default function MessagesInbox() {
           </View>
         }
         ListEmptyComponent={
-          isLoading ? (
+          isLoading && !isError ? (
             // A skeleton, not a sentence — the row shape is known (rulebook).
             <SkeletonCard lines={3} />
           ) : isError ? (

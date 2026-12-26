@@ -55,7 +55,7 @@ function Pill({ label, tone = 'neutral' }) {
 
 // memo + stable onApply/onWithdraw (mutate fns, not mutation objects): a
 // refetch or radius toggle re-renders only rows whose data actually changed.
-const NeedCard = memo(function NeedCard({ need, onApply, onWithdraw, applyingId = null, completed = false }) {
+const NeedCard = memo(function NeedCard({ need, onApply, onWithdraw, applyingId = null, withdrawingId = null, completed = false }) {
   const applying = applyingId === need.id; // only the tapped card shows progress (HCI rule 1)
   const { t, radius, type, fontFamily } = useTheme();
   const router = useRouter();
@@ -66,7 +66,7 @@ const NeedCard = memo(function NeedCard({ need, onApply, onWithdraw, applyingId 
   const descLong = (need.description?.length ?? 0) > 120;
 
   const distance =
-    Number.isFinite(need.distanceKm) && need.distanceKm > 0 ? `${need.distanceKm.toFixed(0)} km` : null;
+    Number.isFinite(need.distanceKm) && need.distanceKm > 0 ? tr('{km} km', { km: need.distanceKm.toFixed(0) }) : null;
   const when = need.createdAt ? timeAgo(need.createdAt) : null;
 
   return (
@@ -213,6 +213,7 @@ const NeedCard = memo(function NeedCard({ need, onApply, onWithdraw, applyingId 
           <ActionChip
             label={tr('Withdraw my offer')}
             onPress={() => onWithdraw(need.id)}
+            disabled={withdrawingId === need.id}
             style={{ marginTop: 8, alignSelf: 'flex-start' }}
           />
         </View>
@@ -220,7 +221,7 @@ const NeedCard = memo(function NeedCard({ need, onApply, onWithdraw, applyingId 
         <View style={{ marginTop: 12 }}>
           <Pill label={tr("You're helping")} tone="green" />
         </View>
-      ) : mine === 'DECLINED' ? (
+      ) : mine === 'REJECTED' ? (
         <View style={{ marginTop: 12 }}>
           <Pill label={tr('Not this time')} />
         </View>
@@ -260,6 +261,7 @@ export default function OfferHelpList() {
     hasPosition,
     position,
     enable: enableLocation,
+    recheck: recheckLocation,
     dismissed: locDismissed,
     dismiss: hideLocationCard,
   } = useDevicePosition();
@@ -300,9 +302,9 @@ export default function OfferHelpList() {
   // A disabled query reports isLoading false in TanStack v5, so the wait for
   // the position read has to be said here or the empty state flashes first.
   const isLoading = !settled || feed.isLoading;
-  const feedFailed = feed.isError;
+  const feedFailed = feed.isLoadingError;
   const refetchFeed = feed.refetch;
-  const { data: appsData, isLoading: appsLoading, isError: appsFailed, refetch: refetchApps } = useQuery({
+  const { data: appsData, isLoading: appsLoading, isLoadingError: appsFailed, refetch: refetchApps } = useQuery({
     queryKey: ['needs-applications'],
     queryFn: listMyApplications,
   });
@@ -361,10 +363,11 @@ export default function OfferHelpList() {
         onApply={apply.mutate}
         onWithdraw={withdraw.mutate}
         applyingId={apply.isPending ? apply.variables : null}
+        withdrawingId={withdraw.isPending ? withdraw.variables : null}
         completed={seg === 'done'}
       />
     ),
-    [apply.mutate, apply.isPending, apply.variables, withdraw.mutate, seg]
+    [apply.mutate, apply.isPending, apply.variables, withdraw.mutate, withdraw.isPending, withdraw.variables, seg]
   );
 
   return (
@@ -393,9 +396,9 @@ export default function OfferHelpList() {
           </Text>
           <SegmentedControl
             segments={[
-              { key: 'available', label: tr('Available'), count: available.length },
-              { key: 'applied', label: tr('Applied'), count: applied.length },
-              { key: 'done', label: tr('Completed'), count: completed.length },
+              { key: 'available', label: tr('Available'), count: feedFailed ? undefined : available.length },
+              { key: 'applied', label: tr('Applied'), count: appsFailed ? undefined : applied.length },
+              { key: 'done', label: tr('Completed'), count: appsFailed ? undefined : completed.length },
             ]}
             value={seg}
             onChange={setSeg}
@@ -412,6 +415,7 @@ export default function OfferHelpList() {
                 busy={locBusy}
                 context="offer"
                 onEnable={enableLocation}
+                onRecheck={recheckLocation}
                 onDismiss={hideLocationCard}
               />
             </View>

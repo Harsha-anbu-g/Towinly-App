@@ -2,7 +2,7 @@
 // something is asked, the numbers are real or absent, both answers are equal
 // buttons, and the card acknowledges rather than vanishes.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import KeyholderAsk from '../src/components/passon/KeyholderAsk';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 import api from '../src/api/client';
@@ -12,14 +12,10 @@ jest.mock('../src/api/client', () => ({
   default: { get: jest.fn(), post: jest.fn(async () => ({ data: {} })) },
 }));
 
-const wrap = (ui) =>
+const wrap = (ui, client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })) =>
   render(
     <ThemeProvider>
-      <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })}
-      >
-        {ui}
-      </QueryClientProvider>
+      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
     </ThemeProvider>
   );
 
@@ -65,4 +61,19 @@ test('declining is acknowledged with no guilt attached', async () => {
   await fireEvent.press(r.getByRole('button', { name: 'No thanks' }));
   expect(api.post).toHaveBeenCalledWith('/passon/keyholders/kh-3/respond', { accept: false });
   await r.findByText('That is fine. Nothing more is needed from you.');
+});
+
+test('being asked again after an answer shows the question again, not the old answer', async () => {
+  const ask = { id: 'kh-4', ownerName: 'Margaret', approvalsNeeded: 2, keyholderCount: 3 };
+  api.get.mockResolvedValue({ data: [ask] });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const r = await wrap(<KeyholderAsk />, client);
+  await fireEvent.press(await r.findByRole('button', { name: 'No thanks' }));
+  await r.findByText('That is fine. Nothing more is needed from you.');
+
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  await act(() => client.refetchQueries());
+
+  await r.findByRole('button', { name: 'Yes, I will do that' });
+  expect(r.queryByText('That is fine. Nothing more is needed from you.')).toBeNull();
 });

@@ -99,15 +99,13 @@ describe('log out asks first', () => {
     expect(mockLogout).not.toHaveBeenCalled();
   });
 
-  test('the question names what is needed to get back in', async () => {
+  test('the question says the way back is open', async () => {
     const r = await wrap(<ProfileScreen />);
     await fireEvent.press(r.getByRole('button', { name: 'Log out' }));
 
     await waitFor(() =>
       expect(
-        r.getByText(
-          'You will need your username and password to get back in. If you are not sure you have them, stay logged in.'
-        )
+        r.getByText('You can log back in any time.')
       ).toBeTruthy()
     );
   });

@@ -12,6 +12,7 @@ import {
   removeReunionGuest,
   setReunionPlan,
   advanceReunion,
+  undoReunionGuestArrival,
   checkInReunionGuest,
   confirmReunionGuestHome,
   closeReunion,
@@ -117,10 +118,10 @@ test('setReunionPlan puts the five plan fields', async () => {
 
 test('advanceReunion, stopReunion and stepDownFromReunion post to their verbs', async () => {
   api.post.mockResolvedValue({ data: {} });
-  await advanceReunion('r1', 'GUESTS');
+  await advanceReunion({ reunionId: 'r1', from: 'PLAN', plannedOn: 'Sunday', venue: 'The park' });
   await stopReunion('r1');
   await stepDownFromReunion('r1');
-  expect(api.post).toHaveBeenNthCalledWith(1, '/reunions/r1/advance', null, { params: { from: 'GUESTS' } });
+  expect(api.post).toHaveBeenNthCalledWith(1, '/reunions/r1/advance', null, { params: { from: 'PLAN', plannedOn: 'Sunday', venue: 'The park' } });
   expect(api.post).toHaveBeenNthCalledWith(2, '/reunions/r1/stop');
   expect(api.post).toHaveBeenNthCalledWith(3, '/reunions/r1/step-down');
 });
@@ -133,6 +134,12 @@ test('checkInReunionGuest and confirmReunionGuestHome post per guest', async () 
   expect(api.post).toHaveBeenNthCalledWith(2, '/reunions/r1/guests/g1/home');
 });
 
+test('undoReunionGuestArrival takes back one arrival', async () => {
+  api.delete.mockResolvedValue({ data: {} });
+  await undoReunionGuestArrival({ reunionId: 'r1', guestId: 'g1' });
+  expect(api.delete).toHaveBeenCalledWith('/reunions/r1/guests/g1/arrived');
+});
+
 test('closeReunion posts the thank-you', async () => {
   api.post.mockResolvedValue({ data: { step: 'DONE' } });
   await closeReunion({ reunionId: 'r1', thankYou: 'Thank you all for coming' });
@@ -142,5 +149,5 @@ test('closeReunion posts the thank-you', async () => {
 test('the axios error passes through untouched', async () => {
   const err = Object.assign(new Error('Bad'), { response: { status: 400 } });
   api.post.mockRejectedValue(err);
-  await expect(advanceReunion('r1')).rejects.toBe(err);
+  await expect(advanceReunion({ reunionId: 'r1' })).rejects.toBe(err);
 });

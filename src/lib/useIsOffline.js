@@ -1,5 +1,5 @@
 // "Are we offline?" — answered differently on each platform, and told to
-// TanStack Query so it pauses rather than burning retries into a dead network.
+// TanStack Query, which loads everything again once the network is back.
 //
 // On a phone NetInfo reads the OS's own connectivity state, and that is the
 // right place to START. It is not the last word. On 2026-08-28 a simulator that
@@ -49,7 +49,7 @@ export default function useIsOffline() {
     if (Platform.OS === 'web') {
       const apply = (isOffline) => {
         setOffline(isOffline);
-        onlineManager.setOnline(!isOffline); // queries pause offline, retry when back
+        onlineManager.setOnline(!isOffline); // queries ask again when back
       };
       // `onLine === false` rather than `!onLine`: an environment that doesn't
       // implement it at all must read as online, never as permanently offline.

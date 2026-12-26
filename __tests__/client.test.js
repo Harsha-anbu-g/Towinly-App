@@ -24,6 +24,14 @@ test('attaches Bearer token when a token exists', async () => {
   expect(cfg.headers.Authorization).toBe('Bearer tok-123');
 });
 
+test('a request made while the saved log-in is still being read waits for it', async () => {
+  let restored;
+  setTokenGetter(() => new Promise((resolve) => { restored = resolve; }));
+  const waiting = requestHandler()({ headers: {} });
+  restored('tok-late');
+  expect((await waiting).headers.Authorization).toBe('Bearer tok-late');
+});
+
 test('sends no auth header when there is no token', async () => {
   setTokenGetter(() => null);
   const cfg = await requestHandler()({ headers: {} });
@@ -33,9 +41,20 @@ test('sends no auth header when there is no token', async () => {
 test('401 with a token fires onSessionExpired (dead session)', async () => {
   const expired = jest.fn();
   setOnSessionExpired(expired);
+  setTokenGetter(() => 'x');
   const err = { response: { status: 401 }, config: { headers: { Authorization: 'Bearer x' } } };
   await expect(responseReject()(err)).rejects.toBe(err);
   expect(expired).toHaveBeenCalledTimes(1);
+});
+
+test('a late 401 for an older log-in leaves the newer one alone', async () => {
+  const onExpired = jest.fn();
+  setOnSessionExpired(onExpired);
+  setTokenGetter(() => 'new');
+  const err = { response: { status: 401 }, config: { headers: { Authorization: 'Bearer old' } } };
+  const { rejected } = api.interceptors.response.handlers[0];
+  await expect(rejected(err)).rejects.toBe(err);
+  expect(onExpired).not.toHaveBeenCalled();
 });
 
 test('401 without a token does NOT fire onSessionExpired', async () => {

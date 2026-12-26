@@ -54,7 +54,7 @@ export default function FamilyHomePanel({ addingParent, onAddingParentChange }) 
   const [seg, setSeg] = useState('parents');
   const [query, setQuery] = useState('');
 
-  const { data: family, isLoading, isError, refetch } = useQuery({
+  const { data: family, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['family-links'],
     queryFn: getFamilyLinks,
   });
@@ -130,7 +130,7 @@ export default function FamilyHomePanel({ addingParent, onAddingParentChange }) 
           { key: 'parents', label: tr('Parents') },
           // People waiting on my yes ride the chip as a badge, no count: the
           // Messages-chip grammar, one number per chip (owner 2026-08-28).
-          { key: 'requests', label: tr('Requests'), badge: incoming.length, badgeNoun: 'waiting' },
+          { key: 'requests', label: tr('Requests'), badge: incoming.length, badgeNoun: tr('waiting') },
         ]}
         value={seg}
         onChange={setSeg}
@@ -226,6 +226,7 @@ export default function FamilyHomePanel({ addingParent, onAddingParentChange }) 
                     <View style={{ flexDirection: 'row', gap: spacing[3], marginTop: spacing[3] }}>
                       <ActionChip
                         label={respondingTo === r.id ? tr('Accepting…') : tr('Accept')}
+                        accessibilityLabel={tr('Accept {name}', { name: r.otherUserName })}
                         tonal
                         disabled={respondingTo === r.id}
                         onPress={() => respond.mutate({ id: r.id, accept: true })}
@@ -233,6 +234,7 @@ export default function FamilyHomePanel({ addingParent, onAddingParentChange }) 
                       />
                       <ActionChip
                         label={tr('Not now')}
+                        accessibilityLabel={tr('Not now, {name}', { name: r.otherUserName })}
                         disabled={respondingTo === r.id}
                         onPress={() => respond.mutate({ id: r.id, accept: false })}
                         style={{ flex: 1 }}

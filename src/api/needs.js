@@ -9,7 +9,7 @@ import api from './client';
  * @returns {Promise<{content: Array<object>}>} rejects with the axios error
  */
 export async function listMyHelpRequests() {
-  const res = await api.get('/needs/mine');
+  const res = await api.get('/needs/mine?size=50');
   return res?.data;
 }
 
@@ -19,7 +19,7 @@ export async function listMyHelpRequests() {
  * @param {object} params
  * @param {string} params.title short title of the request (required)
  * @param {string|null} [params.description] longer detail, or null
- * @param {string} params.category e.g. 'COMPANIONSHIP', 'ERRANDS', 'OTHER'
+ * @param {string} params.category 'TRANSPORTATION', 'CLEANING', 'COMPANIONSHIP', 'ERRANDS' or 'OTHER'
  * @param {string} params.urgency 'NORMAL' or 'URGENT'
  * @param {string} [params.onBehalfOfElderId] elder this is posted for (family only)
  * @returns {Promise<object>} the created request; rejects with the axios error

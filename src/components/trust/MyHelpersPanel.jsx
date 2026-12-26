@@ -115,7 +115,7 @@ export default function MyHelpersPanel() {
   // the open segment by name.
   const [query, setQuery] = useState('');
 
-  const { data: breakdown, isLoading, isError, refetch } = useQuery({
+  const { data: breakdown, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['trust-my-score'],
     queryFn: getMyTrustScore,
   });
@@ -149,7 +149,7 @@ export default function MyHelpersPanel() {
   // dialog promises "Nothing is lost", so a trusted friend must not vanish
   // from Trusted Helpers into the other tab.
   const pausedAll = filterBlocked(
-    (connections ?? []).filter((c) => c.status === 'PAUSED' && c.type !== 'PEER'),
+    (connections ?? []).filter((c) => c.status === 'PAUSED' && c.type !== 'PEER' && c.type !== 'FAMILY'),
     blocked,
     (c) => c.otherUserId
   );

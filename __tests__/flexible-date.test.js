@@ -34,3 +34,25 @@ test('impossible dates are named, not accepted', () => {
 test('unreadable input gets the plain-language fix', () => {
   expect(parseFlexibleDate('yesterday').error).toMatch(/couldn't read that date/);
 });
+
+test('months read in French and Tamil, accents typed or not', () => {
+  expect(parseFlexibleDate('14 mai 1953')).toEqual({ value: '1953-05-14' });
+  expect(parseFlexibleDate('1er juin 1953')).toEqual({ value: '1953-06-01' });
+  expect(parseFlexibleDate('14 juillet 1953')).toEqual({ value: '1953-07-14' });
+  expect(parseFlexibleDate('14 août 1953')).toEqual({ value: '1953-08-14' });
+  expect(parseFlexibleDate('14 aou\u0302t 1953')).toEqual({ value: '1953-08-14' });
+  expect(parseFlexibleDate('14 fevrier 1953')).toEqual({ value: '1953-02-14' });
+  expect(parseFlexibleDate('14 ஜூலை 1953')).toEqual({ value: '1953-07-14' });
+  expect(parseFlexibleDate('14 மார்ச் 1953')).toEqual({ value: '1953-03-14' });
+  expect(parseFlexibleDate('14 ஏப்ரல் 1953')).toEqual({ value: '1953-04-14' });
+});
+
+test('a word that is no month is still refused', () => {
+  expect(parseFlexibleDate('14 lundi 1953').error).toMatch(/couldn't read the month/);
+});
+
+test('a date that is the same either way round is accepted', () => {
+  expect(parseFlexibleDate('05/05/1953')).toEqual({ value: '1953-05-05' });
+  expect(parseFlexibleDate('11-11-1950')).toEqual({ value: '1950-11-11' });
+  expect(parseFlexibleDate('13/13/1950').error).toMatch(/does not exist/);
+});

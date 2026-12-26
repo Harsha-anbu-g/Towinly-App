@@ -7,10 +7,10 @@
 // params: a story is the longest thing anyone writes in this app, and losing
 // the tab on a failed save would drop her on the wrong part of her own page.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
 import { Lock, ScrollText } from '../../src/components/icons';
-import { BackHandler, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { listMyConnections } from '../../src/api/connections';
 import { getFamilyLinks } from '../../src/api/family';
 import {
@@ -55,9 +55,10 @@ import {
   TAKE_OUT_OF_BOX,
 } from '../../src/lib/passOnLocks';
 import { objectionableError } from '../../src/lib/contentFilter';
+import { useLeaveQuestion } from '../../src/lib/leaveQuestion';
 import { herFamilyList, peopleSheKnows } from '../../src/lib/passOnPeople';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { tr } from '../../src/i18n';
+import { currentLanguage, tr } from '../../src/i18n';
 
 const TABS = [
   { key: 'stories', get label() { return tr('Story box'); } },
@@ -112,7 +113,7 @@ function NotAWillPrimer() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={NOT_A_WILL.ask}
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => setOpen((o) => !o)}
         style={({ pressed }) => ({
           minHeight: 44,
@@ -233,25 +234,14 @@ export default function PassOn() {
 
   const [writing, setWriting] = useState(null); // { kind, item } while the form is open
   const typed = useRef(false);
-  const goBackRef = useRef(null);
-  // Android's own back button asks the same question as the arrow.
-  useFocusEffect(
-    useCallback(() => {
-      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (!typed.current || !goBackRef.current) return false;
-        goBackRef.current();
-        return true;
-      });
-      return () => sub.remove();
-    }, [])
-  );
+  const goBack = useLeaveQuestion(() => typed.current, () => confirm(leaveWriting()));
   const [saving, setSaving] = useState(false);
   const [settingUp, setSettingUp] = useState(false);
 
   const enabled = !!user;
   // isError + refetch on the content queries (UX-706): a failed load must
   // show LoadError with retry, never "Nothing in your boxes yet".
-  const { data: mine, isLoading, isError: mineFailed, refetch: refetchMine } = useQuery({
+  const { data: mine, isLoading, isLoadingError: mineFailed, refetch: refetchMine } = useQuery({
     queryKey: ['passon-mine'],
     queryFn: getMyPassOnItems,
     enabled,
@@ -259,26 +249,26 @@ export default function PassOn() {
   // The two lists this page borrows from other features carry the same rule:
   // an empty array from a dropped fetch must never be read back to her as
   // "there is nobody" (UX-706, same as the content queries above).
-  const { data: links, isError: linksFailed, refetch: refetchLinks } = useQuery({
+  const { data: links, isLoadingError: linksFailed, refetch: refetchLinks } = useQuery({
     queryKey: ['family-links'],
     queryFn: getFamilyLinks,
     enabled,
   });
   const {
     data: connections,
-    isError: connectionsFailed,
+    isLoadingError: connectionsFailed,
     refetch: refetchConnections,
   } = useQuery({
     queryKey: ['connections'],
     queryFn: listMyConnections,
     enabled,
   });
-  const { data: setup, isLoading: setupLoading, isError: setupFailed, refetch: refetchSetup } = useQuery({
-    queryKey: ['passon-setup'],
+  const { data: setup, isLoading: setupLoading, isLoadingError: setupFailed, refetch: refetchSetup } = useQuery({
+    queryKey: ['passon-setup', currentLanguage()],
     queryFn: getPassOnSetup,
     enabled,
   });
-  const { data: keyholders, isError: keysFailed, refetch: refetchKeys } = useQuery({
+  const { data: keyholders, isLoadingError: keysFailed, refetch: refetchKeys } = useQuery({
     queryKey: ['passon-keyholders'],
     // Same guard as the sealed box below, and for the same reason: a captive
     // portal on public wifi answers 200 with an HTML page, so axios hands back
@@ -292,7 +282,7 @@ export default function PassOn() {
   });
   const {
     data: sealedItems,
-    isError: sealedFailed,
+    isLoadingError: sealedFailed,
     refetch: refetchSealed,
   } = useQuery({
     queryKey: ['passon-sealed'],
@@ -317,6 +307,8 @@ export default function PassOn() {
   const people = peopleSheKnows(links?.activeLinks, connections);
   const family = herFamilyList(links?.activeLinks);
   const keys = Array.isArray(keyholders) ? keyholders : [];
+  const boxNotSetUp = Boolean(setup) && !setup.armed;
+  const holdsLetters = letters.some((l) => l.releaseWhen && l.releaseWhen !== 'NOW');
 
   // Failed AND nothing to show. A list left over from an earlier success is
   // still true, and replacing it with an error would take away the letter she
@@ -332,7 +324,7 @@ export default function PassOn() {
 
   const reload = () =>
     Promise.all(
-      ['passon-mine', 'passon-setup', 'passon-keyholders', 'passon-sealed'].map((key) =>
+      ['passon-mine', 'passon-setup', 'passon-keyholders', 'passon-sealed', 'passon-sheet'].map((key) =>
         queryClient.invalidateQueries({ queryKey: [key] })
       )
     );
@@ -346,12 +338,9 @@ export default function PassOn() {
     setWriting(null);
   };
 
-  const goBack = async () => {
-    if (!(await okToLeave())) return;
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
+  const cancelWriting = async () => {
+    if (await okToLeave()) closeWriter();
   };
-  goBackRef.current = goBack;
 
   const changeTab = async (next) => {
     if (next === tab) return;
@@ -380,7 +369,7 @@ export default function PassOn() {
     }
     // "Anyone" is the only audience that reaches people she has never met, so
     // it is the only one worth stopping for.
-    if (payload.audience === 'EVERYONE' && !writing?.item) {
+    if (payload.audience === 'EVERYONE' && writing?.item?.audience !== 'EVERYONE') {
       const ok = await confirm({
         title: ANYONE_CHECK.title,
         message: ANYONE_CHECK.message,
@@ -490,7 +479,9 @@ export default function PassOn() {
   async function undo() {
     const ok = await confirm({
       title: SETUP.settling.confirmTitle,
-      message: SETUP.settling.confirmMessage,
+      message: holdsLetters
+        ? `${SETUP.settling.confirmMessage} ${SETUP.settling.heldLetters}`
+        : SETUP.settling.confirmMessage,
       confirmLabel: SETUP.settling.confirmYes,
       cancelLabel: SETUP.settling.confirmNo,
     });
@@ -532,10 +523,12 @@ export default function PassOn() {
               kind="STORY"
               initial={writing.item}
               people={people}
+              peopleFailed={peopleUnknown}
+              onRetryPeople={retryPeople}
               saving={saving}
               onTyped={markTyped}
               onSave={save}
-              onCancel={closeWriter}
+              onCancel={cancelWriting}
             />
           ) : (
             <Button
@@ -586,6 +579,8 @@ export default function PassOn() {
               kind="LETTER"
               initial={writing.item}
               people={people}
+              peopleFailed={peopleUnknown}
+              onRetryPeople={retryPeople}
               // Her Keyholders and her quorum live on the Sealed box tab, and
               // without them nobody could ever ask for a held letter to be
               // opened. Same state the tab itself reads, fetched once.
@@ -593,7 +588,7 @@ export default function PassOn() {
               saving={saving}
               onTyped={markTyped}
               onSave={save}
-              onCancel={closeWriter}
+              onCancel={cancelWriting}
               onGoToSealedBox={() => changeTab('sealed')}
             />
           ) : peopleUnknown ? (
@@ -619,6 +614,7 @@ export default function PassOn() {
             <PassOnItemCard
               key={item.id}
               item={item}
+              boxNotSetUp={boxNotSetUp}
               onChange={(l) => openWriter('LETTER', l)}
               onRemove={remove}
             />
@@ -647,6 +643,10 @@ export default function PassOn() {
               // Step one would otherwise say "You need at least three people
               // on your family list first" to an elder who has five.
               <LoadError what={tr('your family list')} onRetry={refetchLinks} />
+            ) : setup.armed && keysUnknown ? (
+              <LoadError what={tr('your keyholders')} onRetry={refetchKeys} />
+            ) : !links || (setup.armed && !keyholders) ? (
+              <SkeletonCard lines={3} />
             ) : (
               <SealedSetup
                 family={family}
@@ -663,7 +663,7 @@ export default function PassOn() {
 
           {/* What is inside comes before who can open it one day — she reads
               down from her own things to the arrangement around them. */}
-          {!settingUp && setup?.armed ? (
+          {!settingUp && setup && (setup.armed || sealedUnknown || sealedItems?.length > 0) ? (
             sealedUnknown ? (
               // A first-load failure (nothing cached) says so honestly; a
               // failed refetch with a good list still on hand keeps the list.
@@ -671,11 +671,13 @@ export default function PassOn() {
             ) : (
               <SealedItems
                 items={sealedItems}
+                canAdd={setup.armed}
                 saving={saving}
-                releaseContactEmail={setup?.releaseContactEmail}
+                releaseContactEmail={setup.releaseContactEmail}
                 onAdd={addSealed}
                 onTyped={markTyped}
                 onStopped={closeWriter}
+                okToCancel={okToLeave}
                 onRemove={removeSealed}
                 onReveal={openSealed}
               />

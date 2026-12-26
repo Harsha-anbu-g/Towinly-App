@@ -96,29 +96,25 @@ describe('computeAge (ported verbatim from web Streaks.jsx)', () => {
     expect(computeAge(undefined)).toBeNull();
   });
 
-  // Expectations below carry the website's own parsing quirk, kept verbatim:
-  // new Date('1950-04-15') is UTC midnight, and the local getters on a machine
-  // west of UTC (this one: America/New_York) see the evening BEFORE — so the
-  // breakdown counts from the previous local day, exactly as the web page does.
+  // A birthday is a day on the calendar, whatever the phone's time zone.
   test('plain years/months/days split', () => {
     const age = computeAge('1950-04-15', new Date(2026, 8, 4)); // 4 Sep 2026 local
     expect(age.years).toBe(76);
     expect(age.months).toBe(4);
-    expect(age.days).toBe(21);
-    // 1950-04-15T00:00Z → 2026-09-04 local midnight (04:00Z) floors to 27901.
+    expect(age.days).toBe(20);
     expect(age.totalDays).toBe(27901);
   });
 
   test('borrows days from the previous month and months from the year', () => {
-    // Local dob reads Sep 29; day borrow pulls in August's 31 days, month
+    // The day borrow pulls in August's 31 days, the month
     // borrow rolls the year: 75 years, 11 months.
     const age = computeAge('1950-09-30', new Date(2026, 8, 4));
-    expect(age).toMatchObject({ years: 75, months: 11, days: 6 });
+    expect(age).toMatchObject({ years: 75, months: 11, days: 5 });
   });
 
   test('a year and a bit', () => {
     const age = computeAge('2025-09-03', new Date(2026, 8, 4));
-    expect(age).toMatchObject({ years: 1, months: 0, days: 2 });
+    expect(age).toMatchObject({ years: 1, months: 0, days: 1 });
   });
 });
 
@@ -140,6 +136,15 @@ describe('Best streak line (web StreakCard.jsx)', () => {
     routeGet({ '/streaks/me': streakWith(1), '/family/links': { activeLinks: [] } });
     const r = await wrap(<CheckinCard />);
     await waitFor(() => expect(r.getByText(/Best streak: 1 day$/)).toBeTruthy());
+  });
+
+  test('the first check-in of the day shows as done, though the server answers that it was not done before', async () => {
+    routeGet({ '/streaks/me': { ...streakWith(5), alreadyCheckedIn: false }, '/family/links': { activeLinks: [] } });
+    api.post.mockResolvedValueOnce({ data: { ...streakWith(5), currentStreak: 4, alreadyCheckedIn: false } });
+    const r = await wrap(<CheckinCard />);
+    await fireEvent.press(await r.findByRole('button', { name: /here today/ }));
+    await waitFor(() => expect(r.getByTestId('checkin-done-mark')).toBeTruthy());
+    expect(r.queryByRole('button', { name: /here today/ })).toBeNull();
   });
 
   test('absent when there is no streak history yet', async () => {

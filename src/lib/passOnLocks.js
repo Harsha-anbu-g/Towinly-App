@@ -106,6 +106,7 @@ export const LETTERS = {
   get readableNow() { return tr('They can read this now'); },
   /** "Held", never "locked"/"pending" — a word she can read without flinching. */
   get heldUntilGone() { return tr('Held until after you are gone'); },
+  get heldWithoutBox() { return tr('This letter will not be passed on until you set up your Sealed box.'); },
   get noneToWriteTo() { return tr('There is nobody to write to yet. Add someone to your family list, or build up trust with a helper, and they will appear here.'); },
 
   get whenPrompt() { return tr('When can they read it?'); },
@@ -137,8 +138,8 @@ export const SEALED_BOX = {
       tr('It is scrambled before we save it, and the key that unscrambles it is not kept anywhere near '
         + 'it. If someone stole our records, they could not read a word of what you wrote. If someone '
         + 'broke into the company itself, they could. We are not going to tell you otherwise.'),
-      tr('Only you can open your box. Every single time it is opened we write down when, and you can '
-        + 'see that list.'),
+      tr('Only you can open your box. Every single time it is opened we write down when. That list is '
+        + 'in the copy of your data, which you can ask for in the phone app.'),
       tr('You can never be shut out of your own box. If you forget your password you reset it the way '
         + 'you always do, and your box is still there.'),
     ];
@@ -164,7 +165,7 @@ export const SETUP = {
   get start() { return tr('Set this up'); },
   step: (n, of) => tr('Step {n} of {of}', { n, of }),
   get back() { return tr('Go back'); },
-  next: 'Next',
+  get next() { return tr('Next'); },
   get finish() { return tr('Finish setting this up'); },
   get cancel() { return tr('Not now'); },
 
@@ -199,10 +200,12 @@ export const SETUP = {
   settling: {
     get title() { return tr('Your box is set up.'); },
     body: (names) =>
-      tr('Nothing can be opened by anyone but you. We will check with you once more in seven days before this is settled, and we have written to {names} to ask if they will hold a key.', { names }),
+      tr('Nothing can be opened by anyone but you. You have seven days to undo this. We have written to {names} to ask if they will hold a key.', { names }),
+    get nobody() { return tr('Nothing can be opened by anyone but you. You have seven days to undo this. Nobody is holding a key right now. You can choose other people below.'); },
     get undo() { return tr('If this was not your idea, undo it'); },
     get confirmTitle() { return tr('Undo the whole setup?'); },
     get confirmMessage() { return tr('Your box stays exactly as it is, and everything you wrote stays where it is. The people you asked will stop being asked, and nobody is told you did this.'); },
+    get heldLetters() { return tr('Letters held until after you are gone will not be passed on unless you set this up again.'); },
     get confirmYes() { return tr('Yes, undo it'); },
     get confirmNo() { return tr('Leave it as it is'); },
     get undone() { return tr('That is undone. Nobody is holding a key.'); },
@@ -217,15 +220,15 @@ export const SETUP = {
     waiting: (name) => tr('{name} has not answered yet', { name }),
     saidNo: (name) => tr('{name} said no', { name }),
     steppedBack: (name) => tr('{name} is no longer holding a key', { name }),
-    change: 'Change',
+    get change() { return tr('Change'); },
   },
 };
 
 /** The one readable thing about a sealed item. Keyed by the server's SealedKind. */
 export const SEALED_KINDS = {
-  MONEY: 'Money',
-  PASSWORDS: 'Passwords',
-  PAPERS: 'Papers',
+  get MONEY() { return tr('Money'); },
+  get PASSWORDS() { return tr('Passwords'); },
+  get PAPERS() { return tr('Papers'); },
   get OTHER() { return tr('Something else'); },
 };
 
@@ -241,16 +244,16 @@ export const SEALED_ITEMS = {
       : tr('Your box is shut. {count} things are inside. Nobody can see them but you.', { count }),
   get nothingInside() { return tr('Your box is shut. There is nothing in it yet. Nobody can see what you put in but you.'); },
 
-  locked: 'Locked',
-  unlocked: 'Open',
+  get locked() { return tr('Locked'); },
+  get unlocked() { return tr('Open'); },
   get see() { return tr('See this'); },
-  remove: 'Delete',
+  get remove() { return tr('Delete'); },
 
   /** The inline row. Not a dialog: she is looking at the card she asked about. */
   get askPassword() { return tr('Type your password to see this.'); },
   get passwordLabel() { return tr('Your password'); },
   get show() { return tr('Show it to me'); },
-  showing: 'Opening…',
+  get showing() { return tr('Opening…'); },
   get neverMind() { return tr('Never mind'); },
   /** On a shared family laptop, putting it away matters as much as opening it. */
   get hide() { return tr('Hide this again'); },
@@ -265,7 +268,7 @@ export const SEALED_ITEMS = {
   get kindPrompt() { return tr('What kind of thing is it?'); },
   get save() { return tr('Lock this away'); },
   get saving() { return tr('Locking it away…'); },
-  cancel: 'Cancel',
+  get cancel() { return tr('Cancel'); },
   get saved() { return tr('That is locked away.'); },
   get needsName() { return tr('Please give it a name.'); },
   get needsBody() { return tr('Please write something before you save it.'); },
@@ -278,11 +281,13 @@ export const SEALED_ITEMS = {
 /**
  * The refusal after a password change. The sentence itself is the server's —
  * it carries the real date the freeze lifts, so it is rendered exactly as it
- * arrives and never rebuilt here. `prefix` only decides whether to add the
- * contact line under it.
+ * arrives and never rebuilt here. `matches` reads its opening, in English or in
+ * the reader's language, and only decides whether to add the contact line under it.
  */
 export const FROZEN = {
-  get prefix() { return tr('You changed your password recently.'); },
+  matches: (sentence) =>
+    sentence.startsWith('You changed your password recently.') ||
+    sentence.startsWith(tr('You changed your password recently.')),
   tellUs: (email) => (email ? writeToUs(email) : RELEASE_CONTACT.notSetYet),
 };
 
@@ -398,7 +403,7 @@ export const FROM_PAGE = {
   get failed() { return tr('We could not open that page.'); },
   get back() { return tr('Go back'); },
   linkFromProfile: (name) => tr('What {name} passes on', { name }),
-  get linkBlurb() { return tr('Her stories, and any letter she wrote to you.'); },
+  get linkBlurb() { return tr('Their stories, and any letter they wrote to you.'); },
 };
 
 /**
@@ -440,6 +445,18 @@ export const KEYHOLDER_ASK = {
   get failed() { return tr('We could not send your answer. Please try again.'); },
   accepted: (name) => tr('Thank you. {name} will see that you said yes.', { name }),
   get declined() { return tr('That is fine. Nothing more is needed from you.'); },
+};
+
+/** The quiet way back for somebody who said yes to holding a key. */
+export const KEY_I_HOLD = {
+  line: (name) => tr('You hold a key for {name}.', { name }),
+  get button() { return tr('Give the key back'); },
+  get title() { return tr('Give the key back?'); },
+  message: (name) => tr('{name} will see that you no longer hold a key.', { name }),
+  get confirm() { return tr('Give it back'); },
+  get cancel() { return tr('Keep the key'); },
+  done: (name) => tr('You no longer hold a key for {name}.', { name }),
+  get failed() { return tr('Could not do that right now. Please try again.'); },
 };
 
 /** Taking something down is permanent, so it is asked for in plain words. */

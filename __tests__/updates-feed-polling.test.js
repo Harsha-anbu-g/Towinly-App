@@ -46,7 +46,7 @@ afterEach(() => jest.useRealTimers());
 test('Home on screen refreshes each source once a minute', async () => {
   await mount(true);
   const sources = calls();
-  expect(sources).toBe(5);
+  expect(sources).toBe(6);
   await minutesLater(10);
   expect(calls()).toBe(sources * 11);
 });

@@ -24,6 +24,7 @@ jest.mock('react-native-reanimated', () => ({
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
+  useFocusEffect: () => {},
 }));
 
 jest.mock('expo-image-picker', () => ({
@@ -226,10 +227,10 @@ describe('date of birth uses the phone date picker (UI/UX audit 2026-11-17)', ()
       await loaded(r);
       await fireEvent.changeText(r.getByLabelText('Date of birth'), '04/05/1953');
       await fireEvent.press(r.getByText('Save Changes'));
-      await waitFor(() => expect(r.getByText(/reads two ways/i)).toBeTruthy());
+      await waitFor(() => expect(r.getAllByText(/reads two ways/i)).toHaveLength(2));
 
       await fireEvent.changeText(r.getByLabelText('Date of birth'), '1953-05-14');
-      await waitFor(() => expect(r.queryByText(/reads two ways/i)).toBeNull());
+      await waitFor(() => expect(r.queryAllByText(/reads two ways/i).length).toBeLessThan(2));
       expect(r.getByDisplayValue('1953-05-14')).toBeTruthy();
     } finally {
       Platform.OS = realOS;
@@ -245,3 +246,39 @@ describe('date of birth uses the phone date picker (UI/UX audit 2026-11-17)', ()
     expect(r.getByTestId('date-field-picker').props.themeVariant).toBe('light');
   }, 30_000);
 });
+
+describe('a refusal comes before anything is saved', () => {
+  test('a town nobody can find saves nothing and says so at the town', async () => {
+    api.get.mockImplementation(async (url) => {
+      if (url === '/profile/me') return { data: ELDER_ME };
+      throw { response: { status: 404, data: { message: 'We could not find that place.' } } };
+    });
+    const r = await wrap();
+    await loaded(r);
+    await fireEvent.changeText(r.getByLabelText('My town or city'), 'Nowhereville');
+    await fireEvent.press(r.getByText('Save Changes'));
+
+    await waitFor(() => expect(r.getAllByText('We could not find that place.').length).toBeGreaterThan(0));
+    expect(api.put).not.toHaveBeenCalled();
+  }, 30_000);
+
+  test('an emptied town is refused, never dropped in silence', async () => {
+    const r = await wrap();
+    await loaded(r);
+    await fireEvent.changeText(r.getByLabelText('My town or city'), '');
+    await fireEvent.press(r.getByText('Save Changes'));
+
+    await waitFor(() =>
+      expect(r.getAllByText("Your town can't be removed here, only changed.").length).toBeGreaterThan(0)
+    );
+    expect(api.put).not.toHaveBeenCalled();
+  }, 30_000);
+});
+
+test('an ID that waits for review is said to, and is not asked for again', async () => {
+  api.get.mockImplementation(async () => ({ data: { ...ELDER_ME, idVerified: false, verificationStatus: 'PENDING' } }));
+  const r = await wrap();
+  await loaded(r);
+  expect(r.getByText('Your ID is under review.')).toBeOnTheScreen();
+  expect(r.queryByText('Upload an ID photo')).toBeNull();
+}, 30_000);

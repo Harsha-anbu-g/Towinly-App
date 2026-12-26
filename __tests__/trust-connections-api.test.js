@@ -63,7 +63,7 @@ test('listMyHelpRequests reads /needs/mine and keeps the page shape', async () =
 
   const result = await listMyHelpRequests();
 
-  expect(api.get).toHaveBeenCalledWith('/needs/mine');
+  expect(api.get).toHaveBeenCalledWith('/needs/mine?size=50');
   expect(result).toEqual(page);
 });
 

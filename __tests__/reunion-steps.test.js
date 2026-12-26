@@ -38,7 +38,10 @@ test('finding moves on only by the elder, and only with someone coming', () => {
 
 test('the plan moves on only by the elder, once a day and a place are set', () => {
   expect(nextAction({ step: 'PLAN', plannedOn: 'Sunday', venue: '' }, 'ELDER').enabled).toBe(false);
-  const ready = nextAction({ step: 'PLAN', plannedOn: 'Sunday', venue: 'The park' }, 'ELDER');
+  const nobody = nextAction({ step: 'PLAN', plannedOn: 'Sunday', venue: 'The park', comingCount: 0 }, 'ELDER');
+  expect(nobody.enabled).toBe(false);
+  expect(nobody.reason).toBe('At least one guest needs to be coming first.');
+  const ready = nextAction({ step: 'PLAN', plannedOn: 'Sunday', venue: 'The park', comingCount: 1 }, 'ELDER');
   expect(ready.enabled).toBe(true);
   expect(ready.label).toBe('Approve the plan');
   expect(nextAction({ step: 'PLAN', plannedOn: 'Sunday', venue: 'The park' }, 'ORGANISER').show).toBe(false);

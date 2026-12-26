@@ -181,15 +181,15 @@ describe('DEEP-14 family controls: a dropped /connections is not "no friendships
     ).toBeNull();
   });
 
-  test('Act for me: the same failure does not become "Share a friendship first"', async () => {
+  test('Act for me: the same failure still shows what each person may do', async () => {
     stubFamily();
     const r = await wrap(<MyFamilyScreen />);
     await r.findByText(loadErrorFor('your friendships'));
 
     await fireEvent.press(r.getByText('Act for me'));
 
-    r.getByText(loadErrorFor('your friendships'));
-    expect(r.queryByText('Share a friendship first')).toBeNull();
+    expect(r.getAllByText('Ask for help for you').length).toBeGreaterThan(0);
+    expect(r.queryByText(/only work for a friendship you share/)).toBeNull();
   });
 });
 

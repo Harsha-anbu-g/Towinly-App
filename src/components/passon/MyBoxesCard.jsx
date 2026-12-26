@@ -16,6 +16,7 @@ import { Text, View } from 'react-native';
 import { getPassOnSetup, getMyPassOnItems } from '../../api/passon';
 import { MY_BOXES } from '../../lib/passOnLocks';
 import { useAuth } from '../../context/AuthContext';
+import { currentLanguage } from '../../i18n';
 import { useTheme } from '../../theme/ThemeContext';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
@@ -39,7 +40,7 @@ export default function MyBoxesCard() {
     enabled: canPassOn,
   });
   const { data: setup } = useQuery({
-    queryKey: ['passon-setup'],
+    queryKey: ['passon-setup', currentLanguage()],
     queryFn: getPassOnSetup,
     enabled: canPassOn,
   });

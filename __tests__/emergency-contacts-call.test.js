@@ -16,6 +16,10 @@ import { ToastProvider } from '../src/context/ToastContext';
 import api from '../src/api/client';
 import EmergencyContacts from '../app/emergency-contacts';
 
+jest.mock('../src/context/AuthContext', () => ({
+  useAuth: () => ({ user: { role: 'ELDER', userId: 'u1' }, booted: true }),
+}));
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: () => {},

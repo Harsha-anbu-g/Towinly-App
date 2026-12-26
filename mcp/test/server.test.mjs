@@ -68,6 +68,15 @@ test('an object-shaped write sends the documented body', async () => {
   assert.equal(res.structuredContent.id, 'n1');
 });
 
+test('a write with nothing to send is never sent as a web form', async () => {
+  const { client, fake } = await connect();
+  fake.reply(200, { token: 't1' });
+  await client.callTool({ name: 'towinly_apply_to_help_request', arguments: { needId: 'n1', confirm: true } });
+  assert.equal(fake.calls[1].method, 'post');
+  assert.equal(fake.calls[1].data, undefined);
+  assert.equal(fake.calls[1].headers.getContentType(), 'application/json');
+});
+
 test('a 409 comes back as isError with the server words', async () => {
   const { client, fake } = await connect();
   fake.reply(200, { token: 't1' });
@@ -164,9 +173,28 @@ test('error sentences by status, and plain validation errors as written', () => 
   assert.match(errorText({}), /could not be reached/);
   assert.match(errorText({ response: { status: 401 } }), /Sign-in failed/);
   assert.match(errorText({ response: { status: 403 } }), /verify your email/);
+  assert.equal(errorText({ response: { status: 403, data: { message: 'You are not in this chat.' } } }), 'You are not in this chat.');
+  assert.equal(errorText({ response: { status: 504, data: { message: 'Your SOS may already have been sent.' } } }), 'Your SOS may already have been sent.');
+  assert.match(errorText({ response: { status: 502, data: '<html>' } }), /Towinly's side/);
   assert.match(errorText({ response: { status: 503 } }), /Towinly's side/);
   assert.equal(errorText({ response: { status: 400, data: { message: 'Title is required.' } } }), 'Title is required.');
   assert.equal(errorText(new Error('sendMessage needs content')), 'sendMessage needs content');
+});
+
+test('a change whose answer got lost is never called a failure', () => {
+  const tool = 'towinly_post_help_request';
+  assert.match(errorText({ code: 'ECONNABORTED' }, tool, true), /may already have been saved/);
+  assert.match(errorText({ response: { status: 504, data: '<html>' } }, tool, true), /may already have been saved/);
+  assert.match(errorText({ code: 'ECONNREFUSED' }, tool, true), /could not be reached/);
+  assert.match(errorText({ code: 'ECONNABORTED' }, tool, false), /could not be reached/);
+  assert.equal(errorText({ response: { status: 400, data: { message: 'Title is required.' } } }, tool, true), 'Title is required.');
+});
+
+test('an SOS with no answer never says to try again', () => {
+  const sos = 'towinly_send_sos';
+  assert.match(errorText({}, sos), /may already have been sent.*call/);
+  assert.match(errorText({ response: { status: 504, data: '<html>' } }, sos), /may already have been sent/);
+  assert.match(errorText({ response: { status: 503 } }, sos), /call your contacts directly/);
 });
 
 test('describeTool appends the safety note and the prose field list only where they exist', () => {

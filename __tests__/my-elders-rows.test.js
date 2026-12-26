@@ -120,7 +120,7 @@ test('the elder\'s page shows the ladder, the reason, and the family together', 
   await r.findByText(`Helping with “Weekly grocery run” · since ${since('2026-08-25T13:01:16')}`);
   r.getByText("Margaret's family");
   r.getByText(/Sarah/);
-  r.getByLabelText('Open the family group');
+  expect(r.queryByLabelText('Open the family group')).toBeNull(); // stage 3: it opens at the first meeting
   r.getByLabelText('Message');
   r.getByText('Margaret starts each trust step. You\'ll get a tap here to accept.');
   expect(r.getAllByLabelText(/Trust ladder/)).toHaveLength(1);

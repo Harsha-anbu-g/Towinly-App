@@ -1,6 +1,6 @@
 // "Send me a copy of my data", made real.
 //
-// GET /account/export returns everything Towinly holds about a person IN THE
+// GET /account/export returns a person's own information IN THE
 // RESPONSE BODY (ToWin/backend AccountService.exportUserData). Nothing anywhere
 // sends it on by email. profile.jsx used to await that call, discard the body
 // and toast "check your email", so a person asked for her information and
@@ -31,7 +31,7 @@ export const MY_DATA = {
 
   get lead() {
     return tr(
-      'This is everything Towinly holds about you on the day it was made. Keep it somewhere '
+      'This is a copy of your information on the day it was made. Keep it somewhere '
       + 'safe. Towinly does not keep a copy of this file for you.'
     );
   },
@@ -54,9 +54,8 @@ export const MY_DATA = {
    */
   get sealedBoxNote() {
     return tr(
-      'What is inside these is not in this file. Towinly locks your Sealed box with your '
-      + 'password and cannot read it, so it cannot copy it out for you. To keep what is inside, '
-      + 'open your Sealed box and save each thing yourself.'
+      'What is inside these is not in this file, because anyone who got hold of the file could read '
+      + 'it. To keep what is inside, open your Sealed box and save each thing yourself.'
     );
   },
 
@@ -136,10 +135,20 @@ export async function saveMyDataCopy(body, { madeOn } = {}) {
  * written out under the server's own name rather than dropped.
  */
 const HEADINGS = {
+  get aboutThisFile() { return tr('About this file'); },
   get account() { return tr('Your account'); },
   get elderProfile() { return tr('Your profile'); },
   get helperProfile() { return tr('Your helper profile'); },
   get needsPosted() { return tr('The help you asked for'); },
+  get offersYouMade() { return tr('The help you offered'); },
+  get trustSteps() { return tr('Your trust steps'); },
+  get messagesYouSent() { return tr('Messages you sent'); },
+  get reunions() { return tr('Your reunions'); },
+  get reunionsYouPlan() { return tr('Reunions you plan for somebody'); },
+  get peopleYouBlocked() { return tr('People you blocked'); },
+  get reportsYouSent() { return tr('Reports you sent'); },
+  get dailyCheckIn() { return tr('Your daily check-in'); },
+  get familyFriends() { return tr("What you chose about your parent's friendships"); },
   get reviewsGiven() { return tr('Reviews you wrote'); },
   get reviewsReceived() { return tr('Reviews people wrote about you'); },
   get emergencyContacts() { return tr('Your emergency contacts'); },

@@ -15,7 +15,8 @@ export async function listMyConnections() {
 }
 
 /**
- * Elders near the signed-in helper who could use company, closest first,
+ * Elders near the signed-in helper who could use company: new people first,
+ * closest first, then people the helper already knows,
  * as GET /discover/elders returns them. The distance goes on the wire —
  * without it the backend caps the search at its own 10 km default.
  * @param {number} radiusKm how far to look, in kilometres
@@ -27,8 +28,8 @@ export async function discoverElders(radiusKm) {
 }
 
 /**
- * Helpers near the signed-in elder, closest first, as GET /discover/helpers
- * returns them. The distance goes on the wire — without it the backend caps
+ * Helpers near the signed-in elder: new people first, closest first, then
+ * people the elder already knows, as GET /discover/helpers returns them. The distance goes on the wire — without it the backend caps
  * the search at its own 10 km default.
  * @param {number} radiusKm how far to look, in kilometres
  * @returns {Promise<Array<object>>} rejects with the axios error

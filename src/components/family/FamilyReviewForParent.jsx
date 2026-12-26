@@ -8,7 +8,7 @@
 // friendship, exactly as it does for the parent themselves.
 import { useMutation } from '@tanstack/react-query';
 import { Star } from '../icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { postReview } from '../../api/reviews';
 import { useToast } from '../../context/ToastContext';
@@ -55,7 +55,7 @@ function StarPicker({ question, value, onChange }) {
   );
 }
 
-export default function FamilyReviewForParent({ helper, elderId, elderName }) {
+export default function FamilyReviewForParent({ helper, elderId, elderName, onWriting }) {
   const { t, spacing, radius, type } = useTheme();
   const { showToast } = useToast();
   const [open, setOpen] = useState(false);
@@ -68,6 +68,13 @@ export default function FamilyReviewForParent({ helper, elderId, elderName }) {
   // (HARD-113). Its own state, because it belongs under the field it is about
   // rather than in the card's server-error slot.
   const [commentError, setCommentError] = useState('');
+
+  const isWriting = open && Boolean(comment.trim());
+  const reviewId = helper?.helperUserId;
+  useEffect(() => {
+    onWriting?.(isWriting, reviewId);
+    return () => onWriting?.(false, reviewId);
+  }, [isWriting, onWriting, reviewId]);
 
   const parent = elderName || tr('your parent');
   const firstName = (helper?.helperName || 'them').split(' ')[0];
@@ -174,7 +181,8 @@ export default function FamilyReviewForParent({ helper, elderId, elderName }) {
       ) : null}
 
       <Text style={{ fontSize: type.meta, color: t.trustGold, lineHeight: 20 }}>
-        {tr("This is saved as {parent}'s review, with your name on it as the person who wrote it.", { parent })}
+        {tr("This is saved as {parent}'s review, with your name on it as the person who wrote it.", { parent })}{' '}
+        {tr('It replaces any review {parent} already wrote about {firstName}.', { parent, firstName })}
       </Text>
 
       <View style={{ flexDirection: 'row', gap: spacing[3] }}>

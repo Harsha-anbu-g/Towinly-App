@@ -143,21 +143,24 @@ export async function setReunionPlan({ reunionId, plannedOn, venue, rides, food,
 
 /**
  * One step forward. Finding to the plan and the plan to the day are the
- * elder's alone, each with its condition (someone coming; a day and a place).
- * The day to the send-off is either side's.
- * @param {string} reunionId the reunion
- * @param {string} [from] the step the person is looking at; if the reunion has already moved on, nothing changes
+ * elder's alone, each with its condition (someone coming; for the plan, a day
+ * and a place too). The day to the send-off is either side's.
+ * @param {object} params
+ * @param {string} params.reunionId the reunion
+ * @param {string} [params.from] the step the person is looking at; if the reunion has already moved on, nothing changes
+ * @param {string} [params.plannedOn] when approving the plan, the day the elder read; refused if it has changed since
+ * @param {string} [params.venue] when approving the plan, the place the elder read; refused if it has changed since
  * @returns {Promise<object>} the reunion on its next step; rejects with the axios error
  */
-export async function advanceReunion(reunionId, from) {
+export async function advanceReunion({ reunionId, from, plannedOn, venue } = {}) {
   needId(reunionId, 'reunionId', 'advanceReunion');
-  const res = await api.post(`/reunions/${reunionId}/advance`, null, { params: { from } });
+  const res = await api.post(`/reunions/${reunionId}/advance`, null, { params: { from, plannedOn, venue } });
   return res?.data;
 }
 
 /**
- * Step 5, the day: check a guest in as they arrive. Only a guest who said
- * they are coming can be checked in.
+ * Steps 5 and 6, the day and the send-off: check a guest in as they arrive.
+ * Only a guest who said they are coming can be checked in.
  * @param {object} params
  * @param {string} params.reunionId the reunion
  * @param {string} params.guestId the guest who arrived
@@ -167,6 +170,21 @@ export async function checkInReunionGuest({ reunionId, guestId } = {}) {
   needId(reunionId, 'reunionId', 'checkInReunionGuest');
   needId(guestId, 'guestId', 'checkInReunionGuest');
   const res = await api.post(`/reunions/${reunionId}/guests/${guestId}/arrived`);
+  return res?.data;
+}
+
+/**
+ * Steps 5 and 6, take back an arrival that was marked by mistake. Refused once
+ * the guest is confirmed home.
+ * @param {object} params
+ * @param {string} params.reunionId the reunion
+ * @param {string} params.guestId the guest who has not arrived after all
+ * @returns {Promise<object>} the reunion; rejects with the axios error
+ */
+export async function undoReunionGuestArrival({ reunionId, guestId } = {}) {
+  needId(reunionId, 'reunionId', 'undoReunionGuestArrival');
+  needId(guestId, 'guestId', 'undoReunionGuestArrival');
+  const res = await api.delete(`/reunions/${reunionId}/guests/${guestId}/arrived`);
   return res?.data;
 }
 
@@ -185,8 +203,9 @@ export async function confirmReunionGuestHome({ reunionId, guestId } = {}) {
 }
 
 /**
- * Step 6, close the reunion once every guest who came is home, with the
- * thank-you that goes to each of them. Refused while anyone is still out.
+ * Step 6, close the reunion once every guest who came is home. The thank-you
+ * is kept with the reunion; it is not sent to the guests. Refused while anyone
+ * is still out.
  * @param {object} params
  * @param {string} params.reunionId the reunion
  * @param {string} [params.thankYou] the thank-you, in the elder's or organiser's words

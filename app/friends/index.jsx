@@ -39,12 +39,12 @@ import { tr } from '../../src/i18n';
 // client-side by their distanceKm (the discover API returns everyone nearby).
 const RADIUS_STEPS = [5, 10, 25, 50, 100];
 
-function TonalChip({ label, onPress, neutral = false }) {
+function TonalChip({ label, accessibilityLabel = label, onPress, neutral = false }) {
   const { t, radius, type } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       disabled={!onPress}
       // Normal-density chip (owner call 2026-08-17), matching the kit's
@@ -115,7 +115,7 @@ const PersonRow = memo(function PersonRow({ person, trailing, onPress, divider =
           <Text style={{ color: t.inkSlate }}>
             {Number.isFinite(person.distanceKm) && person.distanceKm >= 1
               ? tr(' · {toFixed} km away', { toFixed: person.distanceKm.toFixed(0) })
-              : Number.isFinite(person.distanceKm)
+              : person.distanceKm > 0 || (person.distanceKm === 0 && !person.city)
                 ? tr(' · in your area')
                 : person.city
                   ? ` · ${person.city}`
@@ -163,11 +163,13 @@ const FindRow = memo(function FindRow({
           // offer a control whose only outcome is an error).
           <TonalChip
             label={accepting ? tr('Accepting…') : tr('Accept')}
+            accessibilityLabel={tr('Accept {name}', { name: person.name })}
             onPress={busy ? undefined : () => onAcceptInvite(person)}
           />
         ) : status === 'unknown' ? null : (
           <TonalChip
             label={sending ? tr('Sending…') : tr('Connect')}
+            accessibilityLabel={`${tr('Connect')}, ${person.name}`}
             // A sent request can't be withdrawn (backend has no cancel), so a
             // mis-tap must not send one — onConnect confirms first (HCI rule 5,
             // error prevention). While any request is in flight there is no
@@ -213,6 +215,7 @@ const InviteCard = memo(function InviteCard({
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
         <Button
           title={tr('Accept')}
+          accessibilityLabel={tr('Accept {name}', { name: conn.otherUserName })}
           variant="secondary"
           loading={acceptPending}
           disabled={disabled}
@@ -221,6 +224,7 @@ const InviteCard = memo(function InviteCard({
         />
         <Button
           title={tr('Decline')}
+          accessibilityLabel={tr('Decline {name}', { name: conn.otherUserName })}
           variant="text"
           loading={declinePending}
           disabled={disabled}
@@ -284,10 +288,11 @@ export default function FriendsScreen() {
     dismissed: primerHidden,
     dismiss: hidePrimer,
     enable: enableDevicePosition,
+    recheck: recheckLocation,
   } = useDevicePosition();
 
   const enableLocation = useCallback(async () => {
-    const status = await enableDevicePosition();
+    const { status } = await enableDevicePosition();
     // A fresh position changes every distance on screen, so re-ask the server
     // rather than re-sorting a list computed against the old one.
     if (status === STATUS.allowed) {
@@ -328,7 +333,7 @@ export default function FriendsScreen() {
   // already capped at 10 (found 2026-08-19, the second half of "the location
   // is not working"). radiusKm is in the query key, so changing the chip
   // refetches rather than re-slicing a stale list.
-  const { data: discovered, isLoading, isError: discoverFailed, refetch: refetchDiscover } = useQuery({
+  const { data: discovered, isLoading, isLoadingError: discoverFailed, refetch: refetchDiscover } = useQuery({
     queryKey: ['discover', path, radiusKm],
     queryFn: () => (isHelper ? discoverElders(radiusKm) : discoverHelpers(radiusKm)),
     // radiusKm is part of the key, so every chip tap starts a NEW query with no
@@ -342,12 +347,18 @@ export default function FriendsScreen() {
   });
   // Same radius and the same ['discover', …] key prefix, so a radius tap, a
   // new location and pull-to-refresh all refresh both lists together.
-  const { data: peersFound, isError: peersFailed } = useQuery({
+  const {
+    data: peersFound,
+    isLoading: peersLoading,
+    isLoadingError: peersFailed,
+    error: peersError,
+    refetch: refetchPeers,
+  } = useQuery({
     queryKey: ['discover', peerPath, radiusKm],
     queryFn: () => (isHelper ? discoverHelpers(radiusKm) : discoverElders(radiusKm)),
     placeholderData: keepPreviousData,
   });
-  const { data: connections, isLoading: connsLoading, isError: connsFailed, refetch: refetchConns } = useQuery({
+  const { data: connections, isLoading: connsLoading, isLoadingError: connsFailed, refetch: refetchConns } = useQuery({
     queryKey: ['connections'],
     queryFn: listMyConnections,
   });
@@ -455,7 +466,7 @@ export default function FriendsScreen() {
       // "later", and it confirms first.
       const ok = await confirm({
         title: tr('Decline this invite?'),
-        message: tr('{otherUserName} will be told you declined. They can invite you again later.', { otherUserName: conn.otherUserName }),
+        message: tr('They can invite you again later.'),
         cancelLabel: tr('Keep invite'),
         confirmLabel: tr('Decline'),
         destructive: true,
@@ -473,7 +484,7 @@ export default function FriendsScreen() {
       const c = conns.find(
         (x) => x.otherUserId === p.userId && x.status === 'PENDING' && !x.initiatedByMe
       );
-      if (c) respondMutate({ id: c.id, accept: true });
+      if (c) respondMutate({ id: c.id, accept: true, userId: p.userId });
     },
     [conns, respondMutate]
   );
@@ -484,7 +495,7 @@ export default function FriendsScreen() {
         person={p}
         status={statusOf(p.userId)}
         sending={request.isPending && request.variables === p.userId}
-        accepting={respond.isPending && respond.variables?.accept === true}
+        accepting={respond.isPending && respond.variables?.accept === true && respond.variables.userId === p.userId}
         busy={request.isPending || respond.isPending}
         onOpen={openProfile}
         onConnect={connectTo}
@@ -556,8 +567,8 @@ export default function FriendsScreen() {
         <SegmentedControl
           segments={[
             { key: 'find', label: tr('Find Friends') },
-            { key: 'invites', label: tr('New Invites'), count: invites.length },
-            { key: 'requested', label: tr('Requested'), count: requested.length },
+            { key: 'invites', label: tr('New Invites'), count: connsFailed && !connections ? undefined : invites.length },
+            { key: 'requested', label: tr('Requested'), count: connsFailed && !connections ? undefined : requested.length },
           ]}
           value={seg}
           onChange={setSeg}
@@ -588,6 +599,7 @@ export default function FriendsScreen() {
                     status={locStatus}
                     busy={locBusy}
                     onEnable={enableLocation}
+                    onRecheck={recheckLocation}
                     onDismiss={locStatus === STATUS.unknown ? hidePrimer : undefined}
                   />
                 ) : null}
@@ -667,10 +679,14 @@ export default function FriendsScreen() {
                     ? tr('Other helpers to chat with. Friends here just chat: there are no trust steps.')
                     : tr('Other elders to chat with. Friends here just chat: there are no trust steps.')}
                 </Text>
-                {peersFailed ? (
+                {peersLoading ? (
+                  <Text style={{ fontSize: type.meta, color: t.inkSlate }}>{tr('Loading…')}</Text>
+                ) : peersFailed && !isHelper && peersError?.response?.status === 400 ? (
                   <Text style={{ fontSize: type.meta, color: t.inkSlate }}>
-                    {isHelper ? tr("Couldn't load helpers right now.") : tr('Share your location to see elders near you.')}
+                    {tr('Share your location to see elders near you.')}
                   </Text>
+                ) : peersFailed ? (
+                  <LoadError bare what={tr('people near you')} onRetry={refetchPeers} />
                 ) : peers.length === 0 ? (
                   <Text style={{ fontSize: type.meta, color: t.inkSlate }}>
                     {tr('Nobody nearby yet. Please check back soon.')}

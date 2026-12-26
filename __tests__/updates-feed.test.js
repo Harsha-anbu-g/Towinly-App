@@ -76,16 +76,48 @@ describe('updates feed builders', () => {
       content: [
         { id: 'n1', title: 'Groceries', elderName: 'Margaret', myApplicationStatus: 'ACCEPTED', createdAt: '2026-08-18T12:00:00' },
         { id: 'n2', title: 'A walk', elderName: 'Rose', myApplicationStatus: 'PENDING', createdAt: '2026-08-18T12:00:00' },
-        { id: 'n3', title: 'Reading', elderName: 'Ada', myApplicationStatus: 'DECLINED', createdAt: '2026-08-18T12:00:00' },
+        { id: 'n3', title: 'Reading', elderName: 'Ada', myApplicationStatus: 'REJECTED', myApplicationUpdatedAt: '2026-08-20T12:00:00', createdAt: '2026-08-18T12:00:00' },
       ],
     });
-    expect(items.map((i) => i.token)).toEqual(['offer:n1:ACCEPTED', 'offer:n3:DECLINED']);
+    expect(items.map((i) => i.token)).toEqual(['offer:n1:ACCEPTED', 'offer:n3:REJECTED']);
     expect(items[0].title).toBe('Margaret said yes to your offer on "Groceries"');
+    expect(new Date(items[1].at).getDate()).toBe(20);
+  });
+
+  test('the plain list the server sends works the same', () => {
+    expect(myOfferItems([{ id: 'n1', title: 'Groceries', myApplicationStatus: 'ACCEPTED' }])).toHaveLength(1);
+    expect(applicantItems([{ id: 'n1', title: 'Groceries', applications: [{ helperId: 'h1' }] }])).toHaveLength(1);
+  });
+
+  test('an offer that was answered is no longer news, and a new one carries its own day', () => {
+    const items = applicantItems([
+      {
+        id: 'n1',
+        title: 'Groceries',
+        createdAt: '2026-08-01T12:00:00',
+        applications: [
+          { helperId: 'h1', status: 'REJECTED' },
+          { helperId: 'h2', status: 'PENDING', createdAt: '2026-08-19T12:00:00' },
+        ],
+      },
+    ]);
+    expect(items.map((i) => i.token)).toEqual(['app:n1:h2']);
+    expect(new Date(items[0].at).getDate()).toBe(19);
+  });
+
+  test('a friend who just chats opens the chat, and a paused chat still counts its unread message', () => {
+    const [friend] = connectionItems([{ id: 'p', status: 'ACTIVE', type: 'PEER', otherUserName: 'Tom', createdAt: '2026-08-19T10:00:00', updatedAt: '2026-08-30T10:00:00' }]);
+    expect(friend.href).toBe('/chat/p');
+    expect(new Date(friend.at).getDate()).toBe(19);
+    expect(messageItems([{ id: 'c', status: 'PAUSED', unreadCount: 1, otherUserName: 'Tom' }])).toHaveLength(1);
   });
 
   test('family alerts and keyholder asks carry their own kinds', () => {
     const alerts = familyAlertItems({ alerts: [{ id: 'x', type: 'SOS', elderName: 'Margaret', body: 'Margaret pressed SOS', createdAt: '2026-08-19T07:00:00' }] });
     expect(alerts[0].kind).toBe('family-sos');
+    expect(alerts[0].title).toBe('Margaret pressed SOS');
+    const [unnamed] = familyAlertItems({ alerts: [{ id: 'y', type: 'SOS', elderName: 'Margaret', body: 'Pressed the SOS button' }] });
+    expect(unnamed.title).toBe('Margaret: Pressed the SOS button');
     const asks = keyholderAskItems([{ id: 'k', ownerName: 'Margaret' }]);
     expect(asks[0].title).toBe('Margaret asked you to hold a key');
   });

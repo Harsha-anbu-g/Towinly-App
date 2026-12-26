@@ -116,14 +116,14 @@ afterEach(() => jest.clearAllMocks());
 
 test('FAMILY home: My Parents panel renders; no streak fetch; the empty state carries Add your parent, never Add friends', async () => {
   stubGet(emptyLinks, []);
-  const { findByText, getByRole, queryByLabelText } = await wrap(<HomeScreen />);
+  const { findByText, findByRole, getByRole, queryByLabelText } = await wrap(<HomeScreen />);
   await findByText('My Parents');
   // Redesign 2026-11-15: the add-a-person action left the nav row. With no
   // parent yet the empty state's own button opens the form in the page; once
   // there is a list, "Add parent" is its last row.
   expect(queryByLabelText('Add friends')).toBeNull();
   expect(api.get).not.toHaveBeenCalledWith('/streaks/me');
-  await fireEvent.press(getByRole('button', { name: 'Add your parent' }));
+  await fireEvent.press(await findByRole('button', { name: 'Add your parent' }));
   getByRole('button', { name: 'Send request' });
 });
 
@@ -211,11 +211,11 @@ test('accept and decline post the respond payloads and toast the web copy', asyn
   await fireEvent.press(r.getByRole('tab', { name: 'Requests, 1 waiting' }));
   await r.findByText('They added you as family');
 
-  await fireEvent.press(r.getByRole('button', { name: 'Accept' }));
+  await fireEvent.press(r.getByRole('button', { name: /^Accept / }));
   expect(api.post).toHaveBeenCalledWith('/family/requests/in1/respond', { accept: true });
   await r.findByText("You're now linked as their family.");
 
-  await fireEvent.press(r.getByRole('button', { name: 'Not now' }));
+  await fireEvent.press(r.getByRole('button', { name: /^Not now, / }));
   expect(api.post).toHaveBeenCalledWith('/family/requests/in1/respond', { accept: false });
   await r.findByText('Request declined.');
 });
@@ -292,7 +292,7 @@ test('a linked parent is the name alone and opens their page; requests stay open
   // the Requests segment.
   await fireEvent.press(r.getByRole('tab', { name: 'Requests, 1 waiting' }));
   r.getByText("wants you as their family here (as their niece). It's your choice.");
-  r.getByRole('button', { name: 'Accept' });
+  r.getByRole('button', { name: /^Accept / });
   await fireEvent.press(r.getByRole('tab', { name: 'Parents' }));
 
   await fireEvent.press(await r.findByText('margaret'));

@@ -16,6 +16,9 @@ import { seenKey } from './storageKeys';
 // Web parity: the stored set is capped so storage can't grow unbounded.
 const MAX_TOKENS = 300;
 
+/** `firstSeen` while the list is still loading: nothing is read from the phone yet. */
+export const FIRST_SEEN_WAITS = null;
+
 const sets = new Map(); // storageKey -> Set<token>, absent until hydrated
 const loads = new Map(); // storageKey -> in-flight hydration promise
 const listeners = new Set();
@@ -36,10 +39,9 @@ const getVersion = () => version;
 //
 // `seed` (optional): what to treat as already seen when NOTHING is stored for
 // this key yet, i.e. the first run of a category on this phone. Without it,
-// every token that exists on day one is "new" — fine for Updates, where the
-// screen marks the whole feed seen on open, but a badge that clears per row
-// (trust steps, owner call 2026-08-28) would greet an existing account with a
-// number on every friend. Only the first hydration seeds; a stored set, even
+// every token that exists on day one is "new", and a badge that clears per row
+// (trust steps and Updates, owner call 2026-08-28) would greet an existing
+// account with a number on every friend. Only the first hydration seeds; a stored set, even
 // an empty one, is the truth from then on.
 export function loadSeen(storageKey, seed) {
   if (!loads.has(storageKey)) {
@@ -51,9 +53,9 @@ export function loadSeen(storageKey, seed) {
           if (raw != null) {
             sets.set(storageKey, new Set(JSON.parse(raw)));
           } else {
-            const initial = Array.isArray(seed) && seed.length ? capTokens([], seed) : [];
+            const initial = Array.isArray(seed) ? capTokens([], seed) : [];
             sets.set(storageKey, new Set(initial));
-            if (initial.length) {
+            if (Array.isArray(seed)) {
               try {
                 await Store.setItemAsync(storageKey, JSON.stringify(initial));
               } catch {
@@ -187,14 +189,19 @@ export function useUnseenTokens(userId, category, tokens, options) {
 // changes on known items (unseenTokens knownOnly), so nothing flashes in the
 // frame before the seed lands. Until hydration the counts read 0, the same
 // "a beat late beats a flash" rule as always.
-function useHydrate(storageKey, tokens, { seed = false } = {}) {
+//
+// `{ firstSeen }` (Updates): the tokens to count as seen on a phone that has
+// stored nothing yet, or FIRST_SEEN_WAITS while they are still loading.
+function useHydrate(storageKey, tokens, { seed = false, firstSeen } = {}) {
   const seedTokens = seed ? tokens.join('|') : '';
+  const waits = firstSeen === FIRST_SEEN_WAITS;
   useEffect(() => {
-    if (!seed) loadSeen(storageKey);
+    if (waits) return;
+    if (!seed) loadSeen(storageKey, firstSeen);
     else if (tokens.length) seedNewIds(storageKey, tokens);
     // `tokens` is a fresh array every render; seedTokens carries its content.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageKey, seed, seedTokens]);
+  }, [storageKey, seed, seedTokens, waits]);
 }
 
 /** Tests only: forget everything, including hydration state. */

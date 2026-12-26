@@ -69,6 +69,9 @@ export const aiConsentKey = (userId) => `${KEYS.aiConsentPrefix}${userId ?? 'ano
  */
 export const seenKey = (userId, category) => `${KEYS.seenPrefix}${userId ?? 'anon'}-${category}`;
 
+/** The day this phone last opened the check-in page by itself, for one account. */
+export const checkinPromptedKey = (userId) => `${KEYS.checkinPrompted}-${userId ?? 'anon'}`;
+
 /**
  * Block-list key for one account. A signed-out read gets its own empty scope
  * rather than whatever the last person on this phone blocked.
@@ -95,7 +98,7 @@ export const APP_WRITTEN_KEYS = [
   KEYS.theme,
   KEYS.haptics,
   KEYS.language,
-  KEYS.checkinPrompted,
+  checkinPromptedKey('example'),
   KEYS.checkinExplained,
   KEYS.trustRuleExplained,
   KEYS.blockedUsers,

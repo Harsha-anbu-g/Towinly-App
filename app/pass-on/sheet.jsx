@@ -36,7 +36,7 @@ export default function PassOnSheet() {
   const { showToast } = useToast();
   const [savedAt, setSavedAt] = useState(null);
 
-  const { data, isError, refetch } = useQuery({
+  const { data, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['passon-sheet'],
     queryFn: getPassOnSheet,
     enabled: !!user,

@@ -155,7 +155,7 @@ export default function SealedItemCard({ item, releaseContactEmail, onRemove, on
               style={{ fontSize: text.sm, fontWeight: '500', color: t.redDeep, lineHeight: 24 }}
             >
               {problem}
-              {problem.startsWith(FROZEN.prefix)
+              {FROZEN.matches(problem)
                 ? `\n${FROZEN.tellUs(releaseContactEmail)}`
                 : ''}
             </Text>

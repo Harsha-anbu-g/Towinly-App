@@ -66,6 +66,8 @@ export default memo(forwardRef(function DateField(
       DateTimePickerAndroid.open({ value: date ?? START_DATE, mode: 'date', maximumDate: new Date(), onChange: pick });
       return;
     }
+    // Done with the wheel untouched keeps the day it is showing.
+    if (open && !date) onChange(toIso(START_DATE));
     setOpen((o) => !o);
   };
 
@@ -74,7 +76,7 @@ export default memo(forwardRef(function DateField(
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${shown}`}
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={onPress}
         android_ripple={pressRipple}
         style={({ pressed }) => ({

@@ -14,7 +14,7 @@ export async function deleteMyAccount() {
 }
 
 /**
- * Everything Towinly holds about the signed-in person, in one object, as
+ * A copy of the signed-in person's own information, in one object, as
  * GET /account/export returns it. Nothing is emailed; the caller decides
  * how the copy reaches the person (download, share sheet).
  * @returns {Promise<object>} rejects with the axios error

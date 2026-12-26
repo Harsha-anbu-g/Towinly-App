@@ -9,9 +9,18 @@ import { ToastProvider } from '../src/context/ToastContext';
 import api from '../src/api/client';
 import EmergencyContacts from '../app/emergency-contacts';
 
+let mockRole = 'ELDER';
+jest.mock('../src/context/AuthContext', () => ({
+  useAuth: () => ({ user: { role: mockRole, userId: 'u1' }, booted: true }),
+}));
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   useFocusEffect: () => {},
+  Redirect: ({ href }) => {
+    const { Text } = require('react-native');
+    return <Text>{`sent to ${href}`}</Text>;
+  },
 }));
 
 jest.mock('../src/api/client', () => ({
@@ -78,4 +87,12 @@ test('at 3 contacts the add form is gone', async () => {
   await waitFor(() => expect(r.getByText('(3/3)')).toBeTruthy());
   expect(r.queryByText('Add a contact')).toBeNull();
   expect(r.queryByText('Add contact')).toBeNull();
+});
+
+test.each(['HELPER', 'FAMILY'])('a %s has no emergency contacts, so the page sends them back', async (role) => {
+  mockRole = role;
+  const r = await wrap();
+  r.getByText('sent to /(tabs)/profile');
+  expect(api.get).not.toHaveBeenCalled();
+  mockRole = 'ELDER';
 });

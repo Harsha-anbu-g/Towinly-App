@@ -19,6 +19,8 @@ export default function SosCard() {
 
   const sos = useMutation({
     mutationFn: sendSos,
+    // Tried at once even with no signal, so a failure says to call instead of waiting.
+    networkMode: 'always',
     onSuccess: (outcome) => {
       const sent = sosSentMessage(outcome);
       showToast(sent.text, sent.ok ? 'success' : 'error', { duration: SOS_NOTICE_MS });

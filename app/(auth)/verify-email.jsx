@@ -24,10 +24,9 @@ export default function VerifyEmail() {
     setState('verifying');
     verifyEmail({ token })
       .then(() => setState('success'))
-      // No reply at all is a connection problem, not a dead link. Collapsing
-      // the two told an elder on flaky wifi to sign up again and throw away a
-      // link that still works (HCI rule 9, same split as forgot-password).
-      .catch((err) => setState(err?.response ? 'error' : 'offline'));
+      // Only a 400 says the link itself is bad. Anything else is trouble on the
+      // way, and the link may still work (HCI rule 9).
+      .catch((err) => setState(err?.response?.status === 400 ? 'error' : 'offline'));
   }, [token]);
 
   useEffect(() => {
@@ -75,7 +74,7 @@ export default function VerifyEmail() {
               {tr("Couldn't reach Towinly")}
             </Text>
             <Text style={body}>
-              {tr("Your link is still good. We just couldn't get through to check it. Please check your connection and try again.")}
+              {tr('We could not check your link just now. Your link may still be good.')}
             </Text>
             <Button
               title={tr('Try again')}
@@ -91,13 +90,19 @@ export default function VerifyEmail() {
               {tr("Link didn't work")}
             </Text>
             <Text style={body}>
-              {tr('This link is invalid or has expired. Please sign up again to get a fresh one.')}
+              {tr('This link is invalid, has expired, or was already used. If you confirmed your email before, just log in. If not, please sign up again to get a fresh one.')}
             </Text>
             <Button
-              title={tr('Back to sign up')}
+              title={tr('Go to log in')}
               variant="primary"
-              onPress={() => router.replace('/(auth)/register')}
+              onPress={() => router.replace('/(auth)/login')}
               style={{ marginTop: spacing[6] }}
+            />
+            <Button
+              title={tr('Back to sign up')}
+              variant="secondary"
+              onPress={() => router.replace('/(auth)/register')}
+              style={{ marginTop: spacing[3] }}
             />
           </>
         ) : null}

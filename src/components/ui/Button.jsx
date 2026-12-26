@@ -1,5 +1,5 @@
 // Button — the canvas's own button language, not a component library's:
-//   primary     filled sky pill, 50pt, white 16/600 (ONE per screen)
+//   primary     filled sky pill, 46pt, white 16/600 (ONE per screen)
 //   secondary   tonal wash chip — blueWash fill, blueSoft border, blueDeep text
 //   text        quiet blueDeep label, no chrome
 //   destructive parchment card fill, red hairline, redDeep text
@@ -14,7 +14,7 @@ export default function Button({
   title,
   onPress,
   variant = 'primary',
-  // size="small" is the ONE sanctioned compact pill (38pt visual) for inside
+  // size="small" is the ONE sanctioned compact pill (36pt visual) for inside
   // cards — hitSlop keeps the effective target ≥44pt. No hand-rolled pills.
   size = 'regular',
   disabled = false,

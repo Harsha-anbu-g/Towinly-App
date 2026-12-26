@@ -59,6 +59,7 @@ jest.mock('expo-secure-store', () => ({
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
+  useFocusEffect: () => {},
 }));
 
 jest.mock('expo-image-picker', () => ({

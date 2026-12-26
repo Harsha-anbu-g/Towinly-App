@@ -1,6 +1,6 @@
 // Demo accounts — a QUIET footer affordance under the auth forms (a hairline
-// "or" divider + two soft buttons), not a promo banner above them. Demo
-// logins bypass the rate limiter; one tap, no signup (elder-first trial).
+// "or" divider + two soft buttons), not a promo banner above them.
+// One tap, no signup (elder-first trial).
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';

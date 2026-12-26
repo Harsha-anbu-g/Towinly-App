@@ -68,7 +68,7 @@ const wrap = (ui) =>
 // Nobody anywhere: every source this account can read answers empty.
 const nobody = async (url) => {
   if (url === '/trust/my-score') return { data: { totalScore: 0, customers: [] } };
-  if (url === '/needs/mine') return { data: { content: [] } };
+  if (url === '/needs/mine?size=50') return { data: { content: [] } };
   return { data: [] };
 };
 

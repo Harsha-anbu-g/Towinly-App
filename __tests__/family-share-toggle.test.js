@@ -178,13 +178,13 @@ test('the switch lives on each helper\'s own page, never in the list', async () 
   // opens a page, not a dropdown).
   const list = await wrap(<MyHelpersPanel />);
   await list.findByText('Harsha');
-  expect(list.queryByLabelText('Let my family see this friendship')).toBeNull();
+  expect(list.queryByLabelText(/Let my family see this friendship/)).toBeNull();
   await list.unmount();
 
   // One page per helper, the switch on both — no second arrow ("no double clicking").
   for (const id of ['c1', 'c2']) {
     const page = await wrap(<HelperSeatDetail connectionId={id} />);
-    await page.findByLabelText('Let my family see this friendship');
+    await page.findByLabelText(/^Let my family see this friendship, /);
     expect(page.queryByLabelText(/Family options/)).toBeNull();
     await page.unmount();
   }
@@ -194,5 +194,5 @@ test('MyEldersPanel (helper side) never gets the switch', async () => {
   stubGet([conn({ otherUserName: 'Margaret' })], [customer({ customerName: 'Margaret' })]);
   const r = await wrap(<MyEldersPanel />);
   await r.findByText('Margaret');
-  expect(r.queryByLabelText('Let my family see this friendship')).toBeNull();
+  expect(r.queryByLabelText(/Let my family see this friendship/)).toBeNull();
 });

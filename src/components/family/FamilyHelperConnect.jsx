@@ -22,6 +22,7 @@ export default function FamilyHelperConnect({
   helper,
   standing,
   standingsLoaded = true,
+  stillOpen = false,
   elderName,
   onChanged,
 }) {
@@ -107,7 +108,9 @@ export default function FamilyHelperConnect({
     return (
       <View style={{ marginTop: spacing[3] }}>
         <Text style={{ fontSize: type.meta, color: t.inkSlate, lineHeight: 20 }}>
-          {tr('You paused this chat. Neither of you can send messages until you resume it.')}
+          {stillOpen
+            ? tr('You paused this chat. You can still write to each other through your other parent.')
+            : tr('You paused this chat. Neither of you can send messages until you resume it.')}
         </Text>
         <ActionChip
           label={tr('Resume')}

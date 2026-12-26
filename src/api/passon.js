@@ -26,14 +26,15 @@ export async function getPassOnSetup() {
 
 /**
  * The Keyholders on the signed-in elder's sealed box and where each stands.
- * Returns the body as-is; callers guard the shape (a captive portal can
- * answer 200 with HTML).
+ * An answer that is no list (a wifi sign-in page answers 200 with HTML) rejects,
+ * so it never reads as "nobody holds a key".
  * @returns {Promise<Array<{id: string, personName: string, status: string, respondedAt: string|null}>>}
  *   rejects with the axios error
  */
 export async function listKeyholders() {
   const res = await api.get('/passon/keyholders');
-  return res?.data;
+  if (!Array.isArray(res?.data)) throw new Error('The keyholders could not be read.');
+  return res.data;
 }
 
 /**
@@ -43,6 +44,27 @@ export async function listKeyholders() {
 export async function listKeyholderAsksOfMe() {
   const res = await api.get('/passon/keyholders/asked-of-me');
   return res?.data;
+}
+
+/**
+ * The sealed boxes the signed-in person has agreed to hold a key for.
+ * @returns {Promise<Array<{id: string, ownerId: string, ownerName: string, since: string}>>}
+ *   rejects with the axios error
+ */
+export async function listKeysIHold() {
+  const res = await api.get('/passon/keyholders/held-by-me');
+  return res?.data;
+}
+
+/**
+ * Stop holding a key for somebody's sealed box. They will see that this
+ * person has stepped back, and must ask again for the key to be held.
+ * @param {string} keyId which key to give back, the id from listKeysIHold
+ * @returns {Promise<void>} rejects with the axios error when refused
+ */
+export async function giveKeyBack(keyId) {
+  if (!keyId) throw new Error('giveKeyBack needs a keyId.');
+  await api.post(`/passon/keyholders/${keyId}/resign`);
 }
 
 /**
@@ -62,9 +84,9 @@ export async function listSealedItems() {
  * @param {'STORY'|'LETTER'} item.kind
  * @param {string} item.title
  * @param {string} item.body
- * @param {string} item.audience who may read it (e.g. EVERYONE, FAMILY, ONE_PERSON)
- * @param {string} [item.audienceUserId] the one person, when audience is one person
- * @param {string} [item.releaseWhen] when it unlocks
+ * @param {'EVERYONE'|'FAMILY'|'HELPERS'|'PERSON'} item.audience who may read it
+ * @param {string} [item.audienceUserId] the one person, required when audience is PERSON
+ * @param {'NOW'|'AFTER'} [item.releaseWhen] NOW, or AFTER for a letter kept until later
  * @returns {Promise<void>} rejects with the axios error when refused
  */
 export async function createPassOnItem(item) {
@@ -99,10 +121,10 @@ export async function deletePassOnItem(itemId) {
  * Arm the sealed box — the last step of setup, one call; the chosen
  * Keyholders are only asked anything from this moment.
  * @param {object} input the setup choices
- * @param {string[]} input.personIds the Keyholders, from her family list
+ * @param {string[]} input.personIds every Keyholder, from her family list; the whole list, not only new ones
  * @param {number} input.approvalsNeeded how many must agree before opening
- * @param {boolean} input.notAWillAck she read that this is not a will
- * @param {boolean} input.keyTruthAck she read what the key does and does not do
+ * @param {string} input.notAWillAck the exact not-a-will sentence she read, as getPassOnSetup returns it
+ * @param {string} input.keyTruthAck the exact sentence about the key she read, as getPassOnSetup returns it
  * @returns {Promise<void>} rejects with the axios error when refused
  */
 export async function armPassOn(input) {
@@ -124,7 +146,7 @@ export async function undoPassOnArming() {
  * @param {object} item what the sealed-item form collected
  * @param {string} item.label the name shown in the box list (never encrypted)
  * @param {string} item.body the content that gets sealed
- * @param {string} [item.kindHint] what kind of thing this is
+ * @param {'MONEY'|'PASSWORDS'|'PAPERS'|'OTHER'} item.kindHint what kind of thing this is
  * @returns {Promise<void>} rejects with the axios error when refused
  */
 export async function addSealedItem(item) {

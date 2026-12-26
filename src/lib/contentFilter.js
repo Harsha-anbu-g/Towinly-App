@@ -17,6 +17,8 @@
 // - Returns the offending word so the caller can name it. Telling someone "that
 //   word" without saying which one is a maze for an elder.
 
+import { tr } from '../i18n';
+
 /** Words that may not appear in anything other members will read. */
 const BLOCKED = [
   // Slurs. Deliberately short and specific; a long list produces false positives
@@ -69,7 +71,7 @@ export function findObjectionable(text) {
  * @returns {string}
  */
 export function objectionableMessage(word) {
-  return `Please take out "${word}". Towinly is read by older people who are trusting us with their homes.`;
+  return tr('Please take out "{word}". Towinly is read by older people who are trusting us with their homes.', { word });
 }
 
 /**

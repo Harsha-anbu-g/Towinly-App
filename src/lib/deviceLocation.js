@@ -171,10 +171,10 @@ export async function savePosition(position, userId) {
  */
 export async function enableAndSave(userId) {
   const status = await requestPermission();
-  if (status !== STATUS.allowed) return { status, position: null };
+  if (status !== STATUS.allowed) return { status, position: null, saved: false };
   const position = await readCoarsePosition();
-  if (position) await savePosition(position, userId);
-  return { status, position };
+  const saved = position ? await savePosition(position, userId) : false;
+  return { status, position, saved };
 }
 
 /**

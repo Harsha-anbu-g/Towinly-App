@@ -88,13 +88,42 @@ test('an empty title is refused, never posted', async () => {
 });
 
 test('a failed post says so and points to the screen', async () => {
-  postHelpRequest.mockRejectedValueOnce(new Error('500'));
+  postHelpRequest.mockRejectedValueOnce({ response: { status: 404, data: {} } });
   const out = await runAssistantAction({ name: 'postHelpRequest', arguments: { title: 'A lift' } }, { confirm: yes });
   expect(out).toBe('Could not post the request. Please use Post Request.');
+});
+
+test('a refused post gives the server\'s reason, and a lost answer is never called a failure', async () => {
+  const ask = () => runAssistantAction({ name: 'postHelpRequest', arguments: { title: 'A lift' } }, { confirm: yes });
+  postHelpRequest.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Please give a shorter title.' } } });
+  expect(await ask()).toBe('Please give a shorter title.');
+  postHelpRequest.mockRejectedValueOnce(new Error('timeout'));
+  expect(await ask()).toMatch(/could not tell if your request was posted/);
 });
 
 test('the check-in still works through the registry', async () => {
   const out = await runAssistantAction({ name: 'checkInToday', arguments: {} }, { confirm: yes });
   expect(checkInToday).toHaveBeenCalledTimes(1);
   expect(out).toBe('Done. You are checked in for today.');
+});
+
+test('the lists are told to refresh after a yes, never after a no', async () => {
+  const onDone = jest.fn();
+  await runAssistantAction({ name: 'checkInToday', arguments: {} }, { confirm: async () => false, onDone });
+  expect(onDone).not.toHaveBeenCalled();
+  await runAssistantAction({ name: 'checkInToday', arguments: {} }, { confirm: yes, onDone });
+  expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+test('the lists refresh after a lost answer too, because the work may be done', async () => {
+  const onDone = jest.fn();
+  checkInToday.mockRejectedValueOnce(new Error('timeout'));
+  await runAssistantAction({ name: 'checkInToday', arguments: {} }, { confirm: yes, onDone });
+  expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+test('nothing refreshes when the wording is refused before the call', async () => {
+  const onDone = jest.fn();
+  await runAssistantAction({ name: 'postHelpRequest', arguments: { title: ' ' } }, { confirm: yes, onDone });
+  expect(onDone).not.toHaveBeenCalled();
 });

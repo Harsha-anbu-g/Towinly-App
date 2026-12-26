@@ -116,7 +116,7 @@ function AlertRow({ alert, kind, first, t, spacing, radius, type }) {
 export default function FamilyAlertsFeed() {
   const { t, spacing, radius, type, fontFamily } = useTheme();
 
-  const { data: alerts, isLoading, isError, refetch } = useQuery({
+  const { data: alerts, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['family-alerts'],
     queryFn: listFamilyAlerts,
     // Alerts are in-app ONLY ("nothing is sent by text or email"), so this

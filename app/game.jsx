@@ -159,14 +159,14 @@ export default function GameScreen() {
   useEffect(() => () => clearTimeout(flipBackTimer.current), []);
 
   useEffect(() => {
-    if (phase !== 'playing' || paused) return;
+    if (phase !== 'playing' || paused || won(cards)) return;
     if (timeLeft <= 0) {
       setPhase('lost');
       return;
     }
     const timer = setTimeout(() => setTimeLeft((n) => n - 1), 1000);
     return () => clearTimeout(timer);
-  }, [timeLeft, phase, paused]);
+  }, [timeLeft, phase, paused, cards]);
 
   useEffect(() => {
     if (phase === 'playing' && won(cards)) setPhase('won');

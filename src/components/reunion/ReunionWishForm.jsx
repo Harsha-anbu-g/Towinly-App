@@ -29,7 +29,7 @@ export default function ReunionWishForm({ onSubmit, submitting }) {
     <Card>
       <View style={{ gap: spacing[3] }}>
         <Input
-          label={tr('Who do you want to see again?')}
+          label={tr('Who do you want to see?')}
           value={institution}
           onChangeText={(v) => {
             setInstitution(v);

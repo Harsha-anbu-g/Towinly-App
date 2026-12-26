@@ -10,6 +10,7 @@
 // (TrustService.java:123 -> SosService.notifyFirstMeet). The sentence now
 // names the tap and that message, and the row makes the tap real.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Redirect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { Phone, Trash2 } from '../src/components/icons';
@@ -26,6 +27,7 @@ import Input from '../src/components/ui/Input';
 import LoadError from '../src/components/ui/LoadError';
 import Screen from '../src/components/ui/Screen';
 import SkeletonCard from '../src/components/ui/Skeleton';
+import { useAuth } from '../src/context/AuthContext';
 import { useConfirm } from '../src/context/ConfirmContext';
 import { useToast } from '../src/context/ToastContext';
 import { useTheme } from '../src/theme/ThemeContext';
@@ -36,7 +38,15 @@ import { tr } from '../src/i18n';
 const FIELD_GAP = { marginBottom: spacing[4] };
 const FIELD_GAP_LG = { marginBottom: spacing[5] };
 
-export default function EmergencyContacts() {
+// Only an elder has emergency contacts; the server refuses everyone else.
+export default function EmergencyContactsPage() {
+  const { user, booted } = useAuth();
+  const isElder = user?.role === 'ELDER' || user?.role === 'BOTH';
+  if (booted && user && !isElder) return <Redirect href="/(tabs)/profile" />;
+  return <EmergencyContacts />;
+}
+
+function EmergencyContacts() {
   const { t, text, fontFamily } = useTheme();
   const { showToast } = useToast();
   const confirm = useConfirm();
@@ -120,7 +130,7 @@ export default function EmergencyContacts() {
             contact: {
               name: contact.name,
               phone: contact.phone,
-              relationship: contact.relationship || 'Contact',
+              relationship: contact.relationship || tr('Contact'),
               inactivityDays: contact.inactivityDays ?? 5,
             },
           }),
@@ -165,7 +175,7 @@ export default function EmergencyContacts() {
       contact: {
         name: form.name.trim(),
         phone: digits,
-        relationship: form.relationship.trim() || 'Contact',
+        relationship: form.relationship.trim() || tr('Contact'),
         inactivityDays: days,
       },
     });
@@ -250,6 +260,11 @@ export default function EmergencyContacts() {
                     {c.phone}
                   </Text>
                 </View>
+                {c.needsCountryCode ? (
+                  <Text style={{ fontSize: text.sm, color: t.ink, marginTop: 2 }}>
+                    {tr("Texts may not reach this number. Remove it, then add it again with its country code.")}
+                  </Text>
+                ) : null}
                 {/* Website card line, pluralized: the site's own card says
                     "1 inactive days", and grammar mistakes are not part of
                     the parity contract. */}

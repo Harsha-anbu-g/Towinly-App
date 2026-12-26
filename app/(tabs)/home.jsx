@@ -6,13 +6,14 @@
 // Helpers see their quiet doorways (their ladders live on the My Elders tab).
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { useMemo, useRef, useState, useCallback } from 'react';
 import { ScrollView } from 'react-native';
 import RefreshControl from '../../src/components/ui/RefreshControl';
 import { listMyConnections } from '../../src/api/connections';
 import { getMyStreak } from '../../src/api/streaks';
 import { getMyTrustScore } from '../../src/api/trust';
 import FamilyHomePanel from '../../src/components/family/FamilyHomePanel';
+import KeyholderAsk from '../../src/components/passon/KeyholderAsk';
 import MyEldersPanel from '../../src/components/trust/MyEldersPanel';
 import MyHelpersPanel from '../../src/components/trust/MyHelpersPanel';
 import NavRow from '../../src/components/ui/NavRow';
@@ -20,11 +21,12 @@ import Screen from '../../src/components/ui/Screen';
 import { askAiClearance } from '../../src/lib/tabBarMetrics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
-import { getPromptedDay, markPromptedToday, shouldPromptCheckin } from '../../src/lib/checkinGate';
+import { getPromptedDay, markPromptedToday, localDay, shouldPromptCheckin } from '../../src/lib/checkinGate';
 import { markSeen } from '../../src/lib/seenIds';
 import { seenKey } from '../../src/lib/storageKeys';
 import { useUpdatesFeed } from '../../src/lib/updatesFeed';
 import { useTheme } from '../../src/theme/ThemeContext';
+import FamilySideCard from '../../src/components/family/FamilySideCard';
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -82,30 +84,33 @@ export default function HomeScreen() {
   // Once-a-day check-in walk (evaluated once per mount, after streak loads).
   // FAMILY never fetches streaks, so `streak` stays undefined and the gate
   // effect below never fires for them.
-  const { data: streak } = useQuery({
+  const { data: streak, dataUpdatedAt: streakAt } = useQuery({
     queryKey: ['streak-me'],
     queryFn: getMyStreak,
     enabled: !!user && !isFamily,
   });
-  const gated = useRef(false);
-  useEffect(() => {
-    if (gated.current || !streak) return;
-    gated.current = true;
+  const gated = useRef(null);
+  const userId = user?.userId;
+  useFocusEffect(useCallback(() => {
+    const visit = `${userId}:${localDay()}`;
+    if (gated.current === visit || !streak) return undefined;
     // alive guard: getPromptedDay may resolve after logout/unmount — don't
     // navigate to the check-in walk from a screen that no longer exists.
     let alive = true;
     (async () => {
-      const prompted = await getPromptedDay();
+      const prompted = await getPromptedDay(userId);
       if (!alive) return;
+      gated.current = visit;
       if (shouldPromptCheckin(streak, prompted)) {
-        await markPromptedToday();
+        await markPromptedToday(userId);
         if (alive) router.push('/checkin');
       }
     })();
     return () => {
       alive = false;
     };
-  }, [streak, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [streak, streakAt, userId, router]));
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -124,6 +129,7 @@ export default function HomeScreen() {
           ['passon-asked-of-me'], // KeyholderAsk, inside FamilyHomePanel
         ]
       : [
+          ['family-links'], // FamilySideCard
           ['connections'],
           ['trust-my-score'],
           ['streak-me'],
@@ -133,6 +139,7 @@ export default function HomeScreen() {
           ['block-list'],
           ['passon-setup'],
           ['family-behind'], // who stands behind each elder (MyEldersPanel)
+          ['passon-asked-of-me'],
         ];
     await Promise.all(homeKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
     setRefreshing(false);
@@ -170,6 +177,8 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: askAiClearance(insets), gap: spacing[4] }} // clears the Ask AI pill so the last card is never under it
       >
+        <KeyholderAsk />
+        <FamilySideCard />
         {isHelper ? <MyEldersPanel /> : <MyHelpersPanel />}
         {/* My boxes card removed from Home (owner call 2026-08-17):
             What I pass on stays reachable through the menu. */}

@@ -21,6 +21,7 @@ import { SHORT_STAGES } from '../../src/lib/trustStages';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
 import { isWaiting } from '../../src/lib/friendPoints';
+import { profileWords } from '../../src/lib/trustProfileWords';
 import emphasize from '../../src/i18n/emphasize';
 
 
@@ -147,7 +148,7 @@ function ProfileGroup({ group }) {
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.ink, flexShrink: 1 }}>{label}</Text>
+        <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.ink, flexShrink: 1 }}>{profileWords(label)}</Text>
         <View
           style={{
             backgroundColor: completed ? t.trustGold : t.greyFill,
@@ -189,11 +190,11 @@ function ProfileGroup({ group }) {
                   lineHeight: 18,
                 }}
               >
-                {it.label}
+                {profileWords(it.label)}
               </Text>
               {!it.completed && it.tip ? (
                 <Text style={{ fontSize: type.caption, color: t.inkFaint2, lineHeight: 16, marginTop: 1 }}>
-                  {it.tip}
+                  {profileWords(it.tip)}
                 </Text>
               ) : null}
             </View>
@@ -320,7 +321,7 @@ export default function TrustScreen() {
   // so the elder copy and its "add someone" call would be a dead end (HCI 2/7).
   const isFamily = user?.role === 'FAMILY';
 
-  const { data: breakdown, isLoading, isError, refetch } = useQuery({
+  const { data: breakdown, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['trust-my-score'],
     queryFn: getMyTrustScore,
   });

@@ -17,7 +17,7 @@ import { useToast } from '../../context/ToastContext';
 import { useTheme } from '../../theme/ThemeContext';
 import { tr } from '../../i18n';
 
-export default function FamilyShareToggle({ connectionId, shared: initialShared = false }) {
+export default function FamilyShareToggle({ connectionId, name, shared: initialShared = false }) {
   const { t, type } = useTheme();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -74,7 +74,7 @@ export default function FamilyShareToggle({ connectionId, shared: initialShared 
         </Text>
       </View>
       <Switch
-        accessibilityLabel={tr('Let my family see this friendship')}
+        accessibilityLabel={[tr('Let my family see this friendship'), name].filter(Boolean).join(', ')}
         value={shared}
         disabled={save.isPending}
         onValueChange={flip}

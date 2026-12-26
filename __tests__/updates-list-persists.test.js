@@ -110,6 +110,7 @@ test('rows already seen on a past visit are still on the list', async () => {
 });
 
 test('opening the screen clears nothing: every row stays new and the bell keeps its count', async () => {
+  Store._backing.set(KEY, '[]');
   const r = await render(tree(<UpdatesScreen />));
 
   await waitFor(() => expect(r.getByLabelText(/^New\. Priya wants to be your friend/)).toBeTruthy());
@@ -124,6 +125,7 @@ test('opening the screen clears nothing: every row stays new and the bell keeps 
 });
 
 test('tapping a row clears that row only: its wash goes, the count drops by one, the list holds', async () => {
+  Store._backing.set(KEY, '[]');
   const r = await render(tree(<UpdatesScreen />));
   await waitFor(() => expect(r.getByLabelText(/^New\. Priya wants to be your friend/)).toBeTruthy());
 
@@ -154,4 +156,22 @@ test('the wash spans the whole row: the list is edge to edge and each row carrie
   const style = rowStyle(r.getByLabelText(/^New\. Priya wants to be your friend/));
   expect(style.marginHorizontal).toBeUndefined();
   expect(style.paddingHorizontal).toBe(16);
+});
+
+test('on a new phone old news is not new, but what waits for an answer is', async () => {
+  const r = await render(tree(<UpdatesScreen />));
+  await waitFor(() => expect(r.getByLabelText(/^New\. Priya wants to be your friend/)).toBeTruthy());
+  r.getByLabelText(/^You and Ethan are now friends/);
+  expect(unseenCount(KEY, TOKENS)).toBe(1);
+});
+
+test('a first friend on a new account is new, although nothing was there on the first visit', async () => {
+  api.get.mockImplementation(async () => ({ data: [] }));
+  const first = await render(tree(<UpdatesScreen />));
+  await waitFor(() => expect(Store._backing.get(KEY)).toBe('[]'));
+  await first.unmount();
+  _resetSeenForTests();
+  api.get.mockImplementation(async (url) => ({ data: url === '/connections' ? CONNECTIONS : [] }));
+  const r = await render(tree(<UpdatesScreen />));
+  await waitFor(() => expect(r.getByLabelText(/^New\. You and Ethan are now friends/)).toBeTruthy());
 });

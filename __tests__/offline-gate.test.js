@@ -183,3 +183,8 @@ test('a slow "unreachable" verdict cannot override a newer "online" signal', asy
   expect(onlineManager.isOnline()).toBe(true);
   await waitFor(() => expect(view.result.current).toBe(false));
 });
+
+test('every question is asked even when offline, so a screen never reads silence as nothing there', () => {
+  const layout = require('fs').readFileSync(require('path').join(__dirname, '../app/_layout.jsx'), 'utf8');
+  expect(layout).toMatch(/queries: \{[^}]*networkMode: 'always', refetchOnReconnect: true/);
+});

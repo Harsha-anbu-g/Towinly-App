@@ -4,7 +4,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 import { ThemeProvider } from '../src/theme/ThemeContext';
-import ChipsField from '../src/components/ui/ChipsField';
+import ChipsField, { withTyped } from '../src/components/ui/ChipsField';
 
 const wrap = (ui) =>
   render(
@@ -68,4 +68,25 @@ test('a duplicate entry is refused without rewriting the value', async () => {
   await fireEvent(field, 'submitEditing');
 
   expect(onChangeText).not.toHaveBeenCalled();
+});
+
+test('the page hears the half-typed word, and hears it is gone once it is a chip', async () => {
+  const onTyping = jest.fn();
+  const { getByDisplayValue } = await wrap(
+    <ChipsField label="My hobbies" value="" onChangeText={() => {}} onTyping={onTyping} />
+  );
+
+  const field = getByDisplayValue('');
+  await fireEvent.changeText(field, 'gard');
+  expect(onTyping).toHaveBeenLastCalledWith('gard');
+  await fireEvent(field, 'submitEditing');
+  expect(onTyping).toHaveBeenLastCalledWith('');
+});
+
+test('a half-typed word joins the list once, never twice', () => {
+  expect(withTyped('Chess', 'bridge')).toBe('Chess, bridge');
+  expect(withTyped('Chess', ' chess ')).toBe('Chess');
+  expect(withTyped('Chess', '')).toBe('Chess');
+  expect(withTyped('Chess', undefined)).toBe('Chess');
+  expect(withTyped('', 'bridge, golf')).toBe('bridge, golf');
 });

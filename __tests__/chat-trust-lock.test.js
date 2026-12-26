@@ -189,6 +189,14 @@ test('at Messaging and above the composer renders with no lock notice', async ()
   ).toBeNull();
 });
 
+test('family can write in their own new friendship before its first trust step', async () => {
+  stubGet(conn({ openToFamily: true }));
+  const r = await wrap(<ChatThread />);
+
+  expect(await r.findByLabelText('Message')).toBeTruthy();
+  expect(r.queryByText("You're connected. Messages unlock at the next trust step.")).toBeNull();
+});
+
 test('family-type connections are never trust-locked', async () => {
   stubGet(conn({ type: 'FAMILY', currentTrustLevel: 'DISCOVERED' }));
   const r = await wrap(<ChatThread />);
@@ -230,10 +238,37 @@ test("the family chat-closed 409 also says 'shared trust' but must NOT show the 
   await fireEvent.changeText(await r.findByLabelText('Message'), 'hello there');
   await fireEvent.press(r.getByLabelText('Send message'));
 
-  expect(await r.findByText("Message didn't send. Tap the message to try again.")).toBeTruthy();
+  expect(await r.findByText('This chat is closed right now.')).toBeTruthy();
   expect(
     r.queryByText(
       'Your trust level is too low to message yet. Take the next trust step together first.'
     )
   ).toBeNull();
 });
+
+test.each(['COMPLETED', 'DISSOLVED', 'DECLINED'])(
+  'a chat that is over (%s) says it is closed and has no box to write in',
+  async (status) => {
+    stubGet(conn({ status, currentTrustLevel: 'TRUSTED' }));
+    const r = await wrap(<ChatThread />);
+
+    expect(await r.findByText('This chat is closed right now.')).toBeTruthy();
+    expect(r.queryByLabelText('Message')).toBeNull();
+    expect(r.queryByText('Start the next step')).toBeNull();
+    expect(r.queryByText('Say hello. Every friendship starts with one message.')).toBeNull();
+  }
+);
+
+test('the chat opens by itself once the other person agrees to the step', async () => {
+  let level = 'DISCOVERED';
+  api.get.mockImplementation((url) => {
+    if (url === '/connections') return Promise.resolve({ data: [conn({ currentTrustLevel: level })] });
+    if (url.startsWith('/messages/c1')) return Promise.resolve({ data: { content: [] } });
+    return Promise.resolve({ data: {} });
+  });
+  const r = await wrap(<ChatThread />);
+  const lock = "You're connected. Messages unlock at the next trust step.";
+  expect(await r.findByText(lock)).toBeTruthy();
+  level = 'MESSAGING';
+  await waitFor(() => expect(r.queryByText(lock)).toBeNull(), { timeout: 8000 });
+}, 12000);

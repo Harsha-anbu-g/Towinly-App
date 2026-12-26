@@ -48,7 +48,7 @@ const FAMILY_MAX = 5;
 const PROMISES = [
   "Your family can see you're safe.",
   'They only see the friendships you choose to share.',
-  'They can never post or act for you.',
+  'They can only do something for you if you ask them to, and their name is always on it.',
   'You can remove anyone at any time.',
 ];
 
@@ -64,7 +64,7 @@ export default function MyFamilyScreen() {
   // The long explanation of what sharing gives the family, closed by default.
   const [sharingInfoOpen, setSharingInfoOpen] = useState(false);
 
-  const { data: family, isLoading, isError, refetch } = useQuery({
+  const { data: family, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['family-links'],
     queryFn: getFamilyLinks,
   });
@@ -74,7 +74,7 @@ export default function MyFamilyScreen() {
   // friendships to share, so they get no switch here (web rule).
   const {
     data: allConnections,
-    isError: connectionsFailed,
+    isLoadingError: connectionsFailed,
     refetch: refetchConnections,
   } = useQuery({
     queryKey: ['connections'],
@@ -339,6 +339,7 @@ export default function MyFamilyScreen() {
                   <View style={{ flexDirection: 'row', gap: spacing[3], marginTop: spacing[3] }}>
                     <ActionChip
                       label={tr('Accept')}
+                      accessibilityLabel={tr('Accept {name}', { name: r.otherUserName })}
                       tonal
                       disabled={respondingTo === r.id}
                       onPress={() => respond.mutate({ id: r.id, accept: true })}
@@ -346,6 +347,7 @@ export default function MyFamilyScreen() {
                     />
                     <ActionChip
                       label={tr('Not now')}
+                      accessibilityLabel={tr('Not now, {name}', { name: r.otherUserName })}
                       disabled={respondingTo === r.id}
                       onPress={() => respond.mutate({ id: r.id, accept: false })}
                       style={{ flex: 1 }}
@@ -506,7 +508,7 @@ export default function MyFamilyScreen() {
                       <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
                         {c.otherUserName}
                       </Text>
-                      <FamilyShareToggle connectionId={c.id} shared={c.sharedWithFamily} />
+                      <FamilyShareToggle connectionId={c.id} name={c.otherUserName} shared={c.sharedWithFamily} />
                     </View>
                   ))}
                 </View>
@@ -514,36 +516,14 @@ export default function MyFamilyScreen() {
             ) : null}
 
             {controlsTab === 'acting' ? (
-              // Acting inherits watching: a family member can only act on a
-              // friendship you let them watch. With nothing shared there is
-              // nothing to act on, so the switches wait rather than promise
-              // a power that would reach nothing. With the list unread we
-              // cannot know what she shares, so we say that instead.
-              friendshipsUnknown ? (
-                <LoadError
-                  what={tr('your friendships')}
-                  onRetry={refetchConnections}
-                  style={{ marginTop: spacing[4] }}
-                />
-              ) : !connections.some((c) => c.sharedWithFamily) ? (
-                <View style={{ ...card, alignItems: 'center', marginTop: spacing[4] }}>
-                  <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
-                    {tr('Share a friendship first')}
+              <>
+                {/* Asking for help needs no shared friendship, so its switch always shows. */}
+                {friendshipsUnknown || connections.some((c) => c.sharedWithFamily) ? null : (
+                  <Text style={{ fontSize: type.body, color: t.inkSlate, lineHeight: 22, marginTop: spacing[4] }}>
+                    {tr('Moving a friendship forward and leaving a review only work for a friendship you share with your family.')}
                   </Text>
-                  <Text
-                    style={{
-                      fontSize: type.body,
-                      color: t.inkSlate,
-                      lineHeight: 22,
-                      marginTop: spacing[2],
-                      textAlign: 'center',
-                    }}
-                  >
-                    {tr('Your family can only act on a friendship you share with them. Turn on at least one friendship on the Sharing tab, then choose here what they may do for you.')}
-                  </Text>
-                </View>
-              ) : (
-                members.map((l) => (
+                )}
+                {members.map((l) => (
                   <View key={l.id} style={{ ...card, marginTop: spacing[4] }}>
                     <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
                       {l.otherUserName}
@@ -571,8 +551,8 @@ export default function MyFamilyScreen() {
                       }
                     />
                   </View>
-                ))
-              )
+                ))}
+              </>
             ) : null}
             </SwipeSegments>
           </View>

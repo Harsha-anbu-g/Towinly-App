@@ -27,7 +27,7 @@ const JOBS = [
   { id: 'n1', title: 'Weekly grocery run', status: 'ASSIGNED', category: 'SHOPPING', urgency: 'NORMAL', elderId: 'elder-1', elderName: 'Margaret', myApplicationStatus: 'ACCEPTED', description: 'Saturdays, around ten.' },
   { id: 'n2', title: 'A lift to the bank', status: 'OPEN', category: 'TRANSPORTATION', urgency: 'NORMAL', elderId: 'elder-2', elderName: 'George', myApplicationStatus: 'PENDING' },
   { id: 'n3', title: 'Chess on Sundays', status: 'OPEN', category: 'COMPANIONSHIP', urgency: 'NORMAL', elderId: 'elder-1', elderName: 'Margaret', myApplicationStatus: 'PENDING' },
-  { id: 'n4', title: 'Fix the porch light', status: 'ASSIGNED', category: 'OTHER', urgency: 'NORMAL', elderId: 'elder-3', elderName: 'Rose', myApplicationStatus: 'DECLINED' },
+  { id: 'n4', title: 'Fix the porch light', status: 'ASSIGNED', category: 'OTHER', urgency: 'NORMAL', elderId: 'elder-3', elderName: 'Rose', myApplicationStatus: 'REJECTED' },
 ];
 const CONNS = [
   { id: 'c1', otherUserId: 'elder-1', otherUserName: 'Margaret', status: 'ACTIVE', type: 'SOCIAL', currentTrustLevel: 'PHONE_CALL' },
@@ -92,4 +92,14 @@ test('a declined offer sits with the finished ones and says so plainly', async (
   await fireEvent.press(await r.findByRole('tab', { name: 'Completed, 1' }));
   await r.findByText('Fix the porch light');
   r.getByText('Not this time');
+});
+
+test('with nothing waiting the card opens on what is in progress', async () => {
+  api.get.mockImplementation(async (url) =>
+    url === '/needs/applications/mine' || url.includes('applications')
+      ? { data: JOBS.filter((n) => n.myApplicationStatus === 'ACCEPTED' && n.status === 'ASSIGNED') }
+      : { data: [] }
+  );
+  const r = await wrap(<MyJobsCard />);
+  await r.findByText('Weekly grocery run');
 });

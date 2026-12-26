@@ -112,8 +112,13 @@ test('create-account: invalid fields show the exact web messages, no api call', 
 });
 
 test('chat: send is disabled while the composer is empty, enabled with text', async () => {
-  const { getByLabelText } = await wrap(<ChatThread />);
-  expect(getByLabelText('Send message')).toBeDisabled();
+  api.get.mockImplementation(async (url) => ({
+    data: url === '/connections'
+      ? [{ id: 'c1', status: 'ACTIVE', type: 'FRIENDSHIP', currentTrustLevel: 'MESSAGING', otherUserName: 'Margaret' }]
+      : [],
+  }));
+  const { getByLabelText, findByLabelText } = await wrap(<ChatThread />);
+  expect(await findByLabelText('Send message')).toBeDisabled();
   await fireEvent.changeText(getByLabelText('Message'), 'Hello Margaret');
   expect(getByLabelText('Send message')).not.toBeDisabled();
 });

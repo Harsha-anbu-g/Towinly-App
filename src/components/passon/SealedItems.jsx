@@ -18,21 +18,25 @@ import SealedItemForm from './SealedItemForm';
 /**
  * Props:
  *   items    — [{ id, label, kindHint }] names only, as the server returned them
+ *   canAdd   — false once the set-up is undone: she can still see, open and delete what is in it
  *   saving   — true while a save is in flight
  *   releaseContactEmail — passed to the cards for the frozen refusal only
  *   onAdd({ label, body, kindHint }) → Promise, resolving when saved
  *   onTyped()  — something has been written in the form
  *   onStopped() — the form was closed without saving
+ *   okToCancel() → Promise<boolean>, asked before Cancel throws words away
  *   onRemove(item)
  *   onReveal(item, password) → Promise<{ label, body }>
  */
 export default function SealedItems({
   items,
+  canAdd = true,
   saving,
   releaseContactEmail,
   onAdd,
   onTyped,
   onStopped,
+  okToCancel,
   onRemove,
   onReveal,
 }) {
@@ -88,12 +92,13 @@ export default function SealedItems({
         />
       ))}
 
-      {adding ? (
+      {!canAdd ? null : adding ? (
         <SealedItemForm
           saving={saving}
           onTyped={onTyped}
           onSave={save}
-          onCancel={() => {
+          onCancel={async () => {
+            if (okToCancel && !(await okToCancel())) return;
             setAdding(false);
             onStopped?.();
           }}

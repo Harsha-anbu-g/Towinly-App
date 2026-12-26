@@ -82,7 +82,7 @@ function WeekStrip({ week }) {
         <View
           key={i}
           accessible
-          accessibilityLabel={`${d.label}: ${
+          accessibilityLabel={`${d.name}: ${
             d.done ? tr('checked in') : d.today ? tr('today') : d.future ? tr('upcoming') : tr('missed')
           }`}
           style={{ flex: 1, alignItems: 'center', gap: 4 }}
@@ -138,7 +138,7 @@ export default function CheckinCard() {
   const [justCheckedIn, setJustCheckedIn] = useState(false);
   const pop = useRef(new Animated.Value(1)).current;
 
-  const { data: streak, isLoading, isError, refetch } = useQuery({
+  const { data: streak, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['streak-me'],
     queryFn: getMyStreak,
   });
@@ -149,7 +149,7 @@ export default function CheckinCard() {
   // goes quiet: an empty list would render "Add your family", telling an elder
   // whose daughter IS linked that she is not (deep audit). Saying nothing is
   // honest; inviting a duplicate request is a claim.
-  const { data: familyLinks, isError: familyFailed } = useQuery({
+  const { data: familyLinks, isLoadingError: familyFailed } = useQuery({
     queryKey: ['family-links'],
     queryFn: getFamilyLinks,
   });
@@ -176,6 +176,17 @@ export default function CheckinCard() {
     onError: (err) =>
       showToast(friendlyWriteError(err, tr('Could not check in right now. Please try again.')), 'error'),
   });
+
+  const sending = useRef(false);
+  const checkInOnce = () => {
+    if (sending.current) return;
+    sending.current = true;
+    checkin.mutate(undefined, {
+      onSettled: () => {
+        sending.current = false;
+      },
+    });
+  };
 
   const done = streak?.alreadyCheckedIn;
   const current = streak?.currentStreak ?? 0;
@@ -229,7 +240,11 @@ export default function CheckinCard() {
                 textAlign: 'center',
               }}
             >
-              {done ? tr("Your family knows you're alright today.") : tr("Let your family know you're alright.")}
+              {!done
+                ? tr("Let your family know you're alright.")
+                : familyNames.length > 0
+                  ? tr("Your family knows you're alright today.")
+                  : tr('You checked in today.')}
             </Text>
           </View>
 
@@ -244,7 +259,7 @@ export default function CheckinCard() {
               <Button
                 title={checkin.isPending ? tr('Checking in…') : tr("I'm here today")}
                 variant="primary"
-                onPress={() => checkin.mutate()}
+                onPress={checkInOnce}
                 loading={checkin.isPending}
               />
             )}

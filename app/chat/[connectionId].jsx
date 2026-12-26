@@ -7,9 +7,10 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionSheetIOS, FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AlertCircle, ArrowLeft, ChevronRight, Flag, Send } from '../../src/components/icons';
+import { AlertCircle, ArrowLeft, ChevronRight, Flag, Send, Users } from '../../src/components/icons';
 import { friendlyWriteError } from '../../src/api/client';
 import { listMyConnections, endConnection as endConnectionApi } from '../../src/api/connections';
+import { getFamilyJourney } from '../../src/api/family';
 import { listMessages, markMessagesSeen, sendMessage } from '../../src/api/messages';
 import { confirmTrustStep, resumeTrustSteps } from '../../src/api/trust';
 import Avatar from '../../src/components/ui/Avatar';
@@ -20,7 +21,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { useConfirm } from '../../src/context/ConfirmContext';
 import { useToast } from '../../src/context/ToastContext';
 import { announce } from '../../src/lib/announce';
-import { getDraft, setDraft } from '../../src/lib/chatDrafts';
+import { addToDraft, getDraft, onDraftAdded, setDraft } from '../../src/lib/chatDrafts';
 import ActionChip from '../../src/components/ui/ActionChip';
 import Card from '../../src/components/ui/Card';
 import { objectionableError } from '../../src/lib/contentFilter';
@@ -33,6 +34,7 @@ import useSafetyActions, {
   REPORT_REASONS,
   REPORT_TITLE,
 } from '../../src/lib/useSafetyActions';
+import { useForgetWhenRefused, wasRefused } from '../../src/lib/useForgetWhenRefused';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { parseServerDate } from '../../src/lib/serverDate';
 import { dateLocale, tr } from '../../src/i18n';
@@ -41,6 +43,8 @@ import { dateLocale, tr } from '../../src/i18n';
 // screen within this long even when no push arrives (web Messages.jsx polls
 // at 5s; the phone asks more often because a chat should feel live).
 const CHAT_POLL_MS = 3000;
+const PAGE_SIZE = 50;
+const MESSAGE_LIMIT = 2000;
 const dayLabel = (iso) => {
   const d = parseServerDate(iso);
   if (!d) return '';
@@ -93,7 +97,7 @@ export default function ChatThread() {
 
   // Drafts are per-thread, not per-connection — the group thread must never
   // swallow a half-written private message (or the other way round).
-  const draftKey = isFamilyChannel ? `${connectionId}:family` : connectionId;
+  const draftKey = `${user?.userId}:${connectionId}${isFamilyChannel ? ':family' : ''}`;
   const [input, setInput] = useState(getDraft(draftKey) ?? '');
   // Apple 1.2's filter, on the surface a reviewer probes and the one where an
   // elder is most exposed (HARD-113). Held in state rather than shown in a
@@ -102,6 +106,7 @@ export default function ChatThread() {
   useEffect(() => {
     setDraft(draftKey, input);
   }, [draftKey, input]);
+  useEffect(() => onDraftAdded((key, words) => key === draftKey && setInput(words)), [draftKey]);
 
   // Failed sends stay on screen as bubbles marked "Didn't send" with retry in
   // place (UX-710) — never dumped back into the composer over whatever the
@@ -124,7 +129,7 @@ export default function ChatThread() {
       // the draft, oldest first, ahead of whatever is sitting in the composer.
       if (!failedRef.current.length) return;
       const unsent = [...failedRef.current].reverse().map((f) => f.content);
-      setDraft(draftKey, [...unsent, getDraft(draftKey) ?? ''].filter(Boolean).join('\n'));
+      addToDraft(draftKey, unsent.join('\n'));
     },
     [draftKey]
   );
@@ -151,11 +156,30 @@ export default function ChatThread() {
     queryFn: listMyConnections,
   });
   const conn = (connections ?? []).find((c) => c.id === connectionId);
+  // The list may be older than a friendship made a moment ago, so a missing one
+  // is asked for once more before the chat says it is gone.
+  const [askedAgain, setAskedAgain] = useState(false);
+  const missing = !!connections && !conn && !isFamilyChannel;
+  useEffect(() => {
+    if (!missing || askedAgain) return;
+    refetchConns().finally(() => setAskedAgain(true));
+  }, [missing, askedAgain, refetchConns]);
+  const friendshipGone = missing && askedAgain && !connsError;
+  const { data: journey } = useQuery({
+    queryKey: ['family-journey'],
+    queryFn: getFamilyJourney,
+    enabled: isFamilyChannel && !!connections && !conn,
+  });
+  const groupTitle = conn
+    ? tr('You & {otherUserName}', { otherUserName: conn.otherUserName })
+    : (journey?.elders ?? [])
+        .flatMap((e) => (e.sharedHelpers ?? []).map((h) => ({ id: h.connectionId, title: `${e.elderName} & ${h.helperName}` })))
+        .find((g) => g.id === connectionId)?.title ?? tr('Family group');
   // Until the list resolves, the locked/paused state is UNKNOWN — render no
   // footer rather than flashing an open composer at a below-Messaging chat
   // (a deep link lands here with a cold cache). A FAILED fetch is just as
   // unknown: an open composer there only produces a send the server refuses.
-  const connUnknown = !conn && (connsLoading || connsError);
+  const connUnknown = !conn && (connsLoading || connsError || (missing && !askedAgain));
 
   // Apple 1.2 wants the abuse path with the content, so Report and Block are
   // reachable from inside the thread. The handlers and every sentence come
@@ -209,7 +233,17 @@ export default function ChatThread() {
     conn.type !== 'FAMILY' &&
     // Friends who just chat (PEER) have no ladder: the chat is open once accepted.
     conn.type !== 'PEER' &&
+    !conn.openToFamily &&
     stageIndexOf(conn) < MESSAGING_STAGE;
+  // Ended, declined or not accepted yet: the server refuses every message.
+  const chatClosed = !!conn && conn.status !== 'ACTIVE' && conn.status !== 'PAUSED';
+  const mayOpenSoon = isFocused && (trustLocked || chatClosed || conn?.status === 'PAUSED');
+  useQuery({
+    queryKey: ['connections'],
+    queryFn: listMyConnections,
+    refetchInterval: CHAT_POLL_MS,
+    enabled: mayOpenSoon,
+  });
   // Backend rule (website ea03935): the elder starts each step — the helper
   // only ever ACCEPTS, and never sees a dead start button (TrustService
   // refuses a helper-initiated confirm; same guard as MyEldersPanel).
@@ -220,16 +254,26 @@ export default function ChatThread() {
   const accepting = !actsAsElder && !!conn?.confirmedByOther;
   const stepLabel = accepting ? tr('Accept the next step') : tr('Start the next step');
 
-  const { data, dataUpdatedAt, isLoading, isError, error, refetch } = useQuery({
+  const { data, dataUpdatedAt, isLoading, isError: queryFailed, error, errorUpdateCount, refetch } = useQuery({
     queryKey: ['messages', connectionId, channel],
-    queryFn: ({ queryKey }) => listMessages({ connectionId, channel, size: 50 }, queryClient.getQueryData(queryKey)),
+    queryFn: ({ queryKey }) => listMessages({ connectionId, channel, size: PAGE_SIZE }, queryClient.getQueryData(queryKey)),
     refetchInterval: (query) =>
-      isFocused && query.state.error?.response?.status !== 404 ? CHAT_POLL_MS : false,
+      isFocused && !wasRefused(query.state.error) ? CHAT_POLL_MS : false,
     enabled: !!connectionId,
   });
-  const isGone = isError && error?.response?.status === 404;
+  useForgetWhenRefused(['messages', connectionId, channel], error);
+  // A poll that finds nothing loaded starts again from "loading"; the failure stays on screen.
+  const isError = queryFailed || (!data && errorUpdateCount > 0);
+  const refused = wasRefused(error);
+  const isGone = friendshipGone || error?.response?.status === 404;
+  // Older pages stay apart from the polled newest page. Everything on screen is
+  // kept with them, so a message pushed off the newest page is not lost.
+  const [kept, setKept] = useState([]);
+  if (refused && kept.length) setKept([]);
   const messages = useMemo(() => {
-    const sorted = [...(data?.content ?? (Array.isArray(data) ? data : []))].sort(
+    const newest = data?.content ?? (Array.isArray(data) ? data : []);
+    const shown = new Set(newest.map((m) => m.id));
+    const sorted = [...newest, ...kept.filter((m) => !shown.has(m.id))].sort(
       (a, b) => new Date(b.createdAt) - new Date(a.createdAt) // newest first (inverted list)
     );
     // Precompute the day-separator here so renderItem doesn't need to read
@@ -239,7 +283,18 @@ export default function ChatThread() {
       const prev = sorted[i + 1]; // inverted list: previous in time is the NEXT index
       return { ...m, showDay: !prev || dayLabel(prev.createdAt) !== dayLabel(m.createdAt) };
     });
-  }, [data]);
+  }, [data, kept]);
+  const hasEarlier = (data?.totalElements ?? 0) > messages.length;
+  const showEarlier = useMutation({
+    networkMode: 'always',
+    mutationFn: () =>
+      listMessages({ connectionId, channel, size: PAGE_SIZE, page: Math.floor(messages.length / PAGE_SIZE) }),
+    onSuccess: (page) => {
+      const onScreen = new Set(messages.map((m) => m.id));
+      setKept([...messages, ...(page?.content ?? []).filter((m) => !onScreen.has(m.id))]);
+    },
+    onError: () => showToast(tr('Could not load earlier messages. Please try again.'), 'error'),
+  });
 
   // Family notes can trigger an announcement, but never a private read receipt.
   const announced = useRef('');
@@ -248,10 +303,11 @@ export default function ChatThread() {
     const newest = messages.find(m => m.senderId !== user?.userId);
     if (!newest || newest.id === announced.current) return;
     if (announced.current) {
-      announce(tr('New message from {value}', { value: conn?.otherUserName ?? tr('your friend') }));
+      const writer = isFamilyChannel ? newest.senderLabel || newest.senderName : conn?.otherUserName;
+      announce(tr('New message from {value}', { value: writer ?? tr('your friend') }));
     }
     announced.current = newest.id;
-  }, [messages, isFocused, user?.userId, conn?.otherUserName]);
+  }, [messages, isFocused, isFamilyChannel, user?.userId, conn?.otherUserName]);
 
   const seenOnce = useRef('');
   useEffect(() => {
@@ -281,6 +337,9 @@ export default function ChatThread() {
   }, [messages, dataUpdatedAt, connectionId, user?.userId, queryClient, isFocused, isFamilyChannel]);
 
   const send = useMutation({
+    // Without internet this fails at once and stays on screen to send again.
+    // Waiting for the connection would lose the words when the chat is left.
+    networkMode: 'always',
     mutationFn: (content) => sendMessage({ connectionId, content, channel }),
     // The server's reply IS the message: it goes straight into the list, so
     // the 'Sending…' bubble becomes the real bubble one round trip sooner and
@@ -298,19 +357,25 @@ export default function ChatThread() {
       queryClient.invalidateQueries({ queryKey: key });
     },
     onError: (err, content) => {
+      const status = err?.response?.status;
+      if ([403, 404, 409].includes(status)) queryClient.invalidateQueries({ queryKey: ['connections'] });
+      if (left.current) {
+        addToDraft(draftKey, content);
+        showToast(tr("Your message to {value} didn't send. It is kept in the chat.", { value: isFamilyChannel ? groupTitle : conn?.otherUserName ?? tr('your friend') }), 'error');
+        return;
+      }
       // The server's trust gate answers 409 "Trust level too low to message" —
       // name that reason instead of the generic retry line, and resync so the
       // lock panel takes over the composer: this only happens when the cached
       // list was stale. Match the exact gate phrase, NOT just 'trust': the
       // family chat-closed 409 also says "shared trust" and is a different rule.
       const refusedByTrustGate =
-        err?.response?.status === 409 &&
+        status === 409 &&
         /trust level too low/i.test(err?.response?.data?.message ?? '');
       if (refusedByTrustGate) {
         // The lock panel is about to replace the composer, so a retry bubble
         // would only re-refuse — the draft keeps the words instead (HCI rule 9).
         setInput((cur) => (cur ? `${content} ${cur}` : content));
-        queryClient.invalidateQueries({ queryKey: ['connections'] });
         showToast(
           tr('Your trust level is too low to message yet. Take the next trust step together first.'),
           'error'
@@ -319,13 +384,13 @@ export default function ChatThread() {
       }
       // Every other failure marks the bubble in place with retry (UX-710) —
       // the message never silently vanishes and never overwrites the composer.
-      if (left.current) {
-        setDraft(draftKey, [content, getDraft(draftKey) ?? ''].filter(Boolean).join('\n'));
-        showToast(tr("Your message to {value} didn't send. It is kept in the chat.", { value: conn?.otherUserName ?? tr('your friend') }), 'error');
-        return;
-      }
       setFailedSends((cur) => [{ id: `failed-${Date.now()}`, content }, ...cur]);
-      showToast(friendlyWriteError(err, tr("Message didn't send. Tap the message to try again.")), 'error');
+      showToast(
+        [403, 404, 409].includes(status)
+          ? tr('This chat is closed right now.')
+          : tr("Message didn't send. Tap the message to try again."),
+        'error'
+      );
     },
   });
 
@@ -370,7 +435,8 @@ export default function ChatThread() {
     // uses, so the app never explains one rule two ways. The message stays in
     // the composer to be fixed (HCI rule 9) and no haptic fires, because
     // nothing left the finger.
-    const refusal = objectionableError(content);
+    const refusal =
+      content.length > MESSAGE_LIMIT ? tr('Please use 2000 characters or fewer.') : objectionableError(content);
     if (refusal) {
       setObjection(refusal);
       announce(refusal);
@@ -549,6 +615,34 @@ export default function ChatThread() {
         >
           <ArrowLeft size={24} color={t.blueDeep} />
         </Pressable>
+        {isFamilyChannel ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], flex: 1 }}>
+          <View
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              backgroundColor: t.blueWash,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Users size={20} color={t.blueDeep} strokeWidth={2} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text
+              accessibilityRole="header"
+              numberOfLines={2}
+              style={{ fontSize: text.base, fontWeight: '600', color: t.ink }}
+            >
+              {groupTitle}
+            </Text>
+            <Text style={{ fontSize: text.xs, color: t.inkSlate, marginTop: 1 }}>
+              {tr('Family group. Everyone here reads along')}
+            </Text>
+          </View>
+        </View>
+        ) : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={tr("{value}'s profile", { value: conn?.otherUserName ?? tr('Friend') })}
@@ -566,20 +660,14 @@ export default function ChatThread() {
         >
           <Avatar name={conn?.otherUserName} uri={conn?.otherUserPhotoUrl} size={38} />
           <View style={{ flex: 1 }}>
-            {/* The safety control takes width off this row, so a long name
-                truncates rather than wrapping the header onto two lines. */}
-            <Text numberOfLines={1} style={{ fontSize: text.base, fontWeight: '600', color: t.ink }}>
+            <Text numberOfLines={2} style={{ fontSize: text.base, fontWeight: '600', color: t.ink }}>
               {conn?.otherUserName ?? tr('Chat')}
             </Text>
-            {isFamilyChannel ? (
-              <Text style={{ fontSize: text.xs, color: t.inkSlate, marginTop: 1 }}>
-                {tr('Family group. Everyone here reads along')}
-              </Text>
-            ) : null}
           </View>
           {/* The header opens the profile — say so (rulebook: no hidden taps). */}
           {conn ? <ChevronRight size={18} color={t.inkFaint2} strokeWidth={1.8} /> : null}
         </Pressable>
+        )}
         {/* Not on the family group channel: that thread is read by the elder,
             the helper and the family together, so one person's name in a
             report control would be ambiguous about who is being reported.
@@ -657,21 +745,42 @@ export default function ChatThread() {
           keyExtractor={(m) => m.id}
           renderItem={renderItem}
           contentContainerStyle={{ padding: spacing[4] }}
+          ListFooterComponent={
+            hasEarlier ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: showEarlier.isPending, busy: showEarlier.isPending }}
+                disabled={showEarlier.isPending}
+                onPress={() => showEarlier.mutate()}
+                style={({ pressed }) => ({
+                  alignSelf: 'center',
+                  minHeight: 44,
+                  justifyContent: 'center',
+                  paddingHorizontal: spacing[4],
+                  opacity: showEarlier.isPending ? 0.5 : pressed ? 0.6 : 1,
+                })}
+              >
+                <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.blueDeep }}>
+                  {showEarlier.isPending ? tr('Loading…') : tr('Show earlier messages')}
+                </Text>
+              </Pressable>
+            ) : null
+          }
           ListEmptyComponent={
-            isLoading ? (
+            isLoading && !isError && !friendshipGone ? (
               // A pending load must never masquerade as an empty chat — the
               // "Say hello" prompt was flashing on full threads (rulebook).
               // And it must never be a blank screen either (UX-706).
               <ChatSkeleton />
-            ) : isError ? (
+            ) : isError || friendshipGone ? (
               // A failed load must never masquerade as an empty chat (HCI rule 9)
               <LoadError
                 what={tr('your messages')}
-                gone={isGone ? tr('This friendship is not here any more.') : null}
+                gone={isGone ? tr('This friendship is not here any more.') : refused ? error.response.data?.message : null}
                 onRetry={refetch}
                 style={{ transform: [{ scaleY: -1 }] }} // un-flip inside the inverted list
               />
-            ) : trustLocked || connUnknown ? (
+            ) : trustLocked || chatClosed || connUnknown ? (
               // A locked (or not-yet-known) chat must not say "Say hello" —
               // the lock panel explains the empty thread (web parity).
               null
@@ -747,6 +856,19 @@ export default function ChatThread() {
                 {resume.isPending ? tr('Resuming…') : tr('Resume')}
               </Text>
             </Pressable>
+          </View>
+        ) : chatClosed ? (
+          <View
+            style={{
+              padding: spacing[4],
+              borderTopWidth: 1,
+              borderTopColor: t.border,
+              backgroundColor: t.canvas,
+            }}
+          >
+            <Text style={{ fontSize: text.base, color: t.inkSlate, textAlign: 'center', lineHeight: 24 }}>
+              {tr('This chat is closed right now.')}
+            </Text>
           </View>
         ) : trustLocked ? (
           <View
@@ -833,6 +955,14 @@ export default function ChatThread() {
               </Text>
             </View>
           ) : null}
+          {input.length >= MESSAGE_LIMIT ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={{ color: t.inkSlate, fontSize: text.sm, lineHeight: 21, marginBottom: spacing[2] }}
+            >
+              {tr('This message is full. Send it, then write the rest in a new one.')}
+            </Text>
+          ) : null}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing[2] }}>
           <TextInput
             accessibilityLabel={tr('Message')}
@@ -844,6 +974,7 @@ export default function ChatThread() {
             // mode (never the OS setting) — Apple polish, Towinly's rule.
             keyboardAppearance={mode === 'dark' ? 'dark' : 'light'}
             multiline
+            maxLength={MESSAGE_LIMIT}
             style={{
               flex: 1,
               minHeight: 44,

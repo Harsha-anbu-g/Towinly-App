@@ -29,6 +29,7 @@ const DESTRUCTIVE_NAMES = new Set([
   'resetPassword',
   'setDelegatedPowers',
   'armPassOn',
+  'giveKeyBack',
   'revealSealedItem',
   'updatePhoneNumber',
   'respondToPowerRequest',

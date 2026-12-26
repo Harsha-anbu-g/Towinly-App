@@ -17,12 +17,10 @@ test('logged-in users skip the story entirely', () => {
   ).toBe('/(auth)/verify-pending');
 });
 
-// Web landingPath.js parity ("one rule for where each role lands after
-// sign-in"): the check-in is the first screen elders see; helpers and
-// family go to their own hub.
+// Everybody lands on Home. Home opens the check-in once a day for elders.
 test('each role lands on its own first screen', () => {
-  expect(entryRouteFor({ user: { role: 'ELDER' }, onboarded: true })).toBe('/checkin');
-  expect(entryRouteFor({ user: { role: 'BOTH' }, onboarded: true })).toBe('/checkin');
+  expect(entryRouteFor({ user: { role: 'ELDER' }, onboarded: true })).toBe('/(tabs)/home');
+  expect(entryRouteFor({ user: { role: 'BOTH' }, onboarded: true })).toBe('/(tabs)/home');
   expect(entryRouteFor({ user: { role: 'HELPER' }, onboarded: true })).toBe('/(tabs)/home');
   expect(entryRouteFor({ user: { role: 'FAMILY' }, onboarded: true })).toBe('/(tabs)/home');
 });

@@ -124,8 +124,15 @@ test('an elder friendship with nobody behind it shows no family section', async 
   expect(r.queryByText("Margaret's family")).toBeNull();
 });
 
-test('the updates-thread link rides only on shared friendships', async () => {
+test('the family group waits for the first meeting', async () => {
   stub({ connections: [conn({ sharedWithFamily: true })] });
+  const r = await wrap(<ElderSeatDetail connectionId="c1" />);
+  await r.findByText('Stage 2 of 7 · Messaging');
+  expect(r.queryByLabelText('Open the family group')).toBeNull();
+});
+
+test('the updates-thread link rides only on shared friendships', async () => {
+  stub({ connections: [conn({ sharedWithFamily: true, currentTrustLevel: 'FIRST_MEET' })] });
   const r = await wrap(<ElderSeatDetail connectionId="c1" />);
   await r.findByLabelText('Open the family group');
 });

@@ -77,7 +77,7 @@ beforeEach(() => {
           { id: 'c2', otherUserId: 'u2', otherUserName: 'Tom Walker', status: 'ACTIVE', type: 'SOCIAL', createdAt: '2026-08-12T09:00:00', confirmedByMe: false, confirmedByOther: false, sharedWithFamily: false },
         ],
       };
-    if (url === '/needs/mine')
+    if (url === '/needs/mine?size=50')
       return {
         data: {
           content: [
@@ -124,8 +124,8 @@ test('the helper\'s page shows the ladder and the family section together', asyn
   // The family section is on the same page — no second arrow to find (owner
   // call 2026-08-26: "no double clicking").
   expect(r.queryByLabelText(/Family options/)).toBeNull();
-  r.getByRole('switch', { name: 'Let my family see this friendship', checked: true });
-  r.getByLabelText('Open the family group');
+  r.getByRole('switch', { name: /^Let my family see this friendship, /, checked: true });
+  expect(r.queryByLabelText('Open the family group')).toBeNull(); // stage 3: it opens at the first meeting
   r.getByText('Start the next step');
   r.getByLabelText('Message');
   // Only this helper, named in the header.

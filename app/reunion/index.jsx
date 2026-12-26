@@ -2,8 +2,9 @@
 // the reunions the signed-in person is part of (as the elder who wished, or
 // as the organiser) and, for an elder, takes a new wish. The seven steps live
 // on each reunion's own page.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { listMyReunions, postReunionWish } from '../../src/api/reunions';
 import ReunionRow from '../../src/components/reunion/ReunionRow';
@@ -18,6 +19,7 @@ import { useToast } from '../../src/context/ToastContext';
 import { writeErrorLine } from '../../src/lib/writeErrorLine';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { tr } from '../../src/i18n';
+import { useOneAtATime } from '../../src/lib/useOneAtATime';
 
 export default function ReunionIndex() {
   const { t, text, type, fontFamily, spacing } = useTheme();
@@ -25,14 +27,16 @@ export default function ReunionIndex() {
   const { user } = useAuth();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
+  const [wishes, setWishes] = useState(0);
   const isElder = user?.role === 'ELDER' || user?.role === 'BOTH';
 
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['reunions'], queryFn: listMyReunions });
+  const { data, isLoading, isLoadingError: isError, refetch } = useQuery({ queryKey: ['reunions'], queryFn: listMyReunions });
   const list = Array.isArray(data) ? data : [];
 
-  const wish = useMutation({
+  const wish = useOneAtATime({
     mutationFn: postReunionWish,
     onSuccess: (fresh) => {
+      setWishes((n) => n + 1);
       queryClient.invalidateQueries({ queryKey: ['reunions'] });
       if (fresh?.id) {
         queryClient.setQueryData(['reunion', fresh.id], fresh);
@@ -78,7 +82,7 @@ export default function ReunionIndex() {
           <Text style={{ fontFamily: fontFamily.display, fontSize: text.lg, color: t.ink, marginBottom: spacing[3] }}>
             {tr('A new wish')}
           </Text>
-          <ReunionWishForm onSubmit={(fields) => wish.mutate(fields)} submitting={wish.isPending} />
+          <ReunionWishForm key={wishes} onSubmit={wish.mutate} submitting={wish.isPending} />
         </View>
       ) : null}
     </Screen>

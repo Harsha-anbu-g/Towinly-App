@@ -15,6 +15,7 @@ import SkeletonCard from '../../../src/components/ui/Skeleton';
 import useFamilyMemberActions from '../../../src/lib/useFamilyMemberActions';
 import { useTheme } from '../../../src/theme/ThemeContext';
 import { tr } from '../../../src/i18n';
+import { goBackOrHome } from '../../../src/lib/goBack';
 
 export default function FamilyMemberPage() {
   const { linkId } = useLocalSearchParams();
@@ -23,7 +24,7 @@ export default function FamilyMemberPage() {
   const { openChat, makePrimary, confirmRemove, chatOpening, promoting, removing } =
     useFamilyMemberActions();
 
-  const { data: family, isLoading, isError, refetch } = useQuery({
+  const { data: family, isLoading, isLoadingError: isError, refetch } = useQuery({
     queryKey: ['family-links'],
     queryFn: getFamilyLinks,
   });
@@ -95,7 +96,7 @@ export default function FamilyMemberPage() {
           destructive
           disabled={removing}
           onPress={() => {
-            confirmRemove(link, () => router.back());
+            confirmRemove(link, () => goBackOrHome(router));
           }}
           style={{ flex: 1 }}
         />

@@ -24,6 +24,7 @@ const mockNotifications = {
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   getLastNotificationResponseAsync: jest.fn(() => Promise.resolve(null)),
+  clearLastNotificationResponseAsync: jest.fn(() => Promise.resolve()),
 };
 jest.mock('expo-notifications', () => mockNotifications, { virtual: true });
 jest.mock('expo-device', () => ({ isDevice: true }), { virtual: true });
@@ -175,6 +176,38 @@ describe('a tapped notification opens the screen it is about', () => {
     });
 
     expect(router.push).toHaveBeenCalledWith('/chat/c9');
+    expect(mockNotifications.clearLastNotificationResponseAsync).toHaveBeenCalled();
+  });
+
+  test('a tap for the chat already on screen does not open a second copy', () => {
+    const router = { push: jest.fn() };
+    let captured;
+    mockNotifications.addNotificationResponseReceivedListener.mockImplementation((fn) => {
+      captured = fn;
+      return { remove: jest.fn() };
+    });
+    wireNotificationTaps(router, () => true, () => '/chat/c9');
+    const tap = (connectionId) =>
+      captured({ notification: { request: { content: { data: { type: 'message', connectionId } } } } });
+
+    tap('c9');
+    expect(router.push).not.toHaveBeenCalled();
+    tap('c10');
+    expect(router.push).toHaveBeenCalledWith('/chat/c10');
+  });
+
+  test('a tap before anyone is logged in is left for after the log-in', () => {
+    const router = { push: jest.fn() };
+    let captured;
+    mockNotifications.addNotificationResponseReceivedListener.mockImplementation((fn) => {
+      captured = fn;
+      return { remove: jest.fn() };
+    });
+    mockNotifications.clearLastNotificationResponseAsync.mockClear();
+    wireNotificationTaps(router, () => false);
+    captured({ notification: { request: { content: { data: { type: 'message', connectionId: 'c9' } } } } });
+    expect(router.push).not.toHaveBeenCalled();
+    expect(mockNotifications.clearLastNotificationResponseAsync).not.toHaveBeenCalled();
   });
 
   test('the cold-start tap is answered by its own gated call, not the listener', async () => {

@@ -1,5 +1,5 @@
 // Login — port of Towinly/frontend/src/pages/Login.jsx for mobile (single column):
-// demo accounts first (they bypass the login rate limiter), then the form card.
+// demo accounts first, then the form card.
 // Login body field is `identifier` (username/email/phone), NOT `email`.
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -160,7 +160,7 @@ export default function Login() {
           >
             {/* blueDeep, not blueTeal — teal on the wash measured 3.47:1 (rulebook) */}
             <Text style={{ fontSize: type.body, color: t.blueDeep, lineHeight: 24 }}>
-              {tr('For your safety, you were logged out after a period of inactivity. Please log in again.')}
+              {tr('You were logged out. Please log in again.')}
             </Text>
           </View>
         ) : null}

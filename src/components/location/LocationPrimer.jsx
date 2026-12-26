@@ -124,6 +124,7 @@ const copyFor = (context, status, canRefresh) => {
  * @param {() => void} [props.onDismiss]
  * @param {() => void} [props.onRefresh] read the phone again. Passing it is what
  *   turns the card on for somebody who already has a position and has moved.
+ * @param {() => void} [props.onRecheck] look again after a trip to Settings
  */
 export default function LocationPrimer({
   status,
@@ -133,6 +134,7 @@ export default function LocationPrimer({
   onEnable,
   onDismiss,
   onRefresh,
+  onRecheck,
 }) {
   const { t, spacing, type, text } = useTheme();
   const copy = copyFor(context, status, !!onRefresh);
@@ -160,6 +162,15 @@ export default function LocationPrimer({
           title={busy ? tr('Just a moment…') : copy.action}
           onPress={onAction}
           variant={actionVariant}
+          loading={busy}
+          disabled={busy}
+          style={{ marginTop: spacing[3] }}
+        />
+      ) : onRecheck ? (
+        <Button
+          title={busy ? tr('Just a moment…') : tr('Check again')}
+          onPress={onRecheck}
+          variant="secondary"
           loading={busy}
           disabled={busy}
           style={{ marginTop: spacing[3] }}

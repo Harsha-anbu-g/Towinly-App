@@ -63,8 +63,8 @@ test('arguments named like ids only accept id characters', () => {
   ok(inputSchemaFor(by.blockPerson), { userId: uuid });
   bad(inputSchemaFor(by.blockPerson), { userId: '../admin' });
   bad(inputSchemaFor(by.getUserProfile), { userId: 'me/../../needs' });
-  ok(inputSchemaFor(by.armPassOn), { personIds: [uuid], approvalsNeeded: 1, notAWillAck: true, keyTruthAck: true });
-  bad(inputSchemaFor(by.armPassOn), { personIds: ['../x'], approvalsNeeded: 1, notAWillAck: true, keyTruthAck: true });
+  ok(inputSchemaFor(by.armPassOn), { personIds: [uuid], approvalsNeeded: 1, notAWillAck: 'I understand.', keyTruthAck: 'I understand.' });
+  bad(inputSchemaFor(by.armPassOn), { personIds: ['../x'], approvalsNeeded: 1, notAWillAck: 'I understand.', keyTruthAck: 'I understand.' });
   bad(inputSchemaFor(by.postReview), { revieweeId: 'a/b', rating: 5, comment: null });
 });
 

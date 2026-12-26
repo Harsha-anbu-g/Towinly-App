@@ -200,3 +200,27 @@ describe('someone blocked or unblocked while the list is still loading', () => {
     expect(saved()).toEqual([]);
   });
 });
+
+test('a block made while the server is answering is kept', async () => {
+  await SecureStore.setItemAsync(KEY, JSON.stringify([{ id: 'u-1', name: 'Pat', sent: true }]));
+  let answer;
+  api.get.mockReturnValue(new Promise((done) => { answer = done; }));
+  await getBlocked(ME);
+  await SecureStore.setItemAsync(KEY, JSON.stringify([{ id: 'u-1', name: 'Pat', sent: true }, { id: 'u-2', name: 'Lee', sent: true }]));
+  answer({ data: [{ userId: 'u-1', name: 'Pat' }] });
+  await flush();
+  await flush();
+  expect(JSON.parse(mockStore[KEY]).map((p) => p.id)).toEqual(['u-1', 'u-2']);
+});
+
+test('someone unblocked while the server is answering is not sent up again', async () => {
+  await SecureStore.setItemAsync(KEY, JSON.stringify([{ id: 'u-3', name: 'Kim' }]));
+  let answer;
+  api.get.mockReturnValue(new Promise((done) => { answer = done; }));
+  await getBlocked(ME);
+  await SecureStore.setItemAsync(KEY, '[]');
+  answer({ data: [] });
+  await flush();
+  await flush();
+  expect(api.post).not.toHaveBeenCalled();
+});
