@@ -60,7 +60,7 @@ export default function CreatorCard() {
           {tr('Full-Stack Engineer · Aspiring Entrepreneur · AI-Driven Developer')}
         </Text>
         <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 2 }}>
-          {tr("Master's in Applied Computer Science · Concordia University, Montreal")}
+          {tr("Master's in Applied Computer Science · Concordia University")}
         </Text>
         <View style={{ height: 1, backgroundColor: t.border, marginVertical: 16 }} />
         {/* Running text, so it sits on the 16 floor like every other paragraph

@@ -23,21 +23,21 @@ export default function ReunionLadder({ stepIndex, done = false, style }) {
           // into flex-basis: 0% and piles the ladder onto the first circle).
           <View key={i} style={[{ flexDirection: 'row', alignItems: 'center' }, i > 0 && { flex: 1 }]}>
             {i > 0 ? (
-              <View style={{ flex: 1, height: 2, backgroundColor: i <= stepIndex ? t.blue : t.avatarGrey }} />
+              <View style={{ flex: 1, height: 2, backgroundColor: i <= stepIndex ? t.trustGold : t.avatarGrey }} />
             ) : null}
             <View
               style={{
                 width: isGoal ? 22 : 20,
                 height: isGoal ? 22 : 20,
                 borderRadius: 11,
-                backgroundColor: taken ? t.blue : isGoal ? t.blueWash : t.surface,
+                backgroundColor: taken ? t.trustGold : isGoal ? t.greenTint : t.surface,
                 borderWidth: isGoal && !taken ? 1 : 2,
-                borderColor: taken || current ? t.blue : isGoal ? t.blueSoft : t.idleGrey,
+                borderColor: taken || current ? t.trustGold : isGoal ? t.greenLine : t.idleGrey,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              {taken ? <Check size={10} color={t.actionInk} strokeWidth={2.5} /> : null}
+              {taken ? <Check size={10} color={t.surface} strokeWidth={2.5} /> : null}
             </View>
           </View>
         );
