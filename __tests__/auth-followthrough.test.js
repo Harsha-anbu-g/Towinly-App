@@ -201,6 +201,6 @@ describe('DEEP-29: the demo seats stop on a token this device cannot use', () =>
     await fireEvent.press(r.getByRole('button', { name: 'Try as an Elder' }));
 
     // A seat left spinning is a second dead end on top of the first.
-    await waitFor(() => expect(r.getByText('Try as an Elder')).toBeTruthy());
+    await waitFor(() => expect(r.getByText('Elder')).toBeTruthy());
   });
 });

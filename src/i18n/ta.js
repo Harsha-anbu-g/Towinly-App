@@ -1497,8 +1497,6 @@ export default {
     "வினா.",
   "SOS sent to all emergency contacts.":
     "எல்லா அவசரத் தொடர்புகளுக்கும் SOS அனுப்பப்பட்டது.",
-  "Sarah, Margaret's daughter":
-    "சாரா, மார்கரெட்டின் மகள்",
   "Save Changes":
     "மாற்றங்களைச் சேமி",
   "Save a new copy of this page from time to time, and the address will be on it once it is set.":
@@ -1986,11 +1984,11 @@ export default {
   "Try again":
     "மீண்டும் முயல்",
   "Try as Family":
-    "குடும்பமாக முயலுங்கள்",
+    "குடும்பம்: டெமோவை முயலுங்கள்",
   "Try as a Helper":
-    "உதவியாளராக முயலுங்கள்",
+    "உதவியாளர்: டெமோவை முயலுங்கள்",
   "Try as an Elder":
-    "மூத்தவராக முயலுங்கள்",
+    "மூத்தவர்: டெமோவை முயலுங்கள்",
   "Turn Location on in your phone settings and {offClause} {stillWorks}":
     "உங்கள் தொலைபேசி அமைப்புகளில் Location-ஐ இயக்கினால், {offClause} {stillWorks}",
   "Turn a friendship off any time. Your family loses all of this straight away.":
@@ -2535,8 +2533,6 @@ export default {
     "திறந்த கோரிக்கைகள்",
   "open requests near you":
     "உங்கள் அருகிலுள்ள திறந்த கோரிக்கைகள்",
-  "or":
-    "அல்லது",
   "or log in with username":
     "அல்லது பயனர்பெயருடன் உள்நுழையுங்கள்",
   "or sign up with username":

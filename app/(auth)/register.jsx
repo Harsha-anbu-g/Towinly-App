@@ -44,9 +44,11 @@ export default function Register() {
         >
           {tr('Join Towinly')}
         </Text>
-        <Text style={{ fontSize: type.body, color: t.ink3, marginTop: spacing[1], marginBottom: spacing[8] }}>
+        <Text style={{ fontSize: type.body, color: t.ink3, marginTop: spacing[1], marginBottom: spacing[6] }}>
           {tr('Create your free account in minutes.')}
         </Text>
+
+        {showDemoAccounts() ? <DemoAccountsCard /> : null}
 
         {/* Body size and bold, the same setting finish-setup gives its role
             question (DEEP-16): this is the screen's one real question. A
@@ -122,7 +124,6 @@ export default function Register() {
           <Text style={{ fontSize: type.body, color: t.ink3 }}>{tr('Already have an account?')}{' '}</Text>
           <TextLink label={tr('Log in')} onPress={() => router.push('/(auth)/login')} />
         </View>
-        {showDemoAccounts() ? <DemoAccountsCard collapsed /> : null}
       </View>
     </Screen>
   );

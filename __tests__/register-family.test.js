@@ -126,8 +126,7 @@ test('demo card: Try as Family logs in with the seeded Sarah credentials and lan
     data: { token: `h.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.s` },
   });
 
-  const { getByRole, getByText } = await wrap(<DemoAccountsCard />);
-  getByText("Sarah, Margaret's daughter");
+  const { getByRole } = await wrap(<DemoAccountsCard />);
 
   await fireEvent.press(getByRole('button', { name: 'Try as Family' }));
   await waitFor(() =>

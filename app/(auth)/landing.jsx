@@ -115,7 +115,7 @@ const ROLE_DOORS = [
   { role: 'FAMILY', Icon: Users, label: () => tr('Family') },
 ];
 
-function RoleDoors({ onRole, onDemo }) {
+function RoleDoors({ onRole }) {
   const { t, radius, type } = useTheme();
   return (
     <View style={{ alignSelf: 'stretch', marginTop: 24 }}>
@@ -146,16 +146,6 @@ function RoleDoors({ onRole, onDemo }) {
           </Pressable>
         ))}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onDemo}
-        style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', marginTop: 8, opacity: pressed ? 0.6 : 1 })}
-      >
-        <Text style={{ fontSize: type.body, color: t.inkSlate, textAlign: 'center' }}>
-          {tr('Just want to see how it works?')}{' '}
-          <Text style={{ fontWeight: '600', color: t.blueDeep }}>{tr('Try the demo').replace(/ /g, '\u00a0')}</Text>
-        </Text>
-      </Pressable>
     </View>
   );
 }
@@ -163,7 +153,6 @@ function RoleDoors({ onRole, onDemo }) {
 const ROOMY = 740;
 const ROOMY_LONG_WORDS = 830;
 const NARROW = 390;
-const BAR_NEEDS_FOR_DEMO = { en: 340, fr: 345, ta: 385 };
 const BAR_NEEDS_FOR_NAME = 480;
 
 const INTRO_LINKS = ['trust', 'rooting'];
@@ -198,6 +187,7 @@ function Slide({ index, page, roomy, onRole, onDemo, onJump }) {
           <Text style={{ fontSize: 16, fontWeight: '500', color: t.inkSlate, textAlign: 'center', marginBottom: 12 }}>
             {emphasize(tr('Connecting generations, building *trust*.'), { color: t.trustGold, fontWeight: '600' })}
           </Text>
+          <Button title={tr('Try the demo')} onPress={onDemo} style={{ alignSelf: 'stretch', marginTop: 4, marginBottom: 16 }} />
           <Text style={{ fontSize: type.body, color: t.ink2, lineHeight: 22, textAlign: 'center' }}>
             {emphasize(COPY.welcome.body, (i) => ({
               accessibilityRole: 'link',
@@ -207,7 +197,7 @@ function Slide({ index, page, roomy, onRole, onDemo, onJump }) {
             }))}
           </Text>
           {/* First thing a newcomer can do: pick the language the rest is told in. */}
-          <RoleDoors onRole={onRole} onDemo={onDemo} />
+          <RoleDoors onRole={onRole} />
           <LanguagePicker variant="inline" style={{ marginTop: 20 }} />
         </View>
       )}
@@ -433,17 +423,6 @@ export default function Landing() {
           >
             <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep }}>{tr('Join')}</Text>
           </Pressable>
-          {barRoom >= BAR_NEEDS_FOR_DEMO[lang] ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={tr('Demo')}
-              onPress={() => go('/(auth)/login')}
-              hitSlop={barSlop}
-              style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 })}
-            >
-              <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep }}>{tr('Demo')}</Text>
-            </Pressable>
-          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={tr('Log in')}

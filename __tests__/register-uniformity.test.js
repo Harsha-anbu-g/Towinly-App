@@ -9,7 +9,7 @@
 // to the kit PasswordInput changed who owns that state and added a hop for the
 // ref that carries the return-key focus chain, so both are asserted here.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import { ThemeProvider } from '../src/theme/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 import { AuthProvider } from '../src/context/AuthContext';
@@ -132,8 +132,9 @@ describe('create account page uniformity', () => {
     // The card label was 14 while the sentence under it was 16, so each card
     // read upside-down. The roles are rows on their own page now (2026-08-28).
     const r = await wrap(<Register />);
-    const label = r.getByText('Elder');
-    const desc = r.getByText('Looking for friends or help');
+    const row = within(r.getByRole('button', { name: 'Elder. Looking for friends or help' }));
+    const label = row.getByText('Elder');
+    const desc = row.getByText('Looking for friends or help');
     const sizeOf = (node) =>
       [node.props.style].flat(Infinity).filter(Boolean).find((s) => s && s.fontSize)?.fontSize;
     expect(sizeOf(label)).toBeGreaterThanOrEqual(sizeOf(desc));

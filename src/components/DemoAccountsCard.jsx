@@ -1,32 +1,27 @@
-// Demo accounts — a QUIET footer affordance under the auth forms (a hairline
-// "or" divider + two soft buttons), not a promo banner above them.
-// One tap, no signup (elder-first trial).
+// Demo accounts: a boxed row of three seats above the auth forms, the same box
+// the website uses, so a recruiter sees it without scrolling (owner 2026-12-26).
+// One tap, no signup.
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { logIn } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
-import Button from './ui/Button';
 import { announce } from '../lib/announce';
-import { SIGN_IN_DEVICE_ERROR, yearsOld } from '../lib/copy';
+import { SIGN_IN_DEVICE_ERROR } from '../lib/copy';
 import { tr } from '../i18n';
 
-// Ages track the demo accounts' seeded birthdates (DemoDataSeeder) — same as
-// web. Sarah (FAM-406, 2026-07-19) is the seeded FAMILY seat: fixed sub line,
-// no computed age (web parity — she's introduced by relationship, not age).
 const DEMO = {
-  ELDER: { identifier: 'elder', password: '12345678', get label() { return tr('Try as an Elder'); }, get sub() { return tr('Margaret, {yearsOld}', { yearsOld: yearsOld('1953-05-14') }); } },
-  HELPER: { identifier: 'helper', password: '123456789', get label() { return tr('Try as a Helper'); }, get sub() { return tr('Harsha, {yearsOld}', { yearsOld: yearsOld('2003-03-14') }); } },
-  FAMILY: { identifier: 'demo.sarah@towin.app', password: 'DemoSarah!2026', get label() { return tr('Try as Family'); }, get sub() { return tr("Sarah, Margaret's daughter"); } },
+  ELDER: { identifier: 'elder', password: '12345678', get label() { return tr('Elder'); }, get name() { return tr('Try as an Elder'); } },
+  HELPER: { identifier: 'helper', password: '123456789', get label() { return tr('Helper'); }, get name() { return tr('Try as a Helper'); } },
+  FAMILY: { identifier: 'demo.sarah@towin.app', password: 'DemoSarah!2026', get label() { return tr('Family'); }, get name() { return tr('Try as Family'); } },
 };
 
-export default function DemoAccountsCard({ collapsed = false }) {
+export default function DemoAccountsCard() {
   const { t, spacing, radius, type } = useTheme();
   const { login } = useAuth();
   const router = useRouter();
   const [guestLoading, setGuestLoading] = useState('');
-  const [open, setOpen] = useState(!collapsed);
   const [error, setError] = useState('');
   const report = (message) => {
     setError(message);
@@ -58,74 +53,59 @@ export default function DemoAccountsCard({ collapsed = false }) {
     }
   };
 
-  // One chip recipe for all three seats — layout (half column vs full row)
-  // is the only thing that varies, so it's the only argument.
-  const renderChip = (role, layout) => (
-    <Pressable
-      key={role}
-      accessibilityRole="button"
-      accessibilityLabel={DEMO[role].label}
-      accessibilityState={{ disabled: !!guestLoading, busy: guestLoading === role }}
-      disabled={!!guestLoading}
-      onPress={() => handleGuest(role)}
-      style={({ pressed }) => ({
-        ...layout,
-        minHeight: 54,
-        backgroundColor: t.canvas,
-        borderWidth: 1,
-        borderColor: t.fieldLine,
-        borderRadius: radius.input,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: spacing[2],
-        paddingHorizontal: spacing[2],
-        opacity: pressed || (guestLoading && guestLoading !== role) ? 0.6 : 1,
-      })}
-    >
-      <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep, textAlign: 'center' }}>
-        {guestLoading === role ? tr('Opening…') : DEMO[role].label}
-      </Text>
-      <Text style={{ fontSize: type.caption, color: t.inkSlate, marginTop: 1, textAlign: 'center' }}>{DEMO[role].sub}</Text>
-    </Pressable>
-  );
-
-  if (!open) {
-    return (
-      <View style={{ marginTop: spacing[5] }}>
-        <Button title={tr('Try the demo')} variant="secondary" onPress={() => setOpen(true)} />
-      </View>
-    );
-  }
-
   return (
-    <View style={{ marginTop: spacing[6] }}>
-      {/* hairline "or" divider */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
-        <Text style={{ fontSize: type.caption, color: t.inkFaint2 }}>
-          {tr('or')}
-        </Text>
-        <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
+    <View
+      style={{
+        backgroundColor: t.blueWash,
+        borderWidth: 1.5,
+        borderColor: t.blue,
+        borderRadius: radius.card,
+        padding: spacing[4],
+        marginTop: spacing[3],
+        marginBottom: spacing[6],
+      }}
+    >
+      <View style={{ position: 'absolute', top: -13, left: 0, right: 0, alignItems: 'center' }}>
+        <View style={{ backgroundColor: t.badgeFill, borderRadius: radius.pill, paddingVertical: 3, paddingHorizontal: spacing[3] }}>
+          <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.badgeText }}>{tr('Try the demo')}</Text>
+        </View>
       </View>
-
-      <Text style={{ fontSize: type.meta, color: t.inkSlate, textAlign: 'center', marginTop: spacing[4], marginBottom: spacing[3] }}>
-        {tr('Just want to see how it works?')}{' '}
-        <Text style={{ fontWeight: '600', color: t.ink }}>{tr('Try the demo')}</Text>
+      <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, textAlign: 'center', marginTop: spacing[1], marginBottom: spacing[3] }}>
+        {tr('Just want to see how it works?')}
       </Text>
-
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+        {Object.entries(DEMO).map(([role, { label, name }]) => (
+          <Pressable
+            key={role}
+            accessibilityRole="button"
+            accessibilityLabel={name}
+            accessibilityState={{ disabled: !!guestLoading, busy: guestLoading === role }}
+            disabled={!!guestLoading}
+            onPress={() => handleGuest(role)}
+            style={({ pressed }) => ({
+              flexGrow: 1,
+              minHeight: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingHorizontal: spacing[3],
+              backgroundColor: t.canvas,
+              borderWidth: 1.5,
+              borderColor: t.blueSoft,
+              borderRadius: radius.pill,
+              opacity: pressed || (guestLoading && guestLoading !== role) ? 0.6 : 1,
+            })}
+          >
+            <Text style={{ fontSize: type.body, fontWeight: '600', color: t.blueDeep }}>
+              {guestLoading === role ? tr('Opening…') : label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       {error ? (
-        <Text accessibilityRole="alert" style={{ fontSize: type.body, color: t.redError, textAlign: 'center', marginBottom: spacing[3] }}>
+        <Text accessibilityRole="alert" style={{ fontSize: type.body, color: t.redError, textAlign: 'center', marginTop: spacing[3] }}>
           {error}
         </Text>
       ) : null}
-      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-        {renderChip('ELDER', { flex: 1 })}
-        {renderChip('HELPER', { flex: 1 })}
-      </View>
-      {/* FAM-406 (2026-07-19): the family chip's label + sub don't fit a half
-          column, so it takes the full row below the pair (mirrors the
-          register role cards). */}
-      {renderChip('FAMILY', { marginTop: spacing[2] })}
     </View>
   );
 }

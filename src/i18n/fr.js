@@ -1496,8 +1496,6 @@ export default {
     "sec",
   "SOS sent to all emergency contacts.":
     "SOS envoyé à tous vos contacts d'urgence.",
-  "Sarah, Margaret's daughter":
-    "Sarah, la fille de Margaret",
   "Save Changes":
     "Enregistrer",
   "Save a new copy of this page from time to time, and the address will be on it once it is set.":
@@ -2534,8 +2532,6 @@ export default {
     "demandes ouvertes",
   "open requests near you":
     "demandes ouvertes près de chez vous",
-  "or":
-    "ou",
   "or log in with username":
     "ou connectez-vous avec un nom d'utilisateur",
   "or sign up with username":

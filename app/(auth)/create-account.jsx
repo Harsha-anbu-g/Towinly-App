@@ -325,6 +325,8 @@ export default function CreateAccount() {
 
         {step === 1 ? (
           <>
+        {showDemoAccounts() ? <DemoAccountsCard /> : null}
+
         {/* Google first (website parity) — web build only, nothing in stores. */}
         <GoogleLoginButton label={tr('Continue with Google')} dividerLabel={tr('or sign up with username')} />
 
@@ -545,10 +547,6 @@ export default function CreateAccount() {
           <Text style={{ fontSize: type.body, color: t.ink3 }}>{tr('Already have an account?')}{' '}</Text>
           <TextLink label={tr('Log in')} onPress={() => router.push('/(auth)/login')} />
         </View>
-
-        {/* Demo accounts live quietly under the form, not above it — hidden in
-            store builds so the shared credentials never ship (audit). */}
-        {showDemoAccounts() ? <DemoAccountsCard collapsed /> : null}
           </>
         ) : null}
       </View>

@@ -128,12 +128,14 @@ export default function Login() {
       <LanguagePicker variant="inline" style={{ marginTop: spacing[2] }} />
 
       {/* App-shaped opening: quiet brand lockup with breathing room */}
-      <View style={{ alignItems: 'center', marginTop: spacing[4], marginBottom: spacing[8] }}>
+      <View style={{ alignItems: 'center', marginTop: spacing[4], marginBottom: spacing[6] }}>
         <TortoiseMark size={52} />
         <Text style={{ fontSize: 22, fontWeight: '600', color: t.greenDeep, letterSpacing: -0.5, marginTop: spacing[2] }}>
           {tr('Towinly')}
         </Text>
       </View>
+
+      {showDemoAccounts() ? <DemoAccountsCard /> : null}
 
       {/* 3p: the form sits flat on the white page — no card chrome */}
       <View>
@@ -253,10 +255,6 @@ export default function Login() {
           <Text style={{ fontSize: type.body, color: t.ink3 }}>{tr('New here?')}{' '}</Text>
           <TextLink label={tr('Create Account')} onPress={() => router.push('/(auth)/register')} />
         </View>
-
-        {/* Demo accounts live quietly under the form, not above it — hidden in
-            store builds so the shared credentials never ship (audit). */}
-        {showDemoAccounts() ? <DemoAccountsCard /> : null}
       </View>
     </Screen>
   );

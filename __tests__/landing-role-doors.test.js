@@ -56,10 +56,14 @@ test('the Trust Ladder screen opens with the slow and smooth line', async () => 
   expect(words.indexOf('Slow is smooth and smooth is fast.')).toBeLessThan(words.indexOf('Rooting ('));
 });
 
-test('the top bar has a Demo button beside Log in', async () => {
+test('the demo is one button, above the intro and the role buttons', async () => {
   const r = await renderLanding();
-  await fireEvent.press(r.getByRole('button', { name: 'Demo' }));
-  await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(auth)/login'));
+  expect(r.getAllByRole('button', { name: /demo/i })).toHaveLength(1);
+  const words = JSON.stringify(r.toJSON());
+  const demo = words.indexOf('Try the demo');
+  expect(demo).toBeGreaterThan(-1);
+  expect(demo).toBeLessThan(words.indexOf('A place where elders'));
+  expect(demo).toBeLessThan(words.indexOf('First, who are you joining as?'));
 });
 
 test.each([
