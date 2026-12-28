@@ -6,14 +6,17 @@
 // the helper's ElderCard draw (owner call 2026-08-26: "do the same for the
 // family" — one row grammar across all three seats, which is also what the
 // 2026-07-26 "make family look the same" call was asking for; the bordered
-// cards it chose then are gone from those hubs too). A linked person is the name
-// alone and opens their own page (`onPress`, owner call 2026-09-25: not a
-// dropdown); a request stays open, because its Accept / Not now must never hide
-// behind a tap.
+// cards it chose then are gone from those hubs too). The photo and the name open
+// the profile (`userId`, owner call 2026-12-27). On a linked person the rest of
+// the row opens their own page (`onPress`); a request stays open, because its
+// Accept / Not now must never hide behind a tap.
+import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight } from '../icons';
 import { useTheme } from '../../theme/ThemeContext';
 import Avatar from '../ui/Avatar';
+import PersonLink from '../ui/PersonLink';
+import { tr } from '../../i18n';
 
 export function SectionHeading({ children }) {
   const { t, spacing, fontFamily } = useTheme();
@@ -32,20 +35,9 @@ export function SectionHeading({ children }) {
 // the row's actions below it. `first` widens the gap under the section
 // heading; later rows sit on a hairline. With `onPress`, the row is a doorway
 // to the person's own page: the name alone and a chevron, no sentence or body.
-export function LinkRow({ name, line, first, badge, onPress, children }) {
+export function LinkRow({ userId, name, person = name, line, first, badge, onPress, children }) {
   const { t, spacing, type, fontFamily } = useTheme();
-
-  const identity = (
-    <>
-      <Avatar name={name} size={48} />
-      <Text
-        numberOfLines={1}
-        style={{ flex: 1, fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}
-      >
-        {name}
-      </Text>
-    </>
-  );
+  const router = useRouter();
 
   return (
     <View
@@ -59,6 +51,8 @@ export function LinkRow({ name, line, first, badge, onPress, children }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={name}
+          accessibilityActions={[{ name: 'profile', label: tr("{name}'s profile", { name }) }]}
+          onAccessibilityAction={() => router.push(`/user/${userId}`)}
           onPress={onPress}
           style={({ pressed }) => ({
             flexDirection: 'row',
@@ -68,13 +62,34 @@ export function LinkRow({ name, line, first, badge, onPress, children }) {
             opacity: pressed ? 0.6 : 1,
           })}
         >
-          {identity}
+          <PersonLink inRow userId={userId}>
+            <Avatar name={name} size={48} />
+          </PersonLink>
+          <View style={{ flex: 1, alignItems: 'flex-start' }}>
+            <PersonLink inRow userId={userId}>
+              <Text numberOfLines={1} style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>
+                {name}
+              </Text>
+            </PersonLink>
+          </View>
           <ChevronRight size={18} color={t.inkFaint2} strokeWidth={1.8} />
         </Pressable>
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64 }}>
-          {identity}
-        </View>
+        <PersonLink
+          userId={userId}
+          name={person}
+          label={person === name ? undefined : `${name}. ${tr("{name}'s profile", { name: person })}`}
+          hitSlop={0}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64 }}
+        >
+          <Avatar name={person} size={48} />
+          <Text
+            numberOfLines={1}
+            style={{ flex: 1, fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}
+          >
+            {name}
+          </Text>
+        </PersonLink>
       )}
       {!onPress ? (
         <View style={{ paddingBottom: spacing[3] }}>

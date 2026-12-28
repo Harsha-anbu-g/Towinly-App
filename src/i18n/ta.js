@@ -3,6 +3,28 @@
 // *highlight* markers must survive translation (__tests__/i18n-coverage.test.js).
 // Machine-drafted: have a native speaker read it before a Tamil release.
 export default {
+  "Only they can see the points for each part.":
+    "ஒவ்வொரு பகுதிக்கான புள்ளிகளையும் அவர் மட்டுமே பார்க்க முடியும்.",
+  "No reviews yet.":
+    "இன்னும் மதிப்புரைகள் இல்லை.",
+  "{rating} stars (1 review)":
+    "{rating} நட்சத்திரங்கள் (1 மதிப்புரை)",
+  "{rating} stars ({count} reviews)":
+    "{rating} நட்சத்திரங்கள் ({count} மதிப்புரைகள்)",
+  "1 point for each star, up to 5 from each friend.":
+    "ஒவ்வொரு நட்சத்திரத்திற்கும் 1 புள்ளி, ஒவ்வொரு நண்பரிடமிருந்தும் 5 வரை.",
+  "1 point for each step, up to 7 with each friend.":
+    "ஒவ்வொரு படிக்கும் 1 புள்ளி, ஒவ்வொரு நண்பருடனும் 7 வரை.",
+  "Reviews":
+    "மதிப்புரைகள்",
+  "Trust score {score}. See how it was earned":
+    "நம்பிக்கை மதிப்பெண் {score}. அது எப்படிக் கிடைத்தது என்று பாருங்கள்",
+  "Trust steps":
+    "நம்பிக்கைப் படிகள்",
+  "Up to 3 points at the start, and up to 3 more with each friend.":
+    "தொடக்கத்தில் 3 புள்ளிகள் வரை, ஒவ்வொரு நண்பருடனும் இன்னும் 3 வரை.",
+  "this trust score":
+    "இந்த நம்பிக்கை மதிப்பெண்",
   "A friendship adds to your score once a help between you two is finished. If your score went down, this is why.":
     "உங்கள் இருவருக்கும் இடையே ஓர் உதவி முடிந்ததும், அந்த நட்பு உங்கள் மதிப்பெண்ணில் சேரும். உங்கள் மதிப்பெண் குறைந்திருந்தால், காரணம் இதுதான்.",
   "Counts after a help is finished":

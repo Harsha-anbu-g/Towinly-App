@@ -26,6 +26,7 @@ import AddParentForm from '../../src/components/family/AddParentForm';
 import DelegatedPowerToggle from '../../src/components/family/DelegatedPowerToggle';
 import { LinkRow, SectionHeading } from '../../src/components/family/FamilyRows';
 import FamilyShareToggle from '../../src/components/family/FamilyShareToggle';
+import PersonLink from '../../src/components/ui/PersonLink';
 import ActionChip from '../../src/components/ui/ActionChip';
 import Button from '../../src/components/ui/Button';
 import LoadError from '../../src/components/ui/LoadError';
@@ -261,6 +262,8 @@ export default function MyFamilyScreen() {
                 return (
                   <LinkRow
                     key={a.id}
+                    userId={a.link.otherUserId}
+                    person={name}
                     name={tr('{name} asks: {power}', { name, power: p ? p.title.toLowerCase() : tr('a new power') })}
                     line={(p ? tr('If you say yes: {consequence}', { consequence: p.on(name) }) + ' ' : '') + tr("It's your choice, and you can turn it off again any time.")}
                     first={i === 0}
@@ -332,6 +335,7 @@ export default function MyFamilyScreen() {
               {incoming.map((r, i) => (
                 <LinkRow
                   key={r.id}
+                  userId={r.otherUserId}
                   name={r.otherUserName}
                   line={(r.relationship ? `${r.relationship} · ` : '') + tr("wants to join as your family. It's your choice.")}
                   first={i === 0}
@@ -364,6 +368,7 @@ export default function MyFamilyScreen() {
               {outgoing.map((r, i) => (
                 <LinkRow
                   key={r.id}
+                  userId={r.otherUserId}
                   name={r.otherUserName}
                   line={(r.relationship ? `${r.relationship} · ` : '') + tr('Waiting for {otherUserName} to accept. Only they can say yes. You can cancel any time.', { otherUserName: r.otherUserName })}
                   first={i === 0}
@@ -401,12 +406,13 @@ export default function MyFamilyScreen() {
               {members.map((l, i) => (
                 <LinkRow
                   key={l.id}
+                  userId={l.otherUserId}
                   name={l.otherUserName}
                   first={i === 0}
                   // The row is the person alone; how they are related, the Main
                   // contact label and Message / Make main contact / Remove live
-                  // on their own page (owner call 2026-09-25: a name opens a
-                  // page, not a dropdown).
+                  // on their own page (owner call 2026-09-25: a page, not a
+                  // dropdown).
                   onPress={() => router.push(`/family/member/${l.id}`)}
                 />
               ))}
@@ -505,9 +511,9 @@ export default function MyFamilyScreen() {
                         borderTopColor: t.border,
                       }}
                     >
-                      <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
-                        {c.otherUserName}
-                      </Text>
+                      <PersonLink userId={c.otherUserId} name={c.otherUserName} style={{ alignSelf: 'flex-start' }}>
+                        <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{c.otherUserName}</Text>
+                      </PersonLink>
                       <FamilyShareToggle connectionId={c.id} name={c.otherUserName} shared={c.sharedWithFamily} />
                     </View>
                   ))}
@@ -525,12 +531,14 @@ export default function MyFamilyScreen() {
                 )}
                 {members.map((l) => (
                   <View key={l.id} style={{ ...card, marginTop: spacing[4] }}>
-                    <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
-                      {l.otherUserName}
-                      <Text style={{ fontSize: type.meta, fontWeight: '400', color: t.inkSlate }}>
-                        {`  ${l.relationship || tr('Family member')}`}
+                    <PersonLink userId={l.otherUserId} name={l.otherUserName} style={{ alignSelf: 'flex-start' }}>
+                      <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
+                        {l.otherUserName}
+                        <Text style={{ fontSize: type.meta, fontWeight: '400', color: t.inkSlate }}>
+                          {`  ${l.relationship || tr('Family member')}`}
+                        </Text>
                       </Text>
-                    </Text>
+                    </PersonLink>
                     <DelegatedPowerToggle
                       linkId={l.id}
                       familyName={l.otherUserName}

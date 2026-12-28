@@ -102,12 +102,14 @@ test('a row shows the name alone', async () => {
   expect(row.props.accessibilityState?.expanded).toBeUndefined();
 });
 
-test('touching the name opens the elder\'s own page, and nothing unfolds in the list', async () => {
+test('the name opens their profile, the rest of the row opens the friendship, and nothing unfolds in the list', async () => {
   const r = await wrap(<MyEldersPanel />);
 
   await fireEvent.press(await r.findByText('Margaret'));
+  expect(mockPush.mock.calls).toEqual([['/user/elder-1']]);
 
-  expect(mockPush).toHaveBeenCalledWith('/connection/c1');
+  await fireEvent.press(r.getByRole('button', { name: 'Margaret. Stage 3 of 7, Phone' }));
+  expect(mockPush).toHaveBeenLastCalledWith('/connection/c1');
   expect(r.queryByLabelText(/Trust ladder/)).toBeNull();
 });
 

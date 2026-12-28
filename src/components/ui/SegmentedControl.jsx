@@ -1,16 +1,14 @@
-// Segmented control — the canvas's pill track (3d/3f/3g/4a…): surfaceFill
+// Segmented control — the canvas's pill track (3d/3f/3g/4a…): segTrack
 // track, label + tabular count.
 //
-// iOS lens (owner call 2026-08-17, "like WhatsApp / the Apple one"): ONE
-// glass pill slides between segments instead of each chip painting its own
-// active fill — blur underneath, a translucent segActive wash on top, and a
-// bright hairline rim, gliding with the app's base ease-out beat. Reduced
-// motion snaps it in place; until the first layout measures the track the
-// lens simply doesn't render (Jest never lays out, so tests see plain chips
-// with the same roles and states as always).
+// One pill slides between segments (owner call 2026-08-17), with the app's base
+// ease-out beat. It is a plain fill in the page's colour on a cream track, and
+// never glass, which would shift the colour (owner pick 2026-12-27).
+// Reduced motion snaps it in place; until the first layout measures the track
+// the pill doesn't render (Jest never lays out, so tests see plain chips with
+// the same roles and states as always).
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, Text, View } from 'react-native';
-import GlassLens, { hasLiquidGlass, isWebGlass } from './GlassLens';
 import { haptic } from '../../lib/haptics';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 import { useTheme } from '../../theme/ThemeContext';
@@ -20,7 +18,7 @@ const TRACK_PAD = 4; // the track's horizontal inset the lens must respect
 const LENS_INSET = 5; // top/bottom air inside the 40pt slot
 
 export default function SegmentedControl({ segments, value, onChange, style }) {
-  const { t, mode, radius, type, fontScaleCaps, pressRipple } = useTheme();
+  const { t, radius, type, fontScaleCaps, pressRipple } = useTheme();
   const reducedMotion = useReducedMotion();
   const [trackW, setTrackW] = useState(0);
 
@@ -55,7 +53,7 @@ export default function SegmentedControl({ segments, value, onChange, style }) {
       style={[
         {
           flexDirection: 'row',
-          backgroundColor: t.surfaceFill,
+          backgroundColor: t.segTrack,
           borderRadius: radius.pill,
           paddingHorizontal: TRACK_PAD,
         },
@@ -72,16 +70,10 @@ export default function SegmentedControl({ segments, value, onChange, style }) {
             left: 0,
             width: slotW,
             borderRadius: radius.pill,
-            overflow: 'hidden',
-            // Real Liquid Glass draws its own edge, and so does the web
-            // stand-in; only the blur-and-wash fallback needs a rim.
-            borderWidth: hasLiquidGlass || isWebGlass ? 0 : 1,
-            borderColor: mode === 'dark' ? t.border : 'rgba(255,255,255,0.9)',
+            backgroundColor: t.segActive,
             transform: [{ translateX: slide }],
           }}
-        >
-          <GlassLens tint={mode === 'dark' ? 'dark' : 'light'} washColor={t.segActive} washOpacity={0.72} />
-        </Animated.View>
+        />
       ) : null}
       {segments.map((seg) => {
         const active = seg.key === value;

@@ -1,8 +1,7 @@
 // My Helpers rows (owner call 2026-08-26): each helper is a name-only row,
-// "like whatsapp". Touching the name opens the helper's own page (owner call
-// 2026-09-25, not a dropdown) where the trust ladder and the family section
-// live together; touching the photo opens the profile, the way a WhatsApp row
-// splits photo from name.
+// "like whatsapp". The photo and the name open the profile (owner call
+// 2026-12-27); the rest of the row opens the friendship's page, where the trust
+// ladder and the family section live together.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '../src/theme/ThemeContext';
@@ -106,12 +105,14 @@ test('a row shows the name alone', async () => {
   expect(row.props.accessibilityState?.expanded).toBeUndefined();
 });
 
-test('touching the name opens the helper\'s own page, and nothing unfolds in the list', async () => {
+test('the name opens their profile, the rest of the row opens the friendship, and nothing unfolds in the list', async () => {
   const r = await wrap(<MyHelpersPanel />);
 
   await fireEvent.press(await r.findByText('Priya Sharma'));
+  expect(mockPush.mock.calls).toEqual([['/user/u1']]);
 
-  expect(mockPush).toHaveBeenCalledWith('/connection/c1');
+  await fireEvent.press(r.getByRole('button', { name: /^Priya Sharma\. Stage 3/ }));
+  expect(mockPush).toHaveBeenLastCalledWith('/connection/c1');
   expect(r.queryByLabelText(/Trust ladder/)).toBeNull();
   expect(r.queryByText('Start the next step')).toBeNull();
 });

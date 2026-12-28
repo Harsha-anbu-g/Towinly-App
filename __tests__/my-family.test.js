@@ -160,9 +160,9 @@ test('load: promises card, seat counter, and member rows render web-exact — fa
   expect(r.queryByText('Main contact')).toBeNull();
   expect(r.queryByRole('button', { name: 'Make main contact' })).toBeNull();
   expect(r.queryByRole('button', { name: 'Message' })).toBeNull();
-  await fireEvent.press(r.getByText('sarah'));
+  await fireEvent.press(r.getByRole('button', { name: 'sarah' }));
   expect(mockPush).toHaveBeenCalledWith('/family/member/m1');
-  await fireEvent.press(r.getByText('tom'));
+  await fireEvent.press(r.getByRole('button', { name: 'tom' }));
   expect(mockPush).toHaveBeenCalledWith('/family/member/m2');
 
   r.getByText('They want to join your family');

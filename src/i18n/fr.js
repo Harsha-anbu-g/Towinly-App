@@ -2,6 +2,28 @@
 // text passed to tr(); see src/i18n/index.js. Placeholders like {name} and the
 // *highlight* markers must survive translation (__tests__/i18n-coverage.test.js).
 export default {
+  "Only they can see the points for each part.":
+    "Cette personne est la seule à voir les points de chaque partie.",
+  "No reviews yet.":
+    "Pas encore d'avis.",
+  "{rating} stars (1 review)":
+    "{rating} étoiles (1 avis)",
+  "{rating} stars ({count} reviews)":
+    "{rating} étoiles ({count} avis)",
+  "1 point for each star, up to 5 from each friend.":
+    "1 point par étoile, jusqu'à 5 de chaque ami.",
+  "1 point for each step, up to 7 with each friend.":
+    "1 point par étape, jusqu'à 7 avec chaque ami.",
+  "Reviews":
+    "Avis",
+  "Trust score {score}. See how it was earned":
+    "Score de confiance {score}. Voir comment il a été gagné",
+  "Trust steps":
+    "Étapes de confiance",
+  "Up to 3 points at the start, and up to 3 more with each friend.":
+    "Jusqu'à 3 points au départ, et jusqu'à 3 de plus avec chaque ami.",
+  "this trust score":
+    "ce score de confiance",
   "A friendship adds to your score once a help between you two is finished. If your score went down, this is why.":
     "Une amitié s'ajoute à votre score dès qu'une aide entre vous deux est terminée. Si votre score a baissé, voilà pourquoi.",
   "Counts after a help is finished":

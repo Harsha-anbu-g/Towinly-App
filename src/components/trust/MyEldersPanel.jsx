@@ -21,6 +21,7 @@ import useElderSeatActions from '../../lib/useElderSeatActions';
 import { useTheme } from '../../theme/ThemeContext';
 import AddRow from '../ui/AddRow';
 import Avatar from '../ui/Avatar';
+import PersonLink from '../ui/PersonLink';
 import Button from '../ui/Button';
 import LoadError from '../ui/LoadError';
 import RowBadge from '../ui/RowBadge';
@@ -37,7 +38,7 @@ import { isWaiting, spokenPoints, waitingLine } from '../../lib/friendPoints';
 // HelperCard (owner call 2026-08-26: "do the same for the helper"). Touching
 // the name opens the elder's own page (owner call 2026-09-25: not a dropdown,
 // "a new page like whatsapp"), where the ladder, the family behind it and the
-// next step live (ElderSeatDetail). The photo opens the profile.
+// next step live (ElderSeatDetail). The photo and the name open the profile.
 function ElderCard({ conn, scoreCard, divider }) {
   const { t, type, fontFamily } = useTheme();
   const router = useRouter();
@@ -77,9 +78,11 @@ function ElderCard({ conn, scoreCard, divider }) {
           })}
         >
           <View style={{ flex: 1, paddingVertical: 10 }}>
-            <Text numberOfLines={1} style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>
-              {conn.otherUserName}
-            </Text>
+            <PersonLink inRow userId={conn.otherUserId} name={conn.otherUserName} style={{ alignSelf: 'flex-start' }}>
+              <Text numberOfLines={1} style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>
+                {conn.otherUserName}
+              </Text>
+            </PersonLink>
             <StageLine stageNo={stageNo} stageName={stageName} />
             {isWaiting(scoreCard) ? (
               <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 2 }}>{waitingLine()}</Text>

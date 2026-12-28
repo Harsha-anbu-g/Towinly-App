@@ -13,6 +13,7 @@ import Avatar from '../../src/components/ui/Avatar';
 import Button from '../../src/components/ui/Button';
 import Card from '../../src/components/ui/Card';
 import LoadError from '../../src/components/ui/LoadError';
+import PersonLink from '../../src/components/ui/PersonLink';
 import Screen from '../../src/components/ui/Screen';
 import TrustRuleNote from '../../src/components/trust/TrustRuleNote';
 import SkeletonCard from '../../src/components/ui/Skeleton';
@@ -250,9 +251,13 @@ function HelperPointsCard({ card }) {
     return (
       <Card style={{ marginTop: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Avatar name={card.customerName} uri={card.customerPhotoUrl} size={40} />
+          <PersonLink userId={card.customerId} name={card.customerName}>
+            <Avatar name={card.customerName} uri={card.customerPhotoUrl} size={40} />
+          </PersonLink>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{card.customerName}</Text>
+            <PersonLink userId={card.customerId} name={card.customerName} style={{ alignSelf: 'flex-start' }}>
+              <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{card.customerName}</Text>
+            </PersonLink>
             <Text style={{ fontSize: type.caption, color: t.inkSlate, marginTop: 1 }}>{tr(SHORT_STAGES[Math.min(card.stageIndex, 6)])}</Text>
           </View>
         </View>
@@ -265,9 +270,13 @@ function HelperPointsCard({ card }) {
   return (
     <Card style={{ marginTop: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Avatar name={card.customerName} uri={card.customerPhotoUrl} size={40} />
+        <PersonLink userId={card.customerId} name={card.customerName}>
+          <Avatar name={card.customerName} uri={card.customerPhotoUrl} size={40} />
+        </PersonLink>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{card.customerName}</Text>
+          <PersonLink userId={card.customerId} name={card.customerName} style={{ alignSelf: 'flex-start' }}>
+            <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>{card.customerName}</Text>
+          </PersonLink>
           <Text style={{ fontSize: type.caption, color: t.inkSlate, marginTop: 1 }}>{tr(SHORT_STAGES[Math.min(card.stageIndex, 6)])}</Text>
         </View>
         <Text style={{ fontSize: type.body, fontWeight: '600', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
@@ -477,7 +486,9 @@ export default function TrustScreen() {
                       key={c.connectionId}
                       style={{ marginLeft: i === 0 ? 0 : -6, borderWidth: 2, borderColor: t.canvas, borderRadius: 18 }}
                     >
-                      <Avatar name={c.customerName} uri={c.customerPhotoUrl} size={32} />
+                      <PersonLink userId={c.customerId} name={c.customerName} hitSlop={0}>
+                        <Avatar name={c.customerName} uri={c.customerPhotoUrl} size={32} />
+                      </PersonLink>
                     </View>
                   ))}
                 </View>

@@ -228,8 +228,10 @@ describe('the Home row', () => {
   test('is the parent\'s name alone and opens that parent\'s page', async () => {
     stubGet();
     const r = await wrap(<FamilyHomePanel />);
-    await fireEvent.press(await r.findByText('Margaret'));
-    expect(mockPush).toHaveBeenCalledWith('/family/parent/elder-margaret');
+    await fireEvent.press(await r.findByRole('button', { name: 'Margaret' }));
+    expect(mockPush).toHaveBeenLastCalledWith('/family/parent/elder-margaret');
+    await fireEvent.press(r.getByText('Margaret'));
+    expect(mockPush).toHaveBeenLastCalledWith('/user/elder-margaret');
     // Nothing unfolds in the list.
     expect(r.queryByText('Checked in today')).toBeNull();
     expect(r.queryByText('Linked')).toBeNull();
@@ -246,7 +248,7 @@ describe('resilience', () => {
     });
     const r = await wrap(<FamilyHomePanel />);
     expect(await r.findByText('Margaret')).toBeTruthy();
-    await fireEvent.press(r.getByText('Margaret'));
+    await fireEvent.press(r.getByRole('button', { name: 'Margaret' }));
     expect(mockPush).toHaveBeenCalledWith('/family/parent/elder-margaret');
   });
 });

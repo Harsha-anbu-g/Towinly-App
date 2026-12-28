@@ -521,7 +521,10 @@ export default function ChatThread() {
             style attribution when someone acts for the parent). */}
         {isFamilyChannel && !mine && (item.senderLabel || item.senderName) ? (
           <Text
-            style={{ fontSize: text.xs, fontWeight: '600', color: t.blueDeep, marginBottom: 2 }}
+            accessibilityRole="button"
+            suppressHighlighting
+            onPress={() => router.push(`/user/${item.senderId}`)}
+            style={{ alignSelf: 'flex-start', minHeight: 24, fontSize: text.xs, fontWeight: '600', color: t.blueDeep, marginBottom: 2 }}
           >
             {item.senderLabel || item.senderName}
           </Text>
@@ -579,7 +582,7 @@ export default function ChatThread() {
         )}
       </View>
     );
-  }, [user?.userId, t, spacing, radius, text, type, isFamilyChannel, retrySend]);
+  }, [user?.userId, t, spacing, radius, text, type, isFamilyChannel, retrySend, router]);
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: t.surface }}>

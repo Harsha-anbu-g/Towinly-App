@@ -19,6 +19,7 @@ import { getFamilyJourney } from '../../src/api/family';
 import Avatar from '../../src/components/ui/Avatar';
 import Button from '../../src/components/ui/Button';
 import LoadError from '../../src/components/ui/LoadError';
+import PersonLink from '../../src/components/ui/PersonLink';
 import Screen from '../../src/components/ui/Screen';
 import { askAiClearance } from '../../src/lib/tabBarMetrics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -157,6 +158,8 @@ const ConversationRow = memo(function ConversationRow({ conn }) {
         sentAgo(conn.lastMessageAt),
       ].filter(Boolean).join('. ')}
       onPress={() => router.push(`/chat/${conn.id}`)}
+      accessibilityActions={[{ name: 'profile', label: tr("{name}'s profile", { name: conn.otherUserName }) }]}
+      onAccessibilityAction={() => router.push(`/user/${conn.otherUserId}`)}
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
@@ -168,7 +171,9 @@ const ConversationRow = memo(function ConversationRow({ conn }) {
         backgroundColor: pressed ? t.surfaceFill : 'transparent',
       })}
     >
-      <Avatar name={conn.otherUserName} uri={conn.otherUserPhotoUrl} size={48} />
+      <PersonLink inRow userId={conn.otherUserId} name={conn.otherUserName}>
+        <Avatar name={conn.otherUserName} uri={conn.otherUserPhotoUrl} size={48} />
+      </PersonLink>
       <View style={{ flex: 1 }}>
         <View
           style={{
@@ -178,12 +183,11 @@ const ConversationRow = memo(function ConversationRow({ conn }) {
             gap: spacing[2],
           }}
         >
-          <Text
-            numberOfLines={1}
-            style={{ flexShrink: 1, fontSize: 16, fontWeight: '600', color: t.ink }}
-          >
-            {conn.otherUserName}
-          </Text>
+          <PersonLink inRow userId={conn.otherUserId} name={conn.otherUserName} style={{ flexShrink: 1 }}>
+            <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '600', color: t.ink }}>
+              {conn.otherUserName}
+            </Text>
+          </PersonLink>
           {conn.lastMessageAt ? (
             <Text
               style={{

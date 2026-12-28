@@ -76,12 +76,15 @@ function TonalChip({ label, accessibilityLabel = label, onPress, neutral = false
 // `divider={false}` when the row sits inside a card that draws its own edge.
 const PersonRow = memo(function PersonRow({ person, trailing, onPress, divider = true }) {
   const { t, type } = useTheme();
+  const router = useRouter();
   // "You both know Sarah (your daughter)": only people the viewer already knows.
   const mutual = mutualFriendsText(person.mutualFriends, person.mutualCount);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={tr("{name}'s profile", { name: person.name })}
+      accessibilityActions={person.trustScore > 0 ? [{ name: 'score', label: tr('Trust score {score}. See how it was earned', { score: person.trustScore }) }] : undefined}
+      onAccessibilityAction={() => router.push(`/trust/${person.userId}`)}
       onPress={onPress}
       style={({ pressed }) => ({
         paddingVertical: 12,
@@ -101,10 +104,13 @@ const PersonRow = memo(function PersonRow({ person, trailing, onPress, divider =
         </Text>
         <Text numberOfLines={1} style={{ fontSize: type.meta, marginTop: 2 }}>
           {Number.isFinite(person.trustScore) && person.trustScore > 0 ? (
-            <Text style={{ color: t.trustGold, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+            <Text
+              onPress={() => router.push(`/trust/${person.userId}`)}
+              style={{ color: t.trustGold, fontWeight: '600', fontVariant: ['tabular-nums'] }}
+            >
               {person.trustScore === 1 ? tr('1 point') : tr('{trustScore} points', { trustScore: person.trustScore })}
             </Text>
-          ) : (
+          ) : person.trustScore === undefined ? null : (
             <Text style={{ color: t.inkSlate }}>{tr('New here')}</Text>
           )}
           {/* "0 km" is a claim, and it was the wrong one: before real
@@ -198,6 +204,7 @@ const InviteCard = memo(function InviteCard({
     <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: 16, padding: 16 }}>
       <PersonRow
         person={{
+          userId: conn.otherUserId,
           name: conn.otherUserName,
           age: conn.otherUserAge,
           photoUrl: conn.otherUserPhotoUrl,
@@ -243,6 +250,7 @@ const RequestedCard = memo(function RequestedCard({ conn }) {
     <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: 16, padding: 16 }}>
       <PersonRow
         person={{
+          userId: conn.otherUserId,
           name: conn.otherUserName,
           age: conn.otherUserAge,
           photoUrl: conn.otherUserPhotoUrl,

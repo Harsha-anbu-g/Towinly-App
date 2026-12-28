@@ -295,8 +295,10 @@ test('a linked parent is the name alone and opens their page; requests stay open
   r.getByRole('button', { name: /^Accept / });
   await fireEvent.press(r.getByRole('tab', { name: 'Parents' }));
 
-  await fireEvent.press(await r.findByText('margaret'));
-  expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/family\/parent\/./));
+  await fireEvent.press(await r.findByRole('button', { name: 'margaret' }));
+  expect(mockPush).toHaveBeenLastCalledWith(expect.stringMatching(/^\/family\/parent\/./));
+  await fireEvent.press(r.getByText('margaret'));
+  expect(mockPush).toHaveBeenLastCalledWith('/user/e1');
   // Nothing unfolds in the list.
   expect(r.queryByText('Linked')).toBeNull();
 });

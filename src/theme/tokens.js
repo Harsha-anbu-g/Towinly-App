@@ -129,7 +129,8 @@ export const light = {
   greyLine: '#e5e7eb',
   tortoiseBed: '#ffffff', // light circle behind the tortoise — light in BOTH themes
   logoGreen: '#025E32', // the mark's own stroke, sampled from the artwork — NOT greenDeep
-  segActive: '#ffffff', // active chip on a segmented-control track
+  segTrack: '#f1eee8', // in-screen tab bar: cream, never grey (owner pick 2026-12-27)
+  segActive: '#ffffff', // the selected tab: the page's own white
   btnDisabled: '#94a3b8',
   shadowMenu: '0 8px 24px rgba(0,0,0,0.12)', // dropdowns/drawers (web string; RN uses elevation)
   scrim: 'rgba(0,0,0,0.2)', // drawer backdrop
@@ -255,6 +256,7 @@ export const dark = {
   greyFill3: '#2e2d2b',
   greyLine: '#3a3833',
   tortoiseBed: '#f2efe9', // warm pearl — the mascot keeps a lit face at night
+  segTrack: '#2e2d2b',
   segActive: '#403e3a', // lighter than the track — same elevation grammar
   btnDisabled: '#55534f',
   shadowMenu: '0 8px 24px rgba(0, 0, 0, 0.5)',

@@ -10,6 +10,7 @@ import { Text, View } from 'react-native';
 import { listFamilyAlerts } from '../../api/family';
 import { friendlyDate } from '../../lib/copy';
 import { useTheme } from '../../theme/ThemeContext';
+import PersonLink from '../ui/PersonLink';
 import Button from '../ui/Button';
 import LoadError from '../ui/LoadError';
 import SkeletonCard from '../ui/Skeleton';
@@ -94,9 +95,9 @@ function AlertRow({ alert, kind, first, t, spacing, radius, type }) {
         ) : null}
       </View>
       {named ? (
-        <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, lineHeight: 22, marginTop: spacing[2] }}>
-          {alert.elderName}
-        </Text>
+        <PersonLink userId={alert.elderId} name={alert.elderName} style={{ alignSelf: 'flex-start', marginTop: spacing[2] }}>
+          <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink, lineHeight: 22 }}>{alert.elderName}</Text>
+        </PersonLink>
       ) : null}
       <Text
         style={{

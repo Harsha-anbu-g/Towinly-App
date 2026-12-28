@@ -40,6 +40,7 @@ export default function FamilySideCard() {
       {asks.map((r, i) => (
         <LinkRow
           key={r.id}
+          userId={r.otherUserId}
           name={r.otherUserName}
           line={tr("wants you as their family here. It's your choice.")}
           first={i === 0}
@@ -67,6 +68,7 @@ export default function FamilySideCard() {
       {parents.map((l, i) => (
         <LinkRow
           key={l.id}
+          userId={l.otherUserId}
           name={l.otherUserName}
           first={i === 0}
           onPress={() => router.push(`/family/parent/${l.elderId}`)}

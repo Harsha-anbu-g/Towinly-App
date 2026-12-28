@@ -22,6 +22,7 @@ import useHelperSeatActions from '../../lib/useHelperSeatActions';
 import { useTheme } from '../../theme/ThemeContext';
 import AddRow from '../ui/AddRow';
 import Avatar from '../ui/Avatar';
+import PersonLink from '../ui/PersonLink';
 import Button from '../ui/Button';
 import LoadError from '../ui/LoadError';
 import RowBadge from '../ui/RowBadge';
@@ -35,11 +36,10 @@ import { tr } from '../../i18n';
 import { isWaiting, spokenPoints, waitingLine } from '../../lib/friendPoints';
 
 // The row is the person alone, like a WhatsApp chat row (owner call
-// 2026-08-26: "only show the name of the person like whatsapp"). Touching the
-// name opens the helper's own page (owner call 2026-09-25: not a dropdown,
-// "a new page like whatsapp"), where the ladder, the family and the next step
-// live (HelperSeatDetail). The photo opens the profile, the way WhatsApp's own
-// row splits photo from name.
+// 2026-08-26: "only show the name of the person like whatsapp"). The name and
+// the photo open the profile, as they do everywhere (owner call 2026-12-27).
+// The rest of the row opens the ladder page, with the family and the next step
+// (HelperSeatDetail).
 function HelperCard({ card, conn, news, divider }) {
   const { t, type, fontFamily } = useTheme();
   const router = useRouter();
@@ -78,9 +78,11 @@ function HelperCard({ card, conn, news, divider }) {
           {/* Serif 400 name, like ElderCard and the web hub cards (UX-711):
               sans 600 here broke the one-app rhythm between the two hubs. */}
           <View style={{ flex: 1, paddingVertical: 10 }}>
-            <Text numberOfLines={1} style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>
-              {card.customerName}
-            </Text>
+            <PersonLink inRow userId={conn?.otherUserId} name={card.customerName} style={{ alignSelf: 'flex-start' }}>
+              <Text numberOfLines={1} style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>
+                {card.customerName}
+              </Text>
+            </PersonLink>
             <StageLine stageNo={stageNo} stageName={stageName} />
             {isWaiting(card) ? (
               <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 2 }}>{waitingLine()}</Text>

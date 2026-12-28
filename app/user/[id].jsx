@@ -19,6 +19,7 @@ import Avatar from '../../src/components/ui/Avatar';
 import Button from '../../src/components/ui/Button';
 import Card from '../../src/components/ui/Card';
 import LoadError from '../../src/components/ui/LoadError';
+import PersonLink from '../../src/components/ui/PersonLink';
 import Screen from '../../src/components/ui/Screen';
 import SkeletonCard from '../../src/components/ui/Skeleton';
 import TrustBadge from '../../src/components/ui/TrustBadge';
@@ -69,6 +70,7 @@ export default function UserProfile() {
   // Blocks belong to the signed-in account, not the phone (blockList.js).
   const { user } = useAuth();
   const { id } = useLocalSearchParams();
+  const isMe = String(user?.userId) === String(id);
   const router = useRouter();
   const { showToast } = useToast();
   const confirm = useConfirm();
@@ -224,7 +226,7 @@ export default function UserProfile() {
                   <Text style={{ fontSize: text.sm, color: t.inkSlate, marginTop: 2 }}>{profile.city}</Text>
                 ) : null}
               </View>
-              {Number.isFinite(profile.trustScore) ? <TrustBadge score={profile.trustScore} /> : null}
+              {Number.isFinite(profile.trustScore) ? <TrustBadge score={profile.trustScore} onPress={() => router.push(`/trust/${id}`)} /> : null}
             </View>
 
             {/* What she passes on. Offered on an elder's profile only —
@@ -277,36 +279,38 @@ export default function UserProfile() {
             <ChipRow items={profile.interests ?? profile.skillsOffered} />
             <ChipRow items={profile.languages} />
 
-            <View style={{ gap: spacing[3], marginTop: spacing[5] }}>
-              {connUnknown ? (
-                connsFailed ? (
-                  <LoadError bare what={tr('your friendships')} onRetry={refetchConns} />
-                ) : (
-                  <SkeletonCard lines={1} />
-                )
-              ) : conn?.status === 'ACTIVE' ? (
-                <Button
-                  title={tr('Message')}
-                  variant="primary"
-                  onPress={() => router.push(`/chat/${conn.id}`)}
-                />
-              ) : conn?.status === 'PENDING' ? (
-                <Text style={{ fontSize: text.sm, color: t.inkSlate, textAlign: 'center' }}>
-                  {tr('Friend request pending')}
-                </Text>
-              ) : conn?.status === 'PAUSED' ? (
-                <Text style={{ fontSize: text.sm, color: t.inkSlate, textAlign: 'center' }}>
-                  {tr('On a break. Trust steps and messages are paused.')}
-                </Text>
-              ) : user?.role === 'FAMILY' || profile.role === 'FAMILY' ? null : (
-                <Button
-                  title={request.isPending ? tr('Sending…') : tr('Add as friend')}
-                  variant="primary"
-                  onPress={() => request.mutate()}
-                  loading={request.isPending}
-                />
-              )}
-            </View>
+            {isMe ? null : (
+              <View style={{ gap: spacing[3], marginTop: spacing[5] }}>
+                {connUnknown ? (
+                  connsFailed ? (
+                    <LoadError bare what={tr('your friendships')} onRetry={refetchConns} />
+                  ) : (
+                    <SkeletonCard lines={1} />
+                  )
+                ) : conn?.status === 'ACTIVE' ? (
+                  <Button
+                    title={tr('Message')}
+                    variant="primary"
+                    onPress={() => router.push(`/chat/${conn.id}`)}
+                  />
+                ) : conn?.status === 'PENDING' ? (
+                  <Text style={{ fontSize: text.sm, color: t.inkSlate, textAlign: 'center' }}>
+                    {tr('Friend request pending')}
+                  </Text>
+                ) : conn?.status === 'PAUSED' ? (
+                  <Text style={{ fontSize: text.sm, color: t.inkSlate, textAlign: 'center' }}>
+                    {tr('On a break. Trust steps and messages are paused.')}
+                  </Text>
+                ) : user?.role === 'FAMILY' || profile.role === 'FAMILY' ? null : (
+                  <Button
+                    title={request.isPending ? tr('Sending…') : tr('Add as friend')}
+                    variant="primary"
+                    onPress={() => request.mutate()}
+                    loading={request.isPending}
+                  />
+                )}
+              </View>
+            )}
           </Card>
 
           {(reviews ?? []).length > 0 ? (
@@ -345,7 +349,9 @@ export default function UserProfile() {
                       outright, and the word says who wrote this to a screen reader
                       as well as to the eye. */}
                   {r.reviewerName ? (
-                    <Text style={{ fontSize: text.sm, color: t.inkSlate, marginTop: 4 }}>{tr('by {reviewerName}', { reviewerName: r.reviewerName })}</Text>
+                    <PersonLink userId={r.reviewerId} name={r.reviewerName} style={{ alignSelf: 'flex-start', marginTop: 4 }}>
+                      <Text style={{ fontSize: text.sm, color: t.inkSlate }}>{tr('by {reviewerName}', { reviewerName: r.reviewerName })}</Text>
+                    </PersonLink>
                   ) : null}
                 </View>
               ))}
@@ -376,19 +382,21 @@ export default function UserProfile() {
             </Card>
           ) : null}
 
-          <View style={{ gap: spacing[3], marginTop: spacing[5] }}>
-            {conn?.status === 'ACTIVE' || conn?.status === 'PAUSED' ? (
-              <Button title={tr('End friendship')} variant="destructive" onPress={confirmEnd} />
-            ) : null}
-            <Button title={tr(REPORT_ACTION)} variant="text" onPress={pickReportReason} />
-            <Button
-              title={blocking ? tr('Blocking…') : tr(BLOCK_ACTION)}
-              variant="destructive"
-              onPress={confirmBlock}
-              loading={blocking}
-              disabled={blocking}
-            />
-          </View>
+          {isMe ? null : (
+            <View style={{ gap: spacing[3], marginTop: spacing[5] }}>
+              {conn?.status === 'ACTIVE' || conn?.status === 'PAUSED' ? (
+                <Button title={tr('End friendship')} variant="destructive" onPress={confirmEnd} />
+              ) : null}
+              <Button title={tr(REPORT_ACTION)} variant="text" onPress={pickReportReason} />
+              <Button
+                title={blocking ? tr('Blocking…') : tr(BLOCK_ACTION)}
+                variant="destructive"
+                onPress={confirmBlock}
+                loading={blocking}
+                disabled={blocking}
+              />
+            </View>
+          )}
         </>
       )}
     </Screen>

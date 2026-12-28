@@ -10,6 +10,7 @@ import { getFamilyLinks } from '../../../src/api/family';
 import ActionChip from '../../../src/components/ui/ActionChip';
 import Avatar from '../../../src/components/ui/Avatar';
 import LoadError from '../../../src/components/ui/LoadError';
+import PersonLink from '../../../src/components/ui/PersonLink';
 import Screen from '../../../src/components/ui/Screen';
 import SkeletonCard from '../../../src/components/ui/Skeleton';
 import useFamilyMemberActions from '../../../src/lib/useFamilyMemberActions';
@@ -49,7 +50,9 @@ export default function FamilyMemberPage() {
   return (
     <Screen back title={link.otherUserName} onRefresh={() => refetch()}>
       <View style={{ alignSelf: 'center', marginBottom: spacing[4] }}>
-        <Avatar name={link.otherUserName} size={72} />
+        <PersonLink userId={link.otherUserId} name={link.otherUserName}>
+          <Avatar name={link.otherUserName} size={72} />
+        </PersonLink>
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>

@@ -17,6 +17,7 @@ import useElderSeatActions from '../../lib/useElderSeatActions';
 import { useTheme } from '../../theme/ThemeContext';
 import ActionChip from '../ui/ActionChip';
 import Avatar from '../ui/Avatar';
+import PersonLink from '../ui/PersonLink';
 import Button from '../ui/Button';
 import LoadError from '../ui/LoadError';
 import Screen from '../ui/Screen';
@@ -139,10 +140,18 @@ export default function ElderSeatDetail({ connectionId }) {
         </View>
         <ActionChip label={tr('Message')} tonal onPress={() => router.push(`/chat/${conn.id}`)} />
         {scoreCard ? (
-          <Text style={{ fontSize: type.body, fontWeight: '600', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
-            {scoreCard.total}
-            <Text style={{ fontWeight: '400', fontSize: type.caption, fontVariant: ['tabular-nums'] }}>/{scoreCard.totalMax}</Text>
-          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('Trust score {total} of {totalMax}. Open your Trust Score page', { total: scoreCard.total, totalMax: scoreCard.totalMax })}
+            onPress={() => router.push('/trust')}
+            hitSlop={10}
+            style={({ pressed }) => ({ minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+          >
+            <Text style={{ fontSize: type.body, fontWeight: '600', color: t.trustGold, fontVariant: ['tabular-nums'] }}>
+              {scoreCard.total}
+              <Text style={{ fontWeight: '400', fontSize: type.caption, fontVariant: ['tabular-nums'] }}>/{scoreCard.totalMax}</Text>
+            </Text>
+          </Pressable>
         ) : null}
       </View>
 
@@ -221,9 +230,14 @@ export default function ElderSeatDetail({ connectionId }) {
                 key={f.familyUserId}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 }}
               >
-                <Avatar name={f.familyName} uri={f.familyPhotoUrl} size={36} />
+                <PersonLink userId={f.familyUserId} name={f.familyName}>
+                  <Avatar name={f.familyName} uri={f.familyPhotoUrl} size={36} />
+                </PersonLink>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: type.meta, fontWeight: '600', color: t.ink }}>
+                  <Text
+                    style={{ fontSize: type.meta, fontWeight: '600', color: t.ink }}
+                    onPress={() => router.push(`/user/${f.familyUserId}`)}
+                  >
                     {f.familyName}
                     {f.relationship ? (
                       <Text style={{ fontWeight: '400', color: t.inkSlate }}>

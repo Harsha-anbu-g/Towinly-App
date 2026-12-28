@@ -4,6 +4,7 @@
 import { Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import Avatar from '../ui/Avatar';
+import PersonLink from '../ui/PersonLink';
 import Button from '../ui/Button';
 import { tr } from '../../i18n';
 
@@ -12,9 +13,13 @@ export default function PausedCard({ conn, onResume, resuming }) {
   return (
     <View style={{ backgroundColor: t.canvas, borderWidth: 1, borderColor: t.border, borderRadius: radius.card, padding: 16, marginTop: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Avatar name={conn.otherUserName} uri={conn.otherUserPhotoUrl} size={40} />
+        <PersonLink userId={conn.otherUserId} name={conn.otherUserName}>
+          <Avatar name={conn.otherUserName} uri={conn.otherUserPhotoUrl} size={40} />
+        </PersonLink>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>{conn.otherUserName}</Text>
+          <PersonLink userId={conn.otherUserId} name={conn.otherUserName} style={{ alignSelf: 'flex-start' }}>
+            <Text style={{ fontFamily: fontFamily.display, fontSize: type.cardTitle, color: t.ink }}>{conn.otherUserName}</Text>
+          </PersonLink>
           <Text style={{ fontSize: type.caption, color: t.inkSlate, marginTop: 1, lineHeight: 16 }}>
             {tr('On a break. Trust steps and messages are paused.')}
           </Text>

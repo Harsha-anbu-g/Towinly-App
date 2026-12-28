@@ -251,8 +251,7 @@ describe('the elder seat: My Helpers', () => {
     // Tom's ladder has not moved: no badge, plain label.
     list.getByRole('button', { name: /^Tom Walker\. Stage 2 of 7, [^.]+\. 4 of 15 points$/ });
 
-    // The name goes to the helper's own page (owner call 2026-09-25).
-    await fireEvent.press(list.getByText('Priya Sharma'));
+    await fireEvent.press(list.getByRole('button', { name: /^Priya Sharma\. Stage 3/ }));
     expect(mockPush).toHaveBeenCalledWith('/connection/c1');
     await list.unmount();
 
@@ -359,7 +358,7 @@ describe('the helper seat: My Elders', () => {
     expect(list.getAllByTestId('row-badge', HIDDEN)).toHaveLength(1);
     list.getByRole('button', { name: 'George. Stage 3 of 7, Phone' });
 
-    await fireEvent.press(list.getByText('Margaret'));
+    await fireEvent.press(list.getByRole('button', { name: /^Margaret\. Stage 3/ }));
     expect(mockPush).toHaveBeenCalledWith('/connection/c1');
     await list.unmount();
 

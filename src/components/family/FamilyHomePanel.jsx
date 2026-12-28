@@ -191,12 +191,13 @@ export default function FamilyHomePanel({ addingParent, onAddingParentChange }) 
               {shownParents.map((l, i) => (
                 <LinkRow
                   key={l.id}
+                  userId={l.otherUserId}
                   name={l.otherUserName}
                   first={i === 0}
                   // The row is the person alone; everything about them — the
                   // at-a-glance status, shared friendships, guardian actions,
                   // open requests — lives on the per-parent page (FAM-506; owner
-                  // call 2026-09-25: a name opens a page, not a dropdown).
+                  // call 2026-09-25: a page, not a dropdown).
                   onPress={() => router.push(`/family/parent/${l.elderId}`)}
                 />
               ))}
@@ -217,6 +218,7 @@ export default function FamilyHomePanel({ addingParent, onAddingParentChange }) 
                 {shownIncoming.map((r, i) => (
                   <LinkRow
                     key={r.id}
+                    userId={r.otherUserId}
                     name={r.otherUserName}
                     line={r.relationship
                       ? tr("wants you as their family here (as their {relationship}). It's your choice.", { relationship: r.relationship.toLowerCase() })
@@ -251,6 +253,7 @@ export default function FamilyHomePanel({ addingParent, onAddingParentChange }) 
                 {shownOutgoing.map((r, i) => (
                   <LinkRow
                     key={r.id}
+                    userId={r.otherUserId}
                     name={r.otherUserName}
                     line={tr('Waiting for {otherUserName} to accept. Only they can say yes. You can cancel any time.', { otherUserName: r.otherUserName })}
                     first={i === 0}

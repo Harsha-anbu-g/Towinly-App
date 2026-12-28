@@ -32,6 +32,7 @@ import TrustLadder from '../../../src/components/trust/TrustLadder';
 import Avatar from '../../../src/components/ui/Avatar';
 import Button from '../../../src/components/ui/Button';
 import LoadError from '../../../src/components/ui/LoadError';
+import PersonLink from '../../../src/components/ui/PersonLink';
 import Screen from '../../../src/components/ui/Screen';
 import SegmentedControl from '../../../src/components/ui/SegmentedControl';
 import SwipeSegments from '../../../src/components/ui/SwipeSegments';
@@ -207,11 +208,14 @@ export default function FamilyParentScreen() {
           {/* Header — who this parent is, how they are right now, and the
               one blue action. */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-            <Avatar name={elderName} size={52} />
+            <PersonLink userId={elderId} name={elderName}>
+              <Avatar name={elderName} size={52} />
+            </PersonLink>
             <View style={{ flex: 1 }}>
               <Text
                 accessibilityRole="header"
-                style={{ fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
+                onPress={() => router.push(`/user/${elderId}`)}
+                style={{ alignSelf: 'flex-start', fontFamily: fontFamily.display, fontSize: type.title, color: t.ink, letterSpacing: -0.5 }}
               >
                 {elderName}
               </Text>
@@ -324,15 +328,19 @@ export default function FamilyParentScreen() {
                 }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-                  <Avatar name={h.helperName} uri={h.helperPhotoUrl} size={44} />
+                  <PersonLink userId={h.helperUserId} name={h.helperName}>
+                    <Avatar name={h.helperName} uri={h.helperPhotoUrl} size={44} />
+                  </PersonLink>
                   <View style={{ flex: 1 }}>
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing[2] }}
                     >
-                      <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
-                        {h.helperName}
-                      </Text>
-                      {h.trustScore != null ? <TrustBadge score={h.trustScore} /> : null}
+                      <PersonLink userId={h.helperUserId} name={h.helperName}>
+                        <Text style={{ fontSize: type.body, fontWeight: '600', color: t.ink }}>
+                          {h.helperName}
+                        </Text>
+                      </PersonLink>
+                      {h.trustScore != null ? <TrustBadge score={h.trustScore} onPress={() => router.push(`/trust/${h.helperUserId}`)} /> : null}
                     </View>
                     <Text style={{ fontSize: type.meta, color: t.inkSlate, marginTop: 2 }}>
                       {tr('Stage {min} of 7 ·', { min: Math.min(stage + 1, 7) })}{' '}{tr(h.stageLabel || SHORT_STAGES[stage])}
